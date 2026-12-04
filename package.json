@@ -1,0 +1,43 @@
+{
+  "name": "shiva-thapa-com-np",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Source of shiva-thapa.com.np, the personal site of Shiva Thapa.",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=24.16.0 <27"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "wrangler dev",
+    "format": "prettier --write .",
+    "lint": "stylelint \"src/**/*.{css,astro}\" --allow-empty-input && prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "guard": "node guards/runner.ts",
+    "verify": "pnpm run check && pnpm run lint && pnpm run test && pnpm run build && pnpm run guard && pnpm run test:e2e"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.19.4",
+    "lefthook": "^2.2.4",
+    "node-html-parser": "^9.0.7",
+    "postcss-html": "^2.0.1",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "secretlint": "^14.1.0",
+    "stylelint": "^18.1.0",
+    "stylelint-config-html": "^2.0.0",
+    "stylelint-config-standard": "^41.1.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  }
+}

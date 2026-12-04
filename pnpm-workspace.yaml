@@ -1,0 +1,14 @@
+# pnpm settings for this single-package repository (it has no workspace packages).
+
+# Supply-chain hygiene: never install a version younger than three days,
+# and refuse any package whose publishing trust level has dropped.
+minimumReleaseAge: 4320 # minutes
+trustPolicy: no-downgrade
+engineStrict: true
+
+# Only these dependencies may run install scripts. Everything else is refused.
+allowBuilds:
+  esbuild: true
+  lefthook: true
+  sharp: true
+  workerd: true

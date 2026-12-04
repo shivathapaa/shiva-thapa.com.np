@@ -1,0 +1,8 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    // Guards and scripts run directly under Node's type stripping, which accepts
+    // only TypeScript syntax that can be erased (no enums, no namespaces).
+    "erasableSyntaxOnly": true
+  }
+}

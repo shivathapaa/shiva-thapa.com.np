@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+.astro/
+.wrangler/
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+
+# Secrets and local settings: never commit these
+.env
+.env.*
+!.env.example
+.dev.vars*
+*.local.json
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

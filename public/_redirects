@@ -1,0 +1,7 @@
+# Permanent redirects. They are switched on once their targets exist; the urlContract guard
+# then checks that every target resolves.
+#
+# /products/nadira  /nadira          301
+# /blog/*           /writing/:splat  301
+# /rss.xml          /feed.xml        301
+# /resume           /cv              301

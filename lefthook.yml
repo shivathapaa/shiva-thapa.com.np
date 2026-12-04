@@ -1,0 +1,22 @@
+# Git hooks, installed by the lefthook package during `pnpm install`.
+# Every check runs on this machine before a commit exists. Nothing is uploaded.
+pre-commit:
+  parallel: true
+  commands:
+    privacy:
+      run: node scripts/local/privacy-scan.ts
+    secretlint:
+      exclude: '*.{png,jpg,jpeg,gif,webp,avif,ico,woff,woff2,ttf,otf,pdf}'
+      run: node_modules/.bin/secretlint --maskSecrets {staged_files}
+    gitleaks:
+      # Runs when gitleaks is installed (`brew install gitleaks`). Until then the
+      # secretlint and privacy checks above cover staged files.
+      run: |
+        if command -v gitleaks >/dev/null 2>&1; then
+          gitleaks git --pre-commit --staged --redact --no-banner
+        else
+          echo "gitleaks is not installed: skipped"
+        fi
+    format:
+      glob: '*.{astro,ts,js,mjs,cjs,json,jsonc,md,mdx,css,yml,yaml}'
+      run: node_modules/.bin/prettier --check {staged_files}

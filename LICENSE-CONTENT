@@ -1,0 +1,19 @@
+Content licence
+
+Copyright (c) 2026 Shiva Thapa. All rights reserved.
+
+The MIT licence in LICENSE covers this repository's source code only: its
+configuration, layouts, components, styles, scripts, guards and tests.
+
+It does not cover the site's content. Unless a file says otherwise, the
+following are copyright Shiva Thapa, all rights reserved, and may not be
+reused without written permission:
+
+- the writing: everything under src/content/ (articles, case studies,
+  product and library pages, biographies and the data files behind them);
+- images, screenshots, diagrams and other media under src/assets/ and public/;
+- the Devanagari name plate.
+
+Third-party material keeps its own licence. Fonts are licensed under the SIL
+Open Font License 1.1 (see the OFL.txt beside each font). Product names and
+logos belong to their owners.

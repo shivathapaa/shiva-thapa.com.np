@@ -1,0 +1,31 @@
+---
+// Placeholder frame until the design system adds tokens, fonts, the skip link, navigation,
+// the boot script and the footer.
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <header>
+      <a href="/">Shiva Thapa</a>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <p>© 2026 Shiva Thapa</p>
+    </footer>
+  </body>
+</html>
