@@ -1,0 +1,1030 @@
+---
+/**
+ * /_design: the design-system specimen. Not linked and not indexed. Astro skips page files whose
+ * names start with an underscore, so the route comes from this parameter instead.
+ *
+ * Contrast values are computed at build time from tokens.css, with the same code the contrast
+ * test runs, so the numbers shown are the numbers checked.
+ */
+import Base from '../layouts/Base.astro';
+import NamePlate from '../components/ui/NamePlate.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Link from '../components/ui/Link.astro';
+import Button from '../components/ui/Button.astro';
+import Chip from '../components/ui/Chip.astro';
+import Rule from '../components/ui/Rule.astro';
+import IndexList from '../components/ui/IndexList.astro';
+import IndexRow from '../components/ui/IndexRow.astro';
+import MetaRail from '../components/ui/MetaRail.astro';
+import DeviceFrame from '../components/ui/DeviceFrame.astro';
+import Sidenote from '../components/mdx/Sidenote.astro';
+import Callout from '../components/mdx/Callout.astro';
+import Figure from '../components/mdx/Figure.astro';
+import CodeTabs from '../components/mdx/CodeTabs.astro';
+import { Code } from 'astro-expressive-code/components';
+import tokensCss from '../styles/tokens.css?raw';
+import { contrastRatio, formatRatio } from '../lib/color.ts';
+import { colorTokens, SCHEMES, type Room, type Scheme } from '../lib/tokens.ts';
+
+export function getStaticPaths() {
+  return [{ params: { specimen: '_design' } }];
+}
+
+const TYPE_SCALE = [
+  { token: '--step-6', pixels: '50.8 → 112', use: 'Hero statement', sample: 'Kathmandu' },
+  { token: '--step-5', pixels: '42.3 → 84.2', use: 'Display', sample: 'Pen & Keys' },
+  { token: '--step-4', pixels: '35.3 → 63.1', use: 'Article heading', sample: 'Pen & Keys' },
+  { token: '--step-3', pixels: '29.4 → 47.4', use: 'Section heading', sample: 'Selected work' },
+  {
+    token: '--step-2',
+    pixels: '24.5 → 35.5',
+    use: 'Subsection heading',
+    sample: 'How it is built',
+  },
+  {
+    token: '--step-1',
+    pixels: '20.4 → 26.7',
+    use: 'Lead, small heading',
+    sample: 'Software that keeps working where the network does not.',
+  },
+  {
+    token: '--step-0',
+    pixels: '17 → 20',
+    use: 'Body',
+    sample: 'If I solve a problem twice, it becomes a library.',
+  },
+  {
+    token: '--step-minus-1',
+    pixels: '14.2 → 15',
+    use: 'Captions, interface',
+    sample: 'Fig. 2 — A caption names its data.',
+  },
+  {
+    token: '--step-minus-2',
+    pixels: '12.5 → 13.5',
+    use: 'Data voice',
+    sample: 'v0.0.0 · checked 4 Dec 2026',
+  },
+];
+
+const SWATCHES = [
+  '--paper',
+  '--paper-2',
+  '--ink',
+  '--ink-2',
+  '--ink-3',
+  '--rule',
+  '--rule-strong',
+  '--accent',
+  '--accent-strong',
+  '--accent-wash',
+] as const;
+
+/** Text and control pairs, with the WCAG 2.2 AA minimum each must meet. */
+const PAIRS = [
+  { foreground: '--ink', background: '--paper', minimum: 4.5, use: 'Body text' },
+  { foreground: '--ink-2', background: '--paper', minimum: 4.5, use: 'Secondary text' },
+  { foreground: '--ink-3', background: '--paper', minimum: 4.5, use: 'Metadata' },
+  { foreground: '--ink-3', background: '--paper-2', minimum: 4.5, use: 'Metadata in a well' },
+  { foreground: '--accent', background: '--paper', minimum: 4.5, use: 'Accent text' },
+  { foreground: '--accent', background: '--paper-2', minimum: 4.5, use: 'Accent in a well' },
+  { foreground: '--accent-strong', background: '--paper', minimum: 4.5, use: 'Pressed' },
+  { foreground: '--ink', background: '--accent-wash', minimum: 4.5, use: 'Selection' },
+  { foreground: '--rule-strong', background: '--paper', minimum: 3, use: 'Control border' },
+  { foreground: '--focus', background: '--paper', minimum: 3, use: 'Focus ring' },
+] as const;
+
+const ROOM_PANELS: { room: Room; name: string; note: string; sample: string }[] = [
+  {
+    room: 'house',
+    name: 'House',
+    note: 'Warm paper, ink and laliguras crimson.',
+    sample: 'Pen & Keys',
+  },
+  {
+    room: 'nadira',
+    name: 'Nadira room',
+    note: 'Nadira’s cool paper and Nadira Blue; its display face is Anek Latin.',
+    sample: 'Nadira',
+  },
+  {
+    room: 'tallyo',
+    name: 'Tallyo room',
+    note: 'House paper with crimson off: purple in light, orange in dark.',
+    sample: 'Tallyo',
+  },
+];
+
+const DIAGRAM = [
+  { token: '--diagram-1', category: 'Entry, app' },
+  { token: '--diagram-2', category: 'Domain' },
+  { token: '--diagram-3', category: 'Feature' },
+  { token: '--diagram-4', category: 'Data, platform' },
+  { token: '--diagram-5', category: 'External' },
+];
+
+const SPACES = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128];
+
+const MOTION = [
+  { token: '--duration-1', value: '100 ms', use: 'Press' },
+  { token: '--duration-2', value: '150 ms', use: 'Hover, underline, toggles' },
+  { token: '--duration-3', value: '250 ms', use: 'Panels, page crossfade' },
+  { token: '--duration-4', value: '400 ms', use: 'Title morph between pages' },
+  { token: '--duration-5', value: '600 ms', use: 'Diagram states, plate reveal' },
+  { token: '--ease-standard', value: 'cubic-bezier(.2, 0, 0, 1)', use: 'State changes' },
+  { token: '--ease-enter', value: 'cubic-bezier(.05, .7, .1, 1)', use: 'Arriving' },
+  { token: '--ease-exit', value: 'cubic-bezier(.3, 0, .8, .15)', use: 'Leaving' },
+];
+
+function tokens(room: Room, scheme: Scheme) {
+  return colorTokens(tokensCss, room, scheme);
+}
+
+function ratio(room: Room, scheme: Scheme, foreground: string, background: string): number {
+  const colors = tokens(room, scheme);
+  const fore = colors.get(foreground);
+  const back = colors.get(background);
+  if (!fore || !back) {
+    throw new Error(`no ${foreground} or ${background} in ${room} (${scheme})`);
+  }
+  return contrastRatio(fore, back);
+}
+
+const KOTLIN = `fun greeting(name: String): String = "Hello, $name"
+
+// Shared by the Android, iOS and desktop apps.
+val message = greeting(name = "reader")`;
+
+const SWIFT = `func greeting(name: String) -> String {
+    "Hello, \\(name)"
+}
+
+// The same call from a Swift shell.
+let message = greeting(name: "reader")`;
+
+const GRADLE = `plugins {
+    kotlin("multiplatform")
+}
+
+kotlin {
+    jvm()
+    iosArm64()
+}`;
+---
+
+<Base
+  title="Design system · Shiva Thapa"
+  description="The specimen of this site's design system: type, colour, space, components and motion."
+  noindex
+>
+  <div class="frame specimen">
+    <header class="intro">
+      <p class="caps eyebrow">Specimen · not indexed</p>
+      <h1>Design system</h1>
+      <p class="lead measure">
+        “Pen &amp; Keys”: Literata for prose and headings, JetBrains Mono for facts and code, warm
+        paper and laliguras crimson, and rooms for the products.
+      </p>
+    </header>
+
+    <section aria-labelledby="type" class="part">
+      <SectionHeader number={1} title="Type" id="type" />
+
+      <div class="scale" role="list" aria-label="Type scale">
+        {TYPE_SCALE.map(({ token, pixels, use, sample }) => (
+          <div class="scale-row" role="listitem">
+            <p class="scale-label mono">
+              {token} · {pixels} px · {use}
+            </p>
+            <p class="scale-sample" data-step={token}>
+              {sample}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="part-heading">Faces and features</h3>
+      <dl class="faces">
+        <div>
+          <dt class="mono">Literata Display 500, optical size 72</dt>
+          <dd class="face-display">Software that keeps working</dd>
+        </div>
+        <div>
+          <dt class="mono">Literata Text 400, optical size 16</dt>
+          <dd>The quick brown fox jumps over the lazy dog.</dd>
+        </div>
+        <div>
+          <dt class="mono">Literata Text italic</dt>
+          <dd>
+            <em>The quick brown fox jumps over the lazy dog.</em>
+          </dd>
+        </div>
+        <div>
+          <dt class="mono">Literata Text 600</dt>
+          <dd>
+            <strong>The quick brown fox jumps over the lazy dog.</strong>
+          </dd>
+        </div>
+        <div>
+          <dt class="mono">Small caps (smcp, c2sc)</dt>
+          <dd>
+            Shared code in{' '}
+            <abbr class="caps" title="Kotlin Multiplatform">
+              KMP
+            </abbr>
+            , dates in{' '}
+            <abbr class="caps" title="Bikram Sambat">
+              BS
+            </abbr>
+          </dd>
+        </div>
+        <div>
+          <dt class="mono">Figures: oldstyle, lining, tabular</dt>
+          <dd>
+            <span>1234567890</span> · <span class="lining">1234567890</span> ·
+            <span class="tabular">1111 · 8888</span>
+          </dd>
+        </div>
+        <div>
+          <dt class="mono">JetBrains Mono 400, no contextual ligatures</dt>
+          <dd class="face-mono">val x = a != b &amp;&amp; c -&gt; d // =&gt; ≤ ≥ ↗ →</dd>
+        </div>
+        <div>
+          <dt class="mono">Latin Extended, loaded only when used</dt>
+          <dd>Śiva Thāpā, Pokharā</dd>
+        </div>
+      </dl>
+
+      <h3 class="part-heading">Name plate</h3>
+      <div class="plate-specimen">
+        <NamePlate />
+        <p class="mono plate-caption">Tiro Devanagari Hindi, as outlines · शिव थापा</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="colour" class="part">
+      <SectionHeader number={2} title="Colour" id="colour" />
+      <p class="measure">
+        Every value below is read from <code>tokens.css</code> at build time; the contrast test
+        recomputes the same pairs. Minimums are WCAG 2.2 AA: 4.5:1 for text, 3:1 for borders and
+        focus.
+      </p>
+
+      {ROOM_PANELS.map(({ room, name, note, sample }) => (
+        <div class="room">
+          <h3 class="part-heading">{name}</h3>
+          <p class="measure room-note">{note}</p>
+          <div class="schemes">
+            {SCHEMES.map((scheme) => (
+              <div
+                class:list={['panel', `scheme-${scheme}`]}
+                data-room={room === 'house' ? undefined : room}
+              >
+                <h4 class="panel-heading">{scheme === 'light' ? 'Light' : 'Dark'}</h4>
+                {room === 'tallyo' && <div class="brand-band" />}
+                <ul class="swatches" role="list">
+                  {SWATCHES.map((token) => (
+                    <li class="swatch">
+                      <span class="chip-color" data-token={token} />
+                      <span class="mono">
+                        {token}
+                        <br />
+                        {tokens(room, scheme).get(token)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <table class="pairs">
+                  <caption class="visually-hidden">
+                    Contrast in the {name}, {scheme} scheme
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Use</th>
+                      <th scope="col">Pair</th>
+                      <th scope="col">Ratio</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PAIRS.map(({ foreground, background, minimum, use }) => {
+                      const value = ratio(room, scheme, foreground, background);
+                      return (
+                        <tr>
+                          <td>{use}</td>
+                          <td class="mono">
+                            {foreground} on {background}
+                          </td>
+                          <td class="mono">
+                            {formatRatio(value)} {value >= minimum ? '≥' : '<'} {minimum}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <div class="room-sample">
+                  <p class="room-display">{sample}</p>
+                  <p>
+                    A paragraph with <a href="#colour">a link</a> and{' '}
+                    <mark class="wash">a selection-coloured phrase</mark>.
+                  </p>
+                  <div class="cluster">
+                    <Button variant="primary">Primary</Button>
+                    <Button>Secondary</Button>
+                    <Chip marker="hollow">coming soon</Chip>
+                    {room === 'nadira' && <span class="apricot mono">Apricot pair</span>}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <h3 class="part-heading">Diagram palette</h3>
+      <Figure
+        number={1}
+        caption="Diagram categories in their fixed order. Every node has an ink outline and a label; a rule violation is a dashed crimson edge in every room."
+        data="specimen"
+      >
+        <svg class="diagram" viewBox="0 0 640 160" role="img" aria-labelledby="diagram-title">
+          <title id="diagram-title">
+            Five category swatches, entry to external, joined by edges; a dashed arc marks a
+            violation from the first to the last.
+          </title>
+          <path d="M 68 60 C 160 4, 476 4, 564 60" class="edge violation" />
+          <line x1="116" y1="88" x2="144" y2="88" class="edge" />
+          <line x1="240" y1="88" x2="268" y2="88" class="edge" />
+          <line x1="364" y1="88" x2="392" y2="88" class="edge" />
+          <line x1="488" y1="88" x2="516" y2="88" class="edge" />
+          {DIAGRAM.map(({ token, category }, index) => (
+            <g>
+              <rect
+                x={20 + index * 124}
+                y="60"
+                width="96"
+                height="56"
+                class="node"
+                data-token={token}
+              />
+              <text x={68 + index * 124} y="144" text-anchor="middle" class="node-label">
+                {category}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </Figure>
+    </section>
+
+    <section aria-labelledby="space" class="part">
+      <SectionHeader number={3} title="Space and grid" id="space" />
+      <ul class="spaces" role="list" aria-label="Spacing scale">
+        {SPACES.map((space) => (
+          <li class="space-row">
+            <span class="mono space-label">--space-{space}</span>
+            <span class="space-bar" data-space={space} />
+          </li>
+        ))}
+      </ul>
+      <p class="mono grid-caption">
+        Columns at this width: 4 below 480 px, 6 to 767, 8 to 1023, 12 from 1024.
+      </p>
+      <div class="grid grid-specimen" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, index) => (
+          <span class="grid-cell">{index + 1}</span>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="components" class="part">
+      <SectionHeader number={4} title="Components" id="components">
+        <Link href="#motion">Motion tokens →</Link>
+      </SectionHeader>
+
+      <h3 class="part-heading">Links, buttons, chips</h3>
+      <div class="cluster">
+        <Link href="/">An internal link</Link>
+        <Link href="https://github.com/shivathapaa">An external link</Link>
+        <Button variant="primary">Primary</Button>
+        <Button>Secondary</Button>
+        <Button variant="quiet">Quiet</Button>
+        <Chip>library</Chip>
+        <Chip marker="filled">live</Chip>
+        <Chip marker="hollow">coming soon</Chip>
+      </div>
+
+      <h3 class="part-heading">Rules</h3>
+      <Rule />
+      <Rule strong />
+
+      <h3 class="part-heading">Index</h3>
+      <IndexList label="Specimen rows" heads={{ kind: 'kind', status: 'status' }}>
+        <IndexRow
+          number={1}
+          title="Nadira"
+          href="/nadira"
+          summary="Offline music player"
+          kind="product"
+          status="coming soon"
+        />
+        <IndexRow
+          number={2}
+          title="GeoKrishi Farm"
+          href="/work/geokrishi-farm"
+          summary="Compose Multiplatform rebuild"
+          kind="Pathway"
+          status="live"
+        />
+        <IndexRow
+          number={3}
+          title="Tallyo"
+          href="/products/tallyo"
+          summary="A family of apps from one monorepo"
+          kind="product"
+          status="live"
+        />
+        <IndexRow
+          number={4}
+          title="Aalekh"
+          href="/open-source/aalekh"
+          summary="Architecture plugin for Gradle"
+          kind="library"
+          status="live"
+        />
+      </IndexList>
+
+      <h3 class="part-heading">Article: rail, prose and margin notes</h3>
+      <div class="article-layout">
+        <div class="article-rail">
+          <MetaRail
+            items={[
+              { label: 'Role', value: 'Design and build' },
+              { label: 'Period', value: '2026', data: true },
+              { label: 'Platforms', value: ['Web'] },
+              { label: 'Stack', value: ['Astro', 'CSS', 'TypeScript'] },
+            ]}
+          />
+        </div>
+        <div class="article-body prose">
+          <p>
+            If I solve a problem twice, it becomes a library. This paragraph is set at step 0 in
+            Literata Text, with oldstyle figures such as 1984 and 2026 sitting among the lowercase.
+            <Sidenote number={1}>
+              A margin note sits level with its marker from 1024 px; below that, tap the marker to
+              open it here.
+            </Sidenote>
+          </p>
+          <p>
+            Facts carry evidence notes in the data voice
+            <Sidenote number={2} kind="evidence">
+              Source ↗ · checked 4 Dec 2026
+            </Sidenote>
+            , and inline code such as <code>pnpm verify</code> is set in JetBrains Mono at 0.9em.
+          </p>
+          <Callout label="Note">
+            <p>A callout holds an aside in the flow of the text, behind a 2 px ink rule.</p>
+          </Callout>
+          <blockquote>
+            <p>A quotation is set in italic behind a 2 px rule.</p>
+          </blockquote>
+          <ul>
+            <li>Lists keep the measure,</li>
+            <li>and their markers are metadata grey.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="part-heading">Device frames</h3>
+      <div class="devices">
+        <Figure number={2} caption="Phone: the screen's own corner radius and a hairline.">
+          <DeviceFrame device="phone">
+            <div class="placeholder phone">Screenshot</div>
+          </DeviceFrame>
+        </Figure>
+        <Figure number={3} caption="Watch: round screens are clipped to a circle.">
+          <DeviceFrame device="watch">
+            <div class="placeholder">Screenshot</div>
+          </DeviceFrame>
+        </Figure>
+        <Figure number={4} caption="Car: Android Auto, in car-screen proportions.">
+          <DeviceFrame device="car">
+            <div class="placeholder car">Screenshot</div>
+          </DeviceFrame>
+        </Figure>
+      </div>
+
+      <h3 class="part-heading">Code</h3>
+      <Code code={GRADLE} lang="kotlin" title="build.gradle.kts" />
+      <Code code="pnpm verify" lang="sh" frame="terminal" />
+      <CodeTabs
+        tabs={[
+          { label: 'Kotlin', lang: 'kotlin', code: KOTLIN, title: 'Greeting.kt' },
+          { label: 'Swift', lang: 'swift', code: SWIFT, title: 'Greeting.swift' },
+        ]}
+      />
+    </section>
+
+    <section aria-labelledby="motion" class="part">
+      <SectionHeader number={5} title="Motion" id="motion" />
+      <p class="measure">
+        Compose Material 3 easing and durations. Every animation sits behind
+        <code>prefers-reduced-motion: no-preference</code> and moves only transform, opacity or
+        clip-path; nothing waits at opacity 0 for a script.
+      </p>
+      <table class="pairs motion">
+        <caption class="visually-hidden">Motion tokens</caption>
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">Value</th>
+            <th scope="col">Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MOTION.map(({ token, value, use }) => (
+            <tr>
+              <td class="mono">{token}</td>
+              <td class="mono">{value}</td>
+              <td>{use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</Base>
+
+<style>
+  @layer components {
+    .specimen {
+      padding-block: var(--space-64) 0;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+
+    .eyebrow {
+      color: var(--ink-3);
+      font-size: var(--step-minus-1);
+    }
+
+    .lead {
+      color: var(--ink-2);
+      font-size: var(--step-1);
+      line-height: var(--leading-heading);
+    }
+
+    .part {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24);
+      margin-block-start: var(--space-section);
+    }
+
+    .part-heading {
+      margin-block-start: var(--space-32);
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+
+    .scale-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+      padding-block-end: var(--space-16);
+      border-block-end: var(--rule-width) solid var(--rule);
+    }
+
+    .scale-label {
+      color: var(--ink-3);
+    }
+
+    .scale-sample {
+      font-family: var(--font-display);
+      line-height: var(--leading-heading);
+      overflow-wrap: anywhere;
+    }
+
+    [data-step='--step-6'] {
+      font-size: var(--step-6);
+      line-height: var(--leading-display);
+    }
+
+    [data-step='--step-5'] {
+      font-size: var(--step-5);
+      line-height: var(--leading-display);
+    }
+
+    [data-step='--step-4'] {
+      font-size: var(--step-4);
+    }
+
+    [data-step='--step-3'] {
+      font-size: var(--step-3);
+    }
+
+    [data-step='--step-2'] {
+      font-family: var(--font-text);
+      font-size: var(--step-2);
+      font-weight: var(--weight-strong);
+    }
+
+    [data-step='--step-1'] {
+      font-family: var(--font-text);
+      font-size: var(--step-1);
+    }
+
+    [data-step='--step-0'] {
+      font-family: var(--font-text);
+      font-size: var(--step-0);
+      line-height: var(--leading-body);
+    }
+
+    [data-step='--step-minus-1'] {
+      font-family: var(--font-text);
+      font-size: var(--step-minus-1);
+    }
+
+    [data-step='--step-minus-2'] {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+    }
+
+    .faces {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+
+    .faces div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    .faces dt {
+      color: var(--ink-3);
+    }
+
+    .face-display {
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      letter-spacing: var(--tracking-display);
+      line-height: var(--leading-display);
+    }
+
+    .face-mono {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-1);
+      font-variant-ligatures: no-contextual;
+    }
+
+    .lining {
+      font-variant-numeric: lining-nums proportional-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .plate-specimen {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-12);
+      max-inline-size: var(--measure);
+    }
+
+    .plate-caption {
+      color: var(--ink-3);
+    }
+
+    .room {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+
+    .room-note {
+      color: var(--ink-2);
+    }
+
+    .schemes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--measure-caption)), 1fr));
+      gap: var(--grid-gutter);
+    }
+
+    .panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+      align-content: start;
+      padding: var(--space-24);
+      border: var(--rule-width) solid var(--rule);
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+
+    .panel-heading {
+      font-size: var(--step-minus-1);
+      font-variant-caps: all-small-caps;
+      font-weight: var(--weight-text);
+      letter-spacing: var(--tracking-caps);
+      color: var(--ink-3);
+    }
+
+    .brand-band {
+      block-size: var(--space-4);
+      background-image: var(--brand-gradient);
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--space-12);
+    }
+
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+    }
+
+    .chip-color,
+    .node {
+      stroke: var(--ink);
+      stroke-width: var(--rule-width);
+    }
+
+    .chip-color {
+      flex: none;
+      inline-size: var(--space-32);
+      block-size: var(--space-32);
+      border: var(--rule-width) solid var(--ink);
+    }
+
+    [data-token='--paper'] {
+      background-color: var(--paper);
+    }
+
+    [data-token='--paper-2'] {
+      background-color: var(--paper-2);
+    }
+
+    [data-token='--ink'] {
+      background-color: var(--ink);
+    }
+
+    [data-token='--ink-2'] {
+      background-color: var(--ink-2);
+    }
+
+    [data-token='--ink-3'] {
+      background-color: var(--ink-3);
+    }
+
+    [data-token='--rule'] {
+      background-color: var(--rule);
+    }
+
+    [data-token='--rule-strong'] {
+      background-color: var(--rule-strong);
+    }
+
+    [data-token='--accent'] {
+      background-color: var(--accent);
+    }
+
+    [data-token='--accent-strong'] {
+      background-color: var(--accent-strong);
+    }
+
+    [data-token='--accent-wash'] {
+      background-color: var(--accent-wash);
+    }
+
+    .node[data-token='--diagram-1'] {
+      fill: var(--diagram-1);
+    }
+
+    .node[data-token='--diagram-2'] {
+      fill: var(--diagram-2);
+    }
+
+    .node[data-token='--diagram-3'] {
+      fill: var(--diagram-3);
+    }
+
+    .node[data-token='--diagram-4'] {
+      fill: var(--diagram-4);
+    }
+
+    .node[data-token='--diagram-5'] {
+      fill: var(--diagram-5);
+    }
+
+    .pairs {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: var(--step-minus-1);
+      line-height: var(--leading-interface);
+    }
+
+    .pairs th {
+      font-weight: var(--weight-text);
+      font-variant-caps: all-small-caps;
+      letter-spacing: var(--tracking-caps);
+      color: var(--ink-3);
+      text-align: start;
+    }
+
+    .pairs :is(th, td) {
+      padding-block: var(--space-4);
+      padding-inline-end: var(--space-12);
+      border-block-end: var(--rule-width) solid var(--rule);
+      vertical-align: baseline;
+    }
+
+    .room-sample {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-12);
+    }
+
+    .room-display {
+      font-family: var(--font-room-display);
+      font-size: var(--step-2);
+      font-weight: var(--weight-display);
+      line-height: var(--leading-display);
+    }
+
+    .wash {
+      background-color: var(--accent-wash);
+      color: var(--ink);
+    }
+
+    .apricot {
+      padding-inline: var(--space-8);
+      background-color: var(--apricot-wash);
+      color: var(--apricot);
+    }
+
+    .diagram {
+      inline-size: 100%;
+      max-inline-size: var(--measure);
+      block-size: auto;
+    }
+
+    .node-label {
+      fill: var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--ink-2);
+      stroke-width: var(--rule-width-strong);
+    }
+
+    .violation {
+      stroke: var(--violation);
+      stroke-dasharray: var(--space-8) var(--space-4);
+    }
+
+    .spaces {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .space-row {
+      display: grid;
+      grid-template-columns: var(--space-96) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-16);
+    }
+
+    .space-label {
+      color: var(--ink-3);
+    }
+
+    .space-bar {
+      block-size: var(--space-12);
+      background-color: var(--ink);
+    }
+
+    [data-space='4'] {
+      inline-size: var(--space-4);
+    }
+
+    [data-space='8'] {
+      inline-size: var(--space-8);
+    }
+
+    [data-space='12'] {
+      inline-size: var(--space-12);
+    }
+
+    [data-space='16'] {
+      inline-size: var(--space-16);
+    }
+
+    [data-space='24'] {
+      inline-size: var(--space-24);
+    }
+
+    [data-space='32'] {
+      inline-size: var(--space-32);
+    }
+
+    [data-space='48'] {
+      inline-size: var(--space-48);
+    }
+
+    [data-space='64'] {
+      inline-size: var(--space-64);
+    }
+
+    [data-space='96'] {
+      inline-size: var(--space-96);
+    }
+
+    [data-space='128'] {
+      inline-size: var(--space-128);
+    }
+
+    .grid-caption {
+      color: var(--ink-3);
+    }
+
+    .grid-specimen {
+      row-gap: var(--space-8);
+    }
+
+    .grid-cell {
+      padding-block: var(--space-12);
+      background-color: var(--accent-wash);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      text-align: center;
+    }
+
+    .grid-cell:nth-child(n + 5) {
+      display: none;
+    }
+
+    @media (width >= 480px) {
+      .grid-cell:nth-child(-n + 6) {
+        display: block;
+      }
+    }
+
+    @media (width >= 768px) {
+      .grid-cell:nth-child(-n + 8) {
+        display: block;
+      }
+    }
+
+    @media (width >= 1024px) {
+      .grid-cell:nth-child(n) {
+        display: block;
+      }
+    }
+
+    .devices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--grid-gutter);
+      align-items: start;
+    }
+
+    .placeholder {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      color: var(--ink-3);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+    }
+
+    .placeholder.phone {
+      aspect-ratio: 9 / 19.5;
+    }
+
+    .placeholder.car {
+      aspect-ratio: 8 / 3;
+    }
+
+    .motion td:last-child {
+      color: var(--ink-2);
+    }
+  }
+</style>

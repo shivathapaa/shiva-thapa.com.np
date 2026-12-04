@@ -1,0 +1,15 @@
+/*
+ * Motion lives only here and only for readers who have not asked for less. Feedback stays at
+ * 150 ms or under and moves colour, underline weight and transform; nothing waits at opacity 0.
+ */
+@layer motion {
+  @media (prefers-reduced-motion: no-preference) {
+    a,
+    button {
+      transition-duration: var(--duration-2);
+      transition-property:
+        color, background-color, border-color, text-decoration-color, text-decoration-thickness;
+      transition-timing-function: var(--ease-standard);
+    }
+  }
+}

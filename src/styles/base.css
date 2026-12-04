@@ -1,0 +1,136 @@
+/* Element defaults: the two voices (Literata and JetBrains Mono), links, focus and selection. */
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-kerning: normal;
+    font-synthesis: none;
+    line-height: var(--leading-body);
+    accent-color: var(--accent);
+    hanging-punctuation: first allow-end last;
+  }
+
+  body {
+    font-size: var(--step-0);
+    font-variant-numeric: oldstyle-nums proportional-nums;
+  }
+
+  /* A product room paints its own paper. */
+  [data-room] {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-variant-numeric: lining-nums proportional-nums;
+    font-weight: var(--weight-strong);
+    line-height: var(--leading-heading);
+    text-wrap: balance;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-room-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  h3 {
+    font-size: var(--step-2);
+  }
+
+  h4 {
+    font-size: var(--step-1);
+  }
+
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  strong,
+  b {
+    font-weight: var(--weight-strong);
+  }
+
+  a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: var(--underline-width);
+    text-underline-offset: var(--underline-offset);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--accent);
+      text-decoration-thickness: var(--underline-width-hover);
+    }
+  }
+
+  a:active {
+    color: var(--accent-strong);
+  }
+
+  /* A ring of paper between the control and the outline keeps focus visible around controls of
+     the same hue (crimson against Nadira Blue is only 1.06:1). */
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  :target {
+    scroll-margin-block-start: var(--space-48);
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: normal;
+  }
+
+  :not(pre) > code {
+    font-size: var(--code-size);
+  }
+
+  ::selection {
+    background-color: var(--accent-wash);
+    color: var(--ink);
+  }
+
+  hr {
+    border: 0;
+    border-block-start: var(--rule-width) solid var(--rule);
+  }
+
+  abbr[title] {
+    text-decoration: none;
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

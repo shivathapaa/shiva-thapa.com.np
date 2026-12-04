@@ -1,0 +1,75 @@
+---
+/**
+ * A button, or a link that looks like one when it has an `href`. Primary fills with ink in the
+ * house and with the room's accent inside a product room; secondary is outlined; quiet is text.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'secondary' | 'quiet';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
+  variant?: Variant;
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+}
+
+const { variant = 'secondary', href, type = 'button', class: className, ...rest } = Astro.props;
+---
+
+{href ? (
+  <a href={href} class:list={['button', className]} data-variant={variant} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class:list={['button', className]} data-variant={variant} {...rest}>
+    <slot />
+  </button>
+)}
+
+<style>
+  @layer components {
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-8);
+      min-block-size: var(--target-min);
+      padding: var(--space-8) var(--space-16);
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-control);
+      background-color: transparent;
+      color: var(--ink);
+      font-family: var(--font-text);
+      font-size: var(--step-minus-1);
+      font-weight: var(--weight-strong);
+      line-height: var(--leading-interface);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .button[data-variant='primary'] {
+      border-color: var(--button-fill, var(--ink));
+      background-color: var(--button-fill, var(--ink));
+      color: var(--button-text, var(--paper));
+    }
+
+    .button[data-variant='quiet'] {
+      padding-inline: 0;
+      border-color: transparent;
+      text-decoration: underline var(--underline-width) var(--accent);
+      text-underline-offset: var(--underline-offset);
+    }
+
+    @media (hover: hover) {
+      .button[data-variant='primary']:hover {
+        border-color: var(--button-fill-hover, var(--ink-2));
+        background-color: var(--button-fill-hover, var(--ink-2));
+        color: var(--button-text, var(--paper));
+      }
+
+      .button[data-variant='secondary']:hover {
+        border-color: var(--ink);
+      }
+    }
+  }
+</style>

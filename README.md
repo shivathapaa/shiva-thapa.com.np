@@ -8,6 +8,9 @@ Android and Kotlin Multiplatform engineer.
 - [Astro](https://astro.build) with static output, plain CSS and no client framework.
 - Served as static assets by a Cloudflare Worker (`wrangler.jsonc`), with no server code.
 - Site guards (`guards/`) check the built HTML before anything ships.
+- `/_design` is the design-system specimen: type, colour (both themes, every product room),
+  space, components and motion. Fonts are self-hosted subsets; see
+  [src/assets/fonts/README.md](src/assets/fonts/README.md).
 
 ## Requirements
 
@@ -19,6 +22,8 @@ Versions are pinned in one place each and never repeated in docs:
   `npx pnpm@<that version> install`.
 - Optional: [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`). The
   pre-commit hook uses it when it is installed.
+- Only to rebuild the fonts: [uv](https://docs.astral.sh/uv/). The build script pins its own
+  Python dependencies.
 
 ## Commands
 
@@ -34,6 +39,10 @@ Versions are pinned in one place each and never repeated in docs:
 | `pnpm guard`    | Runs the site guards against `dist/`.                               |
 | `pnpm test:e2e` | Runs the browser tests (Playwright) against `pnpm preview`.         |
 | `pnpm verify`   | All of the above, in order. Run it before every commit you push.    |
+
+Visual baselines live in `tests/visual/__screenshots__/`. After a deliberate design change,
+update them with `pnpm exec playwright test --project=visual --update-snapshots`. They are taken
+on macOS for now, so CI skips them.
 
 ## Privacy and publishing
 

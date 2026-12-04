@@ -1,0 +1,71 @@
+---
+/**
+ * The one list pattern for Work, Products, Open Source and Writing: numbered rows whose columns
+ * line up across rows (each row is a subgrid). Rows are <IndexRow>. The optional column heads are
+ * for the eye; every row states its own kind and status.
+ */
+interface Props {
+  label: string;
+  heads?: { kind: string; status: string };
+}
+
+const { label, heads } = Astro.props;
+---
+
+<div class="index">
+  {heads && (
+    <div class="heads" aria-hidden="true">
+      <span class="head-kind">{heads.kind}</span>
+      <span class="head-status">{heads.status}</span>
+    </div>
+  )}
+  <ol class="rows" role="list" aria-label={label}>
+    <slot />
+  </ol>
+</div>
+
+<style>
+  @layer components {
+    .index {
+      display: grid;
+      grid-template-columns: [number] auto [title] minmax(0, 1fr) [status] auto [arrow] auto;
+      column-gap: var(--space-16);
+    }
+
+    .heads,
+    .rows {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .heads {
+      padding-block: var(--space-8);
+      border-block-end: var(--rule-width) solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      color: var(--ink-3);
+    }
+
+    .head-kind {
+      display: none;
+    }
+
+    .head-status {
+      grid-column: status;
+    }
+
+    @media (width >= 768px) {
+      .index {
+        grid-template-columns:
+          [number] auto [title] auto [summary] minmax(0, 1fr) [kind] auto [status] auto
+          [arrow] auto;
+      }
+
+      .head-kind {
+        display: block;
+        grid-column: kind;
+      }
+    }
+  }
+</style>

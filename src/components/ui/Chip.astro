@@ -1,0 +1,45 @@
+---
+/**
+ * A small label in the data voice: a kind, a platform, an availability. The optional marker is
+ * decoration; the text always says the status (filled for available, hollow for not yet).
+ */
+interface Props {
+  marker?: 'filled' | 'hollow';
+}
+
+const { marker } = Astro.props;
+---
+
+<span class="chip">
+  {marker && <span class="marker" data-marker={marker} aria-hidden="true" />}
+  <slot />
+</span>
+
+<style>
+  @layer components {
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-block-size: var(--target-min);
+      padding-inline: var(--space-8);
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-control);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      line-height: var(--leading-interface);
+      white-space: nowrap;
+    }
+
+    .marker {
+      inline-size: var(--marker-size);
+      block-size: var(--marker-size);
+      border: var(--rule-width) solid currentcolor;
+      border-radius: var(--radius-round);
+    }
+
+    .marker[data-marker='filled'] {
+      background-color: currentcolor;
+    }
+  }
+</style>

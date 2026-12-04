@@ -1,0 +1,50 @@
+---
+/**
+ * A numbered figure: "Fig. 3 — caption · Data: source". Diagrams name the data they are drawn
+ * from; screenshots name the device and build in the caption.
+ */
+interface Props {
+  number: number;
+  caption: string;
+  data?: string;
+}
+
+const { number, caption, data } = Astro.props;
+---
+
+<figure class="figure">
+  <div class="body">
+    <slot />
+  </div>
+  <figcaption>
+    <span class="label">Fig.&nbsp;{number}</span> — {caption}
+    {data && <span class="data"> · Data: {data}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  @layer components {
+    .figure {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-12);
+    }
+
+    figcaption {
+      max-inline-size: var(--measure-caption);
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+      line-height: var(--leading-interface);
+    }
+
+    .label,
+    .data {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+    }
+
+    .label {
+      color: var(--ink);
+    }
+  }
+</style>

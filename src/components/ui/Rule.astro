@@ -1,0 +1,23 @@
+---
+/** A hairline between rows, or the 2 px ink rule that opens a section. */
+interface Props {
+  strong?: boolean;
+}
+
+const { strong = false } = Astro.props;
+---
+
+<hr class:list={['rule', { strong }]} />
+
+<style>
+  @layer components {
+    .rule {
+      border: 0;
+      border-block-start: var(--rule-width) solid var(--rule);
+    }
+
+    .strong {
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+    }
+  }
+</style>

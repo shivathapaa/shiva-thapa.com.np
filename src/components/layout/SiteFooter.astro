@@ -1,0 +1,103 @@
+---
+/**
+ * The footer: the index of sections, profiles, where and when, and the colophon line. Profiles
+ * carry rel="me"; every one is a public profile of mine.
+ */
+import { CONTACT, SECTIONS } from './navigation.ts';
+import Link from '../ui/Link.astro';
+import { BUILD_COMMIT, BUILD_YEAR } from '../../lib/build-info.ts';
+
+const PROFILES = [
+  { label: 'GitHub', href: 'https://github.com/shivathapaa' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/shivathapaa' },
+  { label: 'Medium', href: 'https://medium.com/@shivathapaa' },
+  { label: 'dev.to', href: 'https://dev.to/shivathapaa' },
+];
+---
+
+<footer class="site-footer">
+  <div class="frame columns">
+    <nav aria-labelledby="footer-index">
+      <h2 id="footer-index" class="label">
+        Index
+      </h2>
+      <ul role="list">
+        {[...SECTIONS, CONTACT].map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div>
+      <h2 class="label">Elsewhere</h2>
+      <ul role="list">
+        {PROFILES.map((profile) => (
+          <li>
+            <Link href={profile.href} rel="me">
+              {profile.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2 class="label">Based in</h2>
+      <p>Kathmandu, Nepal</p>
+      <p class="mono">UTC+05:45</p>
+    </div>
+  </div>
+  <div class="frame colophon">
+    <p>© {BUILD_YEAR} Shiva Thapa. Writing and images: all rights reserved. Code: MIT.</p>
+    <p class="mono">No cookies · build {BUILD_COMMIT}</p>
+  </div>
+</footer>
+
+<style>
+  @layer components {
+    .site-footer {
+      margin-block-start: var(--space-section);
+      padding-block: var(--space-48) var(--space-32);
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+      font-size: var(--step-minus-1);
+      line-height: var(--leading-interface);
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--space-32) var(--grid-gutter);
+    }
+
+    .label {
+      margin-block-end: var(--space-12);
+      font-family: var(--font-text);
+      font-size: var(--step-minus-1);
+      font-variant-caps: all-small-caps;
+      font-weight: var(--weight-text);
+      letter-spacing: var(--tracking-caps);
+      color: var(--ink-3);
+    }
+
+    li + li {
+      margin-block-start: var(--space-4);
+    }
+
+    li a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+
+    .colophon {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-8) var(--space-24);
+      margin-block-start: var(--space-48);
+      padding-block-start: var(--space-16);
+      border-block-start: var(--rule-width) solid var(--rule);
+      color: var(--ink-2);
+    }
+  }
+</style>

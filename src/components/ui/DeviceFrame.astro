@@ -1,0 +1,54 @@
+---
+/**
+ * A screenshot's frame: the device's true screen corner, a hairline and paper behind it. No fake
+ * bezels, no tilt. Devices keep their own proportions; the round watch is clipped to a circle.
+ * The caption (device, build) belongs to the surrounding <Figure>.
+ */
+type Device = 'phone' | 'tablet' | 'watch' | 'car' | 'desktop';
+
+interface Props {
+  device: Device;
+}
+
+const { device } = Astro.props;
+---
+
+<div class="device" data-device={device}>
+  <div class="screen">
+    <slot />
+  </div>
+</div>
+
+<style>
+  @layer components {
+    .device {
+      container-type: inline-size;
+      inline-size: 100%;
+    }
+
+    .screen {
+      overflow: hidden;
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-phone);
+      background-color: var(--paper-2);
+    }
+
+    .screen > :global(*) {
+      inline-size: 100%;
+    }
+
+    [data-device='tablet'] .screen {
+      border-radius: var(--radius-tablet);
+    }
+
+    [data-device='car'] .screen,
+    [data-device='desktop'] .screen {
+      border-radius: var(--radius-window);
+    }
+
+    [data-device='watch'] .screen {
+      aspect-ratio: 1;
+      border-radius: var(--radius-round);
+    }
+  }
+</style>

@@ -1,0 +1,14 @@
+/*
+ * The site stylesheet. Each file wraps itself in its cascade layer. The order of the layers is
+ * declared in Base.astro, inline at the top of <head>, so it holds whatever order the bundler
+ * emits files in: reset, tokens, base, layout, components, prose, vendor, utilities, motion.
+ * Component styles go in `components`; Expressive Code's go in `vendor` (ec.config.mjs).
+ */
+
+@import url('./reset.css');
+@import url('./tokens.css');
+@import url('./base.css');
+@import url('./layout.css');
+@import url('./prose.css');
+@import url('./utilities.css');
+@import url('./motion.css');

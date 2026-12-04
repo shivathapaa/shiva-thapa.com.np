@@ -1,0 +1,62 @@
+/* A small modern reset: predictable box sizing, no default margins, media that fits. */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+  }
+
+  html {
+    /* Stops iOS enlarging text after a rotation to landscape. */
+    /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-block-size: 100dvh;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  img,
+  video {
+    block-size: auto;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  p,
+  li,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    overflow-wrap: break-word;
+  }
+
+  /* Lists styled without markers keep their list semantics in Safari through role="list". */
+  :is(ul, ol)[role='list'] {
+    list-style: none;
+    padding: 0;
+  }
+}

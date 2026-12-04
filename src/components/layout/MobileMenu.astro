@@ -1,0 +1,149 @@
+---
+/**
+ * The small-screen menu: a "Menu" text button opening a full-height sheet. No JavaScript: the
+ * button's invoker command opens the <dialog> as a modal (focus stays inside; Esc closes it), and
+ * browsers without invoker commands fall back to `popovertarget`, which shows it as a popover. A
+ * button with `commandfor` ignores `popovertarget`, so each browser runs exactly one of the two.
+ */
+import ThemeSwitch from './ThemeSwitch.astro';
+import { CONTACT, SECTIONS, isCurrent } from './navigation.ts';
+
+interface Props {
+  pathname: string;
+}
+
+const { pathname } = Astro.props;
+const items = [...SECTIONS, CONTACT];
+---
+
+<button
+  type="button"
+  class="menu-open"
+  commandfor="site-menu"
+  command="show-modal"
+  popovertarget="site-menu"
+  aria-haspopup="dialog"
+>
+  Menu
+</button>
+<dialog id="site-menu" class="menu" aria-labelledby="site-menu-title" closedby="any" popover>
+  <div class="frame menu-bar">
+    <p id="site-menu-title" class="menu-title">
+      Menu
+    </p>
+    <button
+      type="button"
+      class="menu-close"
+      commandfor="site-menu"
+      command="close"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+    >
+      Close
+    </button>
+  </div>
+  <nav class="frame" aria-label="Sections">
+    <ol class="menu-sections" role="list">
+      {items.map((item, index) => (
+        <li>
+          <a href={item.href} aria-current={isCurrent(item, pathname) ? 'page' : undefined}>
+            <span class="menu-number" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <div class="frame menu-settings">
+    <ThemeSwitch />
+  </div>
+</dialog>
+
+<style>
+  @layer components {
+    .menu-open,
+    .menu-close {
+      min-block-size: var(--target-touch);
+      padding-inline: var(--space-12);
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-control);
+      background-color: transparent;
+      color: var(--ink);
+      font-size: var(--step-minus-1);
+      cursor: pointer;
+    }
+
+    .menu {
+      position: fixed;
+      inset: 0;
+      inline-size: 100%;
+      max-inline-size: none;
+      block-size: 100dvh;
+      max-block-size: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      border: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+
+    .menu::backdrop {
+      background-color: transparent;
+    }
+
+    .menu-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-block-size: var(--space-64);
+      border-block-end: var(--rule-width) solid var(--ink);
+    }
+
+    .menu-title {
+      font-size: var(--step-minus-1);
+      font-variant-caps: all-small-caps;
+      letter-spacing: var(--tracking-caps);
+      color: var(--ink-2);
+    }
+
+    .menu-sections {
+      padding-block: var(--space-24);
+    }
+
+    .menu-sections a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-16);
+      min-block-size: var(--target-touch);
+      padding-block: var(--space-8);
+      border-block-end: var(--rule-width) solid var(--rule);
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      line-height: var(--leading-display);
+      text-decoration: none;
+    }
+
+    .menu-sections a[aria-current='page'] {
+      text-decoration: underline var(--rule-width-strong) var(--accent);
+    }
+
+    .menu-number {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      color: var(--accent);
+    }
+
+    .menu-settings {
+      padding-block: var(--space-24) var(--space-48);
+    }
+
+    @media (width >= 1024px) {
+      .menu-open {
+        display: none;
+      }
+    }
+  }
+</style>

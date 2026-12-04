@@ -1,0 +1,46 @@
+---
+/**
+ * The same code in several languages (Kotlin, Swift, Gradle KTS). Without JavaScript the blocks
+ * stack, each under its label.
+ */
+import { Code } from 'astro-expressive-code/components';
+
+interface Tab {
+  label: string;
+  lang: string;
+  code: string;
+  title?: string;
+}
+
+interface Props {
+  tabs: readonly Tab[];
+}
+
+const { tabs } = Astro.props;
+---
+
+<div class="code-tabs" data-code-tabs>
+  {tabs.map((tab) => (
+    <div class="tab">
+      <p class="tab-label">{tab.label}</p>
+      <Code code={tab.code} lang={tab.lang} title={tab.title} />
+    </div>
+  ))}
+</div>
+
+<style>
+  @layer components {
+    .code-tabs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24);
+    }
+
+    .tab-label {
+      margin-block-end: var(--space-8);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      color: var(--ink-3);
+    }
+  }
+</style>

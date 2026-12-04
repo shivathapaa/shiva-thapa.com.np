@@ -1,0 +1,74 @@
+/* Page structure: the frame, the column grid, and the article grid with its rail and margin. */
+@layer layout {
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1 0 auto;
+  }
+
+  .frame {
+    inline-size: 100%;
+    max-inline-size: calc(var(--content-max) + 2 * var(--grid-margin));
+    margin-inline: auto;
+    padding-inline: var(--grid-margin);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-gap, var(--space-16));
+  }
+
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cluster-gap, var(--space-8));
+  }
+
+  .section {
+    margin-block-start: var(--space-section);
+  }
+
+  /* Long-form pages: one column on small screens. From 1024 px, on the 12-column grid: a 2-column
+     rail, then a body over the other 10 whose right padding keeps text to 6 columns, leaving a
+     spare column and a 3-column margin. Sidenotes float into that padding; the body is a plain
+     block, so notes stack (clear) and never stretch their paragraphs. */
+  .article-layout {
+    container: article / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-32);
+  }
+
+  @media (width >= 1024px) {
+    .article-layout {
+      --column: calc((100cqi - 11 * var(--grid-gutter)) / 12);
+      --margin-span: calc(4 * (var(--column) + var(--grid-gutter)));
+
+      grid-template-columns:
+        [rail-start] repeat(2, minmax(0, 1fr))
+        [rail-end body-start] repeat(10, minmax(0, 1fr))
+        [body-end];
+      column-gap: var(--grid-gutter);
+    }
+
+    .article-rail {
+      grid-column: rail;
+    }
+
+    .article-body {
+      grid-column: body;
+      padding-inline-end: var(--margin-span);
+    }
+  }
+}

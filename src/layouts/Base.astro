@@ -1,12 +1,24 @@
 ---
-// Placeholder frame until the design system adds tokens, fonts, the skip link, navigation,
-// the boot script and the footer.
+/**
+ * The page frame: <head>, skip link, masthead, main and footer. The boot script comes first in
+ * <head> so the theme applies before first paint; three font files are preloaded (Literata Text
+ * 400, Literata Display 500, JetBrains Mono 400); italic, 600, the extended-Latin files and Anek
+ * Latin load only when a page uses them.
+ */
+import { Font } from 'astro:assets';
+import BootScript from '../components/layout/BootScript.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import '../styles/global.css';
+
 interface Props {
   title: string;
   description: string;
+  /** Keeps the page out of search results (the design specimen). */
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -14,18 +26,52 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <BootScript />
+    <!-- The cascade layer order, before any stylesheet: a later layer wins whatever the
+         specificity, and the bundler may emit component styles first. -->
+    <style is:inline>
+      @layer reset, tokens, base, layout, components, prose, vendor, utilities, motion;
+    </style>
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141311" />
+    <Font cssVariable="--font-literata" preload={[{ weight: 400, style: 'normal' }]} />
+    <Font cssVariable="--font-literata-display" preload />
+    <Font cssVariable="--font-jetbrains-mono" preload />
+    <Font cssVariable="--font-literata-ext" />
+    <Font cssVariable="--font-literata-display-ext" />
+    <Font cssVariable="--font-anek-latin" />
   </head>
   <body>
-    <header>
-      <a href="/">Shiva Thapa</a>
-    </header>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <SiteHeader />
     <main id="main">
       <slot />
     </main>
-    <footer>
-      <p>© 2026 Shiva Thapa</p>
-    </footer>
+    <SiteFooter />
   </body>
 </html>
+
+<style>
+  @layer components {
+    .skip-link {
+      position: absolute;
+      inset-block-start: var(--space-8);
+      inset-inline-start: var(--space-8);
+      z-index: 1;
+      padding: var(--space-8) var(--space-16);
+      background-color: var(--ink);
+      color: var(--paper);
+      transform: translateY(-200%);
+    }
+
+    .skip-link:focus-visible {
+      transform: none;
+    }
+  }
+</style>

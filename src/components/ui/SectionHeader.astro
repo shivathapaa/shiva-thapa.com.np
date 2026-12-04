@@ -1,0 +1,62 @@
+---
+/**
+ * A numbered section opening: the 2 px ink rule, a crimson § number and the heading, with an
+ * optional link on the right ("All work →"). The number is structure for the eye; screen readers
+ * get the heading alone.
+ */
+interface Props {
+  number: number;
+  title: string;
+  id?: string;
+  level?: 2 | 3;
+}
+
+const { number, title, id, level = 2 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+---
+
+<div class="section-header">
+  <Heading id={id} class="title">
+    <span class="number" aria-hidden="true">
+      §{number}
+    </span>
+    {title}
+  </Heading>
+  {Astro.slots.has('default') && (
+    <div class="aside">
+      <slot />
+    </div>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-8) var(--space-24);
+      padding-block-start: var(--space-12);
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+    }
+
+    .title {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-16);
+    }
+
+    .number {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-1);
+      font-weight: var(--weight-text);
+      letter-spacing: normal;
+      color: var(--accent);
+    }
+
+    .aside {
+      font-size: var(--step-minus-1);
+    }
+  }
+</style>

@@ -1,0 +1,38 @@
+/* Long-form text: rhythm, lists, quotes and inline code. Line length is .measure (utilities). */
+@layer prose {
+  .prose > * + * {
+    margin-block-start: var(--space-24);
+  }
+
+  .prose > :is(h2, h3, h4) {
+    margin-block-start: var(--space-48);
+  }
+
+  .prose > :is(h2, h3, h4) + * {
+    margin-block-start: var(--space-16);
+  }
+
+  .prose :is(ul, ol):not([role='list']) {
+    padding-inline-start: var(--space-24);
+  }
+
+  .prose li + li {
+    margin-block-start: var(--space-8);
+  }
+
+  .prose li::marker {
+    color: var(--ink-3);
+  }
+
+  .prose blockquote {
+    padding-inline-start: var(--space-24);
+    border-inline-start: var(--rule-width-strong) solid var(--ink);
+    font-style: italic;
+  }
+
+  .prose :not(pre) > code {
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-control);
+    background-color: var(--paper-2);
+  }
+}

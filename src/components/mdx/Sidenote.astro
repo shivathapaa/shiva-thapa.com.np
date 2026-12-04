@@ -1,0 +1,83 @@
+---
+/**
+ * A numbered note on a phrase. The marker links to the note. From 1024 px, inside an
+ * .article-layout, the note sits in the margin level with its marker; below that it stays folded
+ * until its marker is tapped (:target), with no JavaScript. Evidence notes (`kind="evidence"`)
+ * say where a fact comes from and when it was checked.
+ */
+interface Props {
+  number: number;
+  kind?: 'note' | 'evidence';
+}
+
+const { number, kind = 'note' } = Astro.props;
+const id = `note-${number}`;
+const label = kind === 'evidence' ? 'Evidence' : 'Note';
+---
+
+<a class="reference" id={`${id}-reference`} href={`#${id}`}>
+  <span class="visually-hidden">{label} </span>
+  {number}
+</a>
+<span class="sidenote" id={id} role="note" data-kind={kind}>
+  <span class="sidenote-number" aria-hidden="true">
+    {number}
+  </span>
+  <slot />
+</span>
+
+<style>
+  @layer components {
+    .reference {
+      position: relative;
+      inset-block-start: var(--superscript-shift);
+      margin-inline-start: var(--space-4);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .sidenote {
+      display: none;
+      margin-block: var(--space-12);
+      padding-inline-start: var(--space-12);
+      border-inline-start: var(--rule-width-strong) solid var(--accent);
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+      font-style: normal;
+      font-weight: var(--weight-text);
+      line-height: var(--leading-interface);
+    }
+
+    .sidenote:target {
+      display: block;
+    }
+
+    [data-kind='evidence'] {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+    }
+
+    .sidenote-number {
+      margin-inline-end: var(--space-4);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      color: var(--accent);
+    }
+
+    /* In the margin: three columns wide, past one spare column (layout.css, .article-body). */
+    @media (width >= 1024px) {
+      :global(.article-layout) .sidenote {
+        display: block;
+        float: inline-end;
+        clear: inline-end;
+        inline-size: calc(3 * var(--column) + 2 * var(--grid-gutter));
+        margin-block: 0 var(--space-16);
+        margin-inline-end: calc(-1 * var(--margin-span));
+        padding-inline-start: 0;
+        border-inline-start: 0;
+      }
+    }
+  }
+</style>

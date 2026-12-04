@@ -1,0 +1,72 @@
+---
+/**
+ * Auto / Light / Dark. The boot script restores the stored choice, keeps aria-pressed in step and
+ * stores a new one on press. Hidden without JavaScript, when the system theme applies.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const CHOICES = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+] as const;
+---
+
+<div class:list={['theme-switch', className]} role="group" aria-label="Theme" data-requires-js>
+  {CHOICES.map(({ value, label }) => (
+    <button
+      type="button"
+      data-pref="theme"
+      value={value}
+      aria-pressed={value === 'auto' ? 'true' : 'false'}
+    >
+      {label}
+    </button>
+  ))}
+</div>
+
+<style>
+  @layer components {
+    .theme-switch {
+      display: inline-flex;
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-control);
+    }
+
+    button {
+      min-block-size: var(--target-min);
+      padding-inline: var(--space-8);
+      border: 0;
+      background-color: transparent;
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+      line-height: var(--leading-interface);
+      cursor: pointer;
+    }
+
+    button + button {
+      border-inline-start: var(--rule-width) solid var(--rule-strong);
+    }
+
+    button[aria-pressed='true'] {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    @media (hover: hover) {
+      button[aria-pressed='false']:hover {
+        color: var(--ink);
+      }
+    }
+
+    @media (forced-colors: active) {
+      button[aria-pressed='true'] {
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+</style>

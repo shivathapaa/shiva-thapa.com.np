@@ -1,0 +1,26 @@
+---
+/**
+ * शिव थापा, drawn from Tiro Devanagari Hindi outlines (scripts/local/fonts/build.py), so it costs
+ * no font download. The SVG carries role="img" and a <title lang="ne">. `data-plate` tells the
+ * boot script a plate is on the page (its reveal plays once per session).
+ */
+import Plate from '../../assets/plate/name-devanagari.svg';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<Plate class:list={['plate', className]} data-plate />
+
+<style>
+  @layer components {
+    .plate {
+      inline-size: 100%;
+      block-size: auto;
+      color: var(--ink);
+    }
+  }
+</style>

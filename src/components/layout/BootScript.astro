@@ -1,0 +1,14 @@
+---
+/**
+ * Inlines the boot script (./boot.js), minified, at the top of <head> and before any stylesheet,
+ * so the reader's theme applies before first paint and nothing flashes. Without JavaScript the
+ * system theme applies and the switches stay hidden. tests/unit/bootScript.test.ts holds the
+ * shipped script to 1 KB.
+ */
+import source from './boot.js?raw';
+import { minifyInlineScript } from '../../lib/inline-script.ts';
+
+const script = minifyInlineScript(source);
+---
+
+<script is:inline set:html={script} />

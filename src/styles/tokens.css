@@ -1,0 +1,192 @@
+/*
+ * Design tokens for "Pen & Keys". This is the only file where raw colours, lengths,
+ * durations and easings appear; everything else refers to these properties (Stylelint enforces it).
+ *
+ * Colours are light-dark(light, dark): the `color-scheme` of the element using a token picks the
+ * side, so a theme switch or a `.scheme-dark` wrapper needs no other change. Product rooms
+ * (`data-room`) override the paper, accent and display face inside their own area.
+ *
+ * tests/unit/contrast.test.ts recomputes every text and control pair below, in both schemes and in
+ * every room. Change a colour here and that test tells you what moved.
+ */
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Colour: the house. Crimson only marks things (links, notes, §, focus); it never fills. */
+    --paper: light-dark(#f6f4ef, #141311);
+    --paper-2: light-dark(#ece9e2, #1d1c19);
+    --ink: light-dark(#191816, #edeae3);
+    --ink-2: light-dark(#45423c, #bdb8ad);
+    --ink-3: light-dark(#67625a, #948f85);
+    --rule: light-dark(#d8d3c8, #2d2b27);
+    --rule-strong: light-dark(#8f897e, #6a655c);
+    --accent: light-dark(#b3122e, #f2717f);
+    --accent-strong: light-dark(#8e0e24, #ff9ca6);
+    --accent-wash: light-dark(#f3d9dc, #45191f);
+    --on-accent: light-dark(#fff, #141311);
+    --focus: var(--accent);
+
+    /* Architecture-rule violations stay crimson in every room. */
+    --violation: light-dark(#b3122e, #f2717f);
+
+    /* Diagram categories, always in this order: entry/app, domain, feature, data/platform,
+       external. Mustard and rose fall below 3:1 on paper, so every node has an ink outline and a
+       label. */
+    --diagram-1: light-dark(#2b6cb8, #3c7ad0);
+    --diagram-2: light-dark(#dda319, #b5870a);
+    --diagram-3: light-dark(#139c74, #11916b);
+    --diagram-4: light-dark(#d772ae, #cf6ca6);
+    --diagram-5: light-dark(#8f897e, #6a655c);
+
+    /* Type: Literata for prose and headings, JetBrains Mono for facts, dates, versions and code.
+       The --font-literata* and --font-jetbrains-mono stacks come from the Astro Fonts API; each
+       extended-Latin family sits first and only claims the characters in its unicode-range. */
+    --font-text: var(--font-literata-ext), var(--font-literata);
+    --font-display: var(--font-literata-display-ext), var(--font-literata-display);
+    --font-mono: var(--font-jetbrains-mono);
+    --font-room-display: var(--font-display);
+
+    /* Fluid scale: ratio 1.2 at 360 px rising to 1.333 at 1440 px; body 17 → 20 px. */
+    --step-minus-2: clamp(0.781rem, 0.76rem + 0.093vw, 0.844rem);
+    --step-minus-1: clamp(0.885rem, 0.868rem + 0.078vw, 0.938rem);
+    --step-0: clamp(1.062rem, 1rem + 0.278vw, 1.25rem);
+    --step-1: clamp(1.275rem, 1.145rem + 0.58vw, 1.666rem);
+    --step-2: clamp(1.53rem, 1.3rem + 1.024vw, 2.221rem);
+    --step-3: clamp(1.836rem, 1.461rem + 1.666vw, 2.961rem);
+    --step-4: clamp(2.203rem, 1.622rem + 2.583vw, 3.947rem);
+    --step-5: clamp(2.644rem, 1.771rem + 3.878vw, 5.261rem);
+    --step-6: clamp(3.173rem, 1.893rem + 5.689vw, 7.013rem);
+    --weight-text: 400;
+    --weight-strong: 600;
+    --weight-display: 500;
+    --leading-display: 1.05;
+    --leading-heading: 1.2;
+    --leading-interface: 1.4;
+    --leading-body: 1.6;
+    --tracking-display: -0.015em;
+    --tracking-caps: 0.04em;
+    --measure: 66ch;
+    --measure-caption: 48ch;
+    --measure-note: 30ch;
+    --code-size: 0.9em;
+
+    /* Space: a 4 px base, named by pixels at the default 16 px root size. */
+    --space-4: 0.25rem;
+    --space-8: 0.5rem;
+    --space-12: 0.75rem;
+    --space-16: 1rem;
+    --space-24: 1.5rem;
+    --space-32: 2rem;
+    --space-48: 3rem;
+    --space-64: 4rem;
+    --space-96: 6rem;
+    --space-128: 8rem;
+    --space-section: clamp(4rem, 3rem + 5vw, 8rem);
+
+    /* Grid: 4 / 6 / 8 / 12 columns (see the media queries below). */
+    --grid-columns: 4;
+    --grid-gutter: var(--space-16);
+    --grid-margin: 1.25rem;
+    --content-max: 75rem;
+    --column-min: 12rem;
+
+    /* Lines, shapes and targets. Square containers, 2 px controls; only device screens round. */
+    --rule-width: 1px;
+    --rule-width-strong: 2px;
+    --radius-control: 2px;
+    --radius-round: 50%;
+    --radius-phone: 11cqi;
+    --radius-tablet: 3cqi;
+    --radius-window: 1cqi;
+    --focus-width: 2px;
+    --focus-offset: 2px;
+    --underline-offset: 0.2em;
+    --underline-width: 1px;
+    --underline-width-hover: 2px;
+    --marker-size: 0.5em;
+    --superscript-shift: -0.4em;
+    --target-min: 1.5rem;
+    --target-touch: 3rem;
+    --nudge: 0.25rem;
+
+    /* Motion: Compose Material 3 easing and durations, so the site moves like the apps. */
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --duration-1: 100ms;
+    --duration-2: 150ms;
+    --duration-3: 250ms;
+    --duration-4: 400ms;
+    --duration-5: 600ms;
+    --duration-max: 1000ms;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  @media (width >= 480px) {
+    :root {
+      --grid-columns: 6;
+      --grid-margin: var(--space-24);
+    }
+  }
+
+  @media (width >= 768px) {
+    :root {
+      --grid-columns: 8;
+      --grid-gutter: var(--space-24);
+      --grid-margin: var(--space-32);
+    }
+  }
+
+  @media (width >= 1024px) {
+    :root {
+      --grid-columns: 12;
+      --grid-margin: var(--space-48);
+    }
+  }
+
+  @media (width >= 1440px) {
+    :root {
+      --grid-gutter: var(--space-32);
+      --content-max: 82.5rem;
+    }
+  }
+
+  /* Nadira's room: its cool paper, Nadira Blue and its display face, Anek Latin. Values from
+     Nadira's own "Signature" palette (surface, surfaceContainer, primary and its containers). */
+  [data-room='nadira'] {
+    --paper: light-dark(#f8f9fc, #111415);
+    --paper-2: light-dark(#edeef0, #1d2022);
+    --accent: light-dark(#005fac, #85b9ff);
+    --accent-strong: light-dark(#004883, #d4e3ff);
+    --accent-wash: light-dark(#d4e3ff, #004883);
+    --on-accent: light-dark(#fff, #111415);
+    --apricot: light-dark(#6c3a00, #ffdcc1);
+    --apricot-wash: light-dark(#ffdcc1, #6c3a00);
+    --focus: var(--accent);
+    --button-fill: var(--accent);
+    --button-fill-hover: var(--accent-strong);
+    --button-text: var(--on-accent);
+    --font-room-display: var(--font-anek-latin);
+  }
+
+  /* Tallyo's room: house crimson is off, because the icon gradient passes through crimson. Text
+     takes whichever end of the gradient passes in each scheme: purple in light, orange in dark.
+     The gradient itself is decoration only (2.75:1 and 2.03:1 on paper). */
+  [data-room='tallyo'] {
+    --accent: light-dark(#6c1aa1, #f26b3a);
+    --accent-strong: light-dark(#55137f, #ff8a4c);
+    --accent-wash: light-dark(#ebddf3, #3e1f12);
+    --on-accent: light-dark(#fff, #141311);
+    --focus: var(--accent);
+    --brand-gradient: linear-gradient(90deg, #f26b3a, #e13463, #c41a92, #6c1aa1);
+  }
+}

@@ -1,0 +1,133 @@
+---
+/**
+ * One row of an <IndexList>: № · title · one line · kind · status. The title is the link and its
+ * hit area covers the whole row; on phones the row folds to two lines. `data-morph` lets the
+ * title morph into the next page's heading (boot script).
+ */
+interface Props {
+  number: number;
+  title: string;
+  href: string;
+  summary: string;
+  kind: string;
+  status: string;
+}
+
+const { number, title, href, summary, kind, status } = Astro.props;
+---
+
+<li class="row">
+  <span class="number">{String(number).padStart(2, '0')}</span>
+  <a class="title" href={href} data-morph>
+    {title}
+  </a>
+  <span class="summary">{summary}</span>
+  <span class="kind">{kind}</span>
+  <span class="status">
+    <slot name="status">{status}</slot>
+  </span>
+  <span class="arrow" aria-hidden="true">
+    →
+  </span>
+</li>
+
+<style>
+  @layer components {
+    .row {
+      position: relative;
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+      padding-block: var(--space-12);
+      border-block-end: var(--rule-width) solid var(--rule);
+    }
+
+    .number,
+    .kind,
+    .status,
+    .arrow {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      color: var(--ink-3);
+    }
+
+    .number {
+      grid-column: number;
+    }
+
+    .title {
+      grid-column: title;
+      font-size: var(--step-1);
+      line-height: var(--leading-heading);
+      text-decoration: none;
+    }
+
+    /* The whole row is the link's hit area; the focus ring goes round the row. */
+    .title::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .title:focus-visible {
+      outline: none;
+    }
+
+    .row:has(.title:focus-visible) {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+
+    .summary {
+      grid-column: title / status;
+      grid-row: 2;
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+    }
+
+    .kind {
+      display: none;
+    }
+
+    .status {
+      grid-column: status;
+      grid-row: 1;
+      color: var(--ink);
+      text-align: end;
+    }
+
+    .arrow {
+      grid-column: arrow;
+      grid-row: 1;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .row:hover .title {
+        color: var(--accent);
+      }
+
+      .row:hover .arrow {
+        color: var(--accent);
+      }
+    }
+
+    @media (pointer: coarse) {
+      .row {
+        min-block-size: var(--target-touch);
+      }
+    }
+
+    @media (width >= 768px) {
+      .summary {
+        grid-column: summary;
+        grid-row: 1;
+      }
+
+      .kind {
+        display: block;
+        grid-column: kind;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,46 @@
+/* Single-purpose helpers. */
+@layer utilities {
+  /* Readable by assistive technology, invisible on screen. */
+  .visually-hidden:not(:focus-within, :active) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: var(--rule-width);
+    block-size: var(--rule-width);
+    white-space: nowrap;
+  }
+
+  /* Controls that need JavaScript stay hidden until the boot script has run. */
+  :root:not([data-js]) [data-requires-js] {
+    display: none !important;
+  }
+
+  /* Line length for reading: 60–68 characters. */
+  .measure {
+    max-inline-size: var(--measure);
+  }
+
+  /* Small caps for labels and acronyms (Literata has true small caps). */
+  .caps {
+    font-variant-caps: all-small-caps;
+    font-variant-numeric: lining-nums;
+    letter-spacing: var(--tracking-caps);
+  }
+
+  /* The data voice: versions, dates, counts and labels of figures. */
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--step-minus-2);
+    font-variant-ligatures: no-contextual;
+    letter-spacing: normal;
+  }
+
+  /* Pin a subtree to one scheme, whatever the page theme: the specimen shows both side by side. */
+  .scheme-light {
+    color-scheme: light;
+  }
+
+  .scheme-dark {
+    color-scheme: dark;
+  }
+}
