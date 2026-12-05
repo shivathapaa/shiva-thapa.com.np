@@ -174,8 +174,9 @@ export default defineEcConfig({
   // a phone (WCAG reflow) and needs no script.
   defaultProps: { wrap: true, preserveIndent: true },
   frames: {
-    // Off for now: code blocks ship no JavaScript.
-    showCopyToClipboardButton: false,
+    // Expressive Code's own Copy button and its small script. Without JavaScript the button would
+    // do nothing, so utilities.css hides it then.
+    showCopyToClipboardButton: true,
   },
   customCreateRenderer: withoutScrollHelper,
   // The Markdown path would still write the then-empty bundle to dist/; skip it.

@@ -1,15 +1,20 @@
 ---
 /**
- * A numbered figure: "Fig. 3 — caption · Data: source". Diagrams name the data they are drawn
- * from; screenshots name the device and build in the caption.
+ * A numbered figure: "Fig. 3 — caption · Data: source, date". Diagrams name the data they are
+ * drawn from and the day it was read, in the reader's calendar; screenshots name the device and
+ * build in the caption.
  */
+import CalendarDate from '../ui/CalendarDate.astro';
+
 interface Props {
   number: number;
   caption: string;
   data?: string;
+  /** The day the data was read, `YYYY-MM-DD`: written after it. */
+  asOf?: string;
 }
 
-const { number, caption, data } = Astro.props;
+const { number, caption, data, asOf } = Astro.props;
 ---
 
 <figure class="figure">
@@ -18,7 +23,16 @@ const { number, caption, data } = Astro.props;
   </div>
   <figcaption>
     <span class="label">Fig.&nbsp;{number}</span> — {caption}
-    {data && <span class="data"> · Data: {data}</span>}
+    {data && (
+      <span class="data">
+        {' '}
+        · Data:{' '}
+        {
+          // One expression, so no formatter can put a space before the comma.
+          asOf ? [`${data}, `, <CalendarDate date={asOf} />] : data
+        }
+      </span>
+    )}
   </figcaption>
 </figure>
 
@@ -45,6 +59,36 @@ const { number, caption, data } = Astro.props;
 
     .label {
       color: var(--ink);
+    }
+  }
+
+  /* A picture rises into place as it scrolls into view (diagrams draw their own edges instead). */
+  @layer motion {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        :global(:root:not([data-save-data])) .body:not(:has(.diagram-block)) {
+          animation: figure-rise linear both;
+        }
+
+        /* A rule of its own, as in Diagram: the minifier would fold the timeline into the
+           shorthand, which browsers reject. */
+        :global(:root:not([data-save-data])) .figure > .body:not(:has(.diagram-block)) {
+          animation-timeline: view();
+          animation-range: entry 0% entry 100%;
+        }
+      }
+
+      @keyframes figure-rise {
+        from {
+          opacity: 0;
+          transform: translateY(var(--space-12));
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
     }
   }
 </style>

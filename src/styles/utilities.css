@@ -10,8 +10,9 @@
     white-space: nowrap;
   }
 
-  /* Controls that need JavaScript stay hidden until the boot script has run. */
-  :root:not([data-js]) [data-requires-js] {
+  /* Controls that need JavaScript stay hidden until the boot script has run; so does Expressive
+     Code's Copy button, which cannot carry the attribute. */
+  :root:not([data-js]) :is([data-requires-js], .expressive-code .copy) {
     display: none !important;
   }
 

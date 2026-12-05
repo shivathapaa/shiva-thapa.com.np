@@ -2,7 +2,7 @@
 /**
  * शिव थापा, drawn from Tiro Devanagari Hindi outlines (scripts/local/fonts/build.py), so it costs
  * no font download. The SVG carries role="img" and a <title lang="ne">. `data-plate` tells the
- * boot script a plate is on the page (its reveal plays once per session).
+ * boot script a plate is on the page, so its reveal plays once per session.
  */
 import Plate from '../../assets/plate/name-devanagari.svg';
 
@@ -21,6 +21,38 @@ const { class: className } = Astro.props;
       inline-size: 100%;
       block-size: auto;
       color: var(--ink);
+    }
+  }
+
+  /* The plate draws in from the left along its headline stroke, then settles: once a session
+     (the boot script marks it played), never without JavaScript, never on Save-Data. */
+  @layer motion {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(:root[data-js]:not([data-plate], [data-save-data])) .plate {
+        animation:
+          plate-reveal var(--duration-5) var(--ease-enter) both,
+          plate-settle var(--duration-3) var(--ease-standard) var(--duration-5) both;
+      }
+
+      @keyframes plate-reveal {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+
+        to {
+          clip-path: inset(0);
+        }
+      }
+
+      @keyframes plate-settle {
+        from {
+          transform: translateY(calc(-1 * var(--space-4)));
+        }
+
+        to {
+          transform: none;
+        }
+      }
     }
   }
 </style>

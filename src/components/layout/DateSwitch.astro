@@ -1,0 +1,39 @@
+---
+/**
+ * AD / BS: the calendar every full date on the site is shown in (CalendarDate). Without
+ * JavaScript it is hidden and dates are AD. Its one script marks the moment of a switch, so the
+ * dates roll into place then and never as a page loads.
+ */
+import PreferenceSwitch from './PreferenceSwitch.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const CHOICES = [
+  { value: 'ad', label: 'AD', expansion: 'Gregorian calendar' },
+  { value: 'bs', label: 'BS', expansion: 'Bikram Sambat' },
+] as const;
+---
+
+<PreferenceSwitch preference="dates" label="Calendar" choices={CHOICES} class={className} />
+
+<script>
+  // Runs before the boot script's handler (capture), so it still sees the calendar shown now:
+  // pressing the one already chosen rolls nothing.
+  const root = document.documentElement;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  addEventListener(
+    'click',
+    (event) => {
+      const button =
+        event.target instanceof Element ? event.target.closest('[data-pref="dates"]') : null;
+      if (!(button instanceof HTMLButtonElement) || button.value === root.dataset['dates']) return;
+      clearTimeout(timer);
+      root.dataset['datesSwitched'] = '';
+      timer = setTimeout(() => delete root.dataset['datesSwitched'], 1000);
+    },
+    { capture: true },
+  );
+</script>

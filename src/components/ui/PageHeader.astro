@@ -1,8 +1,8 @@
 ---
 /**
  * The opening of a page: its one <h1>, an optional lead paragraph, and anything slotted below
- * them (a metadata rail, a date). The boot script morphs a clicked index row's title into this
- * <h1>.
+ * them (a metadata rail, a date). A clicked index row's title travels into this <h1> on the way
+ * here (the boot script names both ends; motion.css runs the view transition).
  */
 interface Props {
   title: string;

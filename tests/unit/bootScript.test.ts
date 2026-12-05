@@ -28,6 +28,7 @@ interface Options {
   storageThrows?: boolean;
   buttons?: FakeButton[];
   plateOnPage?: boolean;
+  heading?: { style: Record<string, string> };
 }
 
 /** Runs the shipped (minified) boot script against a fake document and storage. */
@@ -38,6 +39,7 @@ function boot({
   storageThrows = false,
   buttons = [],
   plateOnPage = false,
+  heading,
 }: Options = {}) {
   const root = { dataset: {} as Record<string, string> };
   const listeners: Record<string, (event?: unknown) => void> = {};
@@ -48,7 +50,10 @@ function boot({
       documentElement: root,
       querySelectorAll: (selector: string) =>
         buttons.filter((candidate) => selector === `[data-pref=${candidate.dataset.pref}]`),
-      querySelector: (selector: string) => (selector === '[data-plate]' && plateOnPage ? {} : null),
+      querySelector: (selector: string) => {
+        if (selector === 'h1') return heading ?? null;
+        return selector === '[data-plate]' && plateOnPage ? {} : null;
+      },
     },
     navigator: { connection: saveData ? { saveData: true } : undefined },
     addEventListener: (type: string, listener: (event?: unknown) => void) => {
@@ -121,5 +126,48 @@ describe('boot script', () => {
     expect(root.dataset).toMatchObject({ theme: 'auto', js: '' });
     expect(() => listeners['click']?.({ target: dark })).not.toThrow();
     expect(root.dataset['theme']).toBe('dark');
+  });
+});
+
+describe('boot script: the title a view transition carries', () => {
+  const link = (href: string) => {
+    const fake = { href, dataset: {}, style: {} as Record<string, string>, closest: () => fake };
+    return fake;
+  };
+  const swap = (url: string, viewTransition: unknown = {}) => ({
+    viewTransition,
+    activation: { entry: { url } },
+  });
+
+  it('names the clicked title on the old page when it leads where the browser is going', () => {
+    const { listeners } = boot();
+    const title = link('https://example.org/work/a');
+    listeners['click']?.({ target: title });
+    listeners['pageswap']?.(swap('https://example.org/work/a'));
+    expect(title.style['viewTransitionName']).toBe('title');
+  });
+
+  it('names nothing for another destination, or without a transition', () => {
+    const { listeners } = boot();
+    const title = link('https://example.org/work/a');
+    listeners['click']?.({ target: title });
+    listeners['pageswap']?.(swap('https://example.org/work/b'));
+    listeners['pageswap']?.(swap('https://example.org/work/a', null));
+    expect(title.style['viewTransitionName']).toBeUndefined();
+  });
+
+  it('names the new page’s heading while the transition runs, then lets it go', async () => {
+    const heading = { style: {} as Record<string, string> };
+    const { listeners } = boot({ heading });
+    let finish = () => {};
+    const finished = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    listeners['pagereveal']?.({ viewTransition: { finished } });
+    expect(heading.style['viewTransitionName']).toBe('title');
+    finish();
+    await finished;
+    await Promise.resolve();
+    expect(heading.style['viewTransitionName']).toBe('');
   });
 });

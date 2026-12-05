@@ -22,7 +22,14 @@ export default defineConfig({
     // checked by every local `pnpm verify`. Fonts render differently on Linux, so CI skips them.
     ...(process.env.CI
       ? []
-      : [{ name: 'visual', testDir: 'tests/visual', use: { ...devices['Desktop Chrome'] } }]),
+      : [
+          {
+            name: 'visual',
+            testDir: 'tests/visual',
+            // Baselines are the still design: scroll-driven reveals would freeze half drawn.
+            use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' as const },
+          },
+        ]),
   ],
   webServer: {
     // Serves the built dist/ through the same Worker runtime as production, so

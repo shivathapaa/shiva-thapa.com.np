@@ -1,6 +1,10 @@
 /*
- * Motion lives only here and only for readers who have not asked for less. Feedback stays at
- * 150 ms or under and moves colour, underline weight and transform; nothing waits at opacity 0.
+ * Motion, only for readers who have not asked for less: everything here, and in the
+ * `@layer motion` blocks of components, sits under prefers-reduced-motion: no-preference, and
+ * nothing waits at opacity 0 for a script. Feedback stays at 150 ms or under and moves colour,
+ * underline weight and transform; anything larger moves only transform, opacity and clip-path,
+ * and stops for Save-Data too (the boot script sets data-save-data). motionSafety checks the
+ * built CSS for all of it.
  */
 @layer motion {
   @media (prefers-reduced-motion: no-preference) {
@@ -11,5 +15,43 @@
         color, background-color, border-color, text-decoration-color, text-decoration-thickness;
       transition-timing-function: var(--ease-standard);
     }
+
+    /* Between pages: a crossfade, and the title a reader clicked travels into the next page's
+       heading (the boot script names the two). Entering a product's room, its paper fades in. */
+    ::view-transition-group(root) {
+      animation-duration: var(--duration-3);
+      animation-timing-function: var(--ease-standard);
+    }
+
+    ::view-transition-group(title) {
+      animation-duration: var(--duration-4);
+      animation-timing-function: var(--ease-standard);
+    }
+
+    :root[data-save-data]::view-transition-group(*),
+    :root[data-save-data]::view-transition-old(*),
+    :root[data-save-data]::view-transition-new(*) {
+      animation: none;
+    }
+  }
+
+  /* Expressive Code fades its Copy button and slides in its "Copied!" note, whatever the reader's
+     setting (the vendor layer, ec.config.mjs); not for those who asked for less, or for Save-Data. */
+  @media (prefers-reduced-motion: reduce) {
+    .expressive-code .copy :is(button, button div, .feedback) {
+      transition: none;
+    }
+  }
+
+  :root[data-save-data] .expressive-code .copy :is(button, button div, .feedback) {
+    transition: none;
+  }
+}
+
+/* Outside the layer: the opt-in is the document's, and both pages of a navigation must carry it.
+   With Save-Data the transition still happens, but instantly (the rules above). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }

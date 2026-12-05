@@ -6,6 +6,7 @@ import { factIntegrity } from './src/factIntegrity.ts';
 import { forbiddenContent } from './src/forbiddenContent.ts';
 import { headingOutline } from './src/headingOutline.ts';
 import { mediaAlt } from './src/mediaAlt.ts';
+import { motionSafety } from './src/motionSafety.ts';
 import { nakedMetrics } from './src/nakedMetrics.ts';
 import { spelling } from './src/spelling.ts';
 import { storeLinksLiveOnly } from './src/storeLinksLiveOnly.ts';
@@ -20,4 +21,5 @@ export const GUARDS: readonly Guard[] = [
   headingOutline,
   externalLinks,
   spelling,
+  motionSafety,
 ];

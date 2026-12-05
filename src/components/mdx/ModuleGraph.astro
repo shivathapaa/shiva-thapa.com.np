@@ -2,11 +2,15 @@
 /**
  * A module graph from src/content/module-graphs/, drawn as a numbered figure through a view in
  * src/lib/module-graph.ts. The caption names the report the data was trimmed from, and its date.
+ *
+ * With JavaScript, readers can highlight what a module depends on: from a list (keyboard and
+ * screen readers, with the result announced) or by pointing at a node. A figure can also offer a
+ * forbidden dependency the graph does not have, drawn only when a reader asks for it, to show
+ * what a rule catches. Without JavaScript the figure and its text version are all there is.
  */
 import { getEntry } from 'astro:content';
 import Diagram from './Diagram.astro';
 import Figure from './Figure.astro';
-import { formatAd } from '../../lib/dates.ts';
 import { moduleGraphSpec, VIEWS } from '../../lib/module-graph.ts';
 
 interface Props {
@@ -16,9 +20,11 @@ interface Props {
   /** The image's name and description, for assistive technology. */
   title: string;
   description: string;
+  /** A dependency the graph does not have, which `rule` forbids; shown on request. */
+  forbidden?: { from: string; to: string; rule: string };
 }
 
-const { view, number, caption, title, description } = Astro.props;
+const { view, number, caption, title, description, forbidden } = Astro.props;
 const definition = VIEWS[view];
 const graph = (await getEntry('moduleGraphs', definition.graph))?.data;
 if (!graph) {
@@ -26,14 +32,179 @@ if (!graph) {
     `<ModuleGraph view="${view}">: no src/content/module-graphs/${definition.graph}.json`,
   );
 }
-const data = `${graph.project}, Aalekh ${graph.aalekhVersion} report of ${formatAd(graph.extractedOn)}`;
+const data = `${graph.project}, Aalekh ${graph.aalekhVersion} report`;
+const spec = moduleGraphSpec(graph, definition);
+const label = (node: string) => spec.nodes.find((candidate) => candidate.id === node)?.label;
+// The list: apps, then the rest by band, each in alphabetical order.
+const choices = [...spec.nodes].sort(
+  (a, b) => a.category - b.category || a.label.localeCompare(b.label),
+);
+const added =
+  forbidden &&
+  `Added a dependency from ${label(forbidden.from)} to ${label(forbidden.to)}, which ${graph.project} does not have. ${forbidden.rule}`;
 ---
 
-<Figure number={number} caption={caption} data={data}>
-  <Diagram
-    id={view}
-    spec={moduleGraphSpec(graph, definition)}
-    title={title}
-    description={description}
-  />
+<Figure number={number} caption={caption} data={data} asOf={graph.extractedOn}>
+  <div class="module-graph" data-module-graph>
+    <div class="controls" data-requires-js>
+      <label>
+        <span>Highlight what a module depends on</span>
+        <select data-graph-focus>
+          <option value="">None</option>
+          {choices.map((node) => (
+            <option value={node.id}>{node.label}</option>
+          ))}
+        </select>
+      </label>
+      {forbidden && (
+        <button type="button" aria-pressed="false" data-graph-forbidden data-added={added}>
+          Add a forbidden dependency
+        </button>
+      )}
+      <p class="visually-hidden" aria-live="polite" data-graph-status></p>
+    </div>
+    <Diagram
+      id={view}
+      spec={spec}
+      title={title}
+      description={description}
+      forbidden={forbidden && { from: forbidden.from, to: forbidden.to }}
+    />
+  </div>
 </Figure>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-module-graph]')) {
+    const svg = figure.querySelector('svg');
+    const select = figure.querySelector<HTMLSelectElement>('[data-graph-focus]');
+    const status = figure.querySelector<HTMLElement>('[data-graph-status]');
+    if (!svg || !select || !status) continue;
+
+    const nodes = new Map<string, SVGGElement>();
+    for (const node of svg.querySelectorAll<SVGGElement>('.node[data-node]')) {
+      nodes.set(node.dataset['node'] ?? '', node);
+    }
+    const edges = [...svg.querySelectorAll<SVGPathElement>('.edges .edge')];
+    const labels = new Map([...select.options].map((option) => [option.value, option.text]));
+
+    /** The module and everything it depends on, directly or not. */
+    const chain = (start: string): Set<string> => {
+      const reached = new Set([start]);
+      const queue = [start];
+      for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+        for (const edge of edges) {
+          const to = edge.dataset['to'] ?? '';
+          if (edge.dataset['from'] === next && !reached.has(to)) {
+            reached.add(to);
+            queue.push(to);
+          }
+        }
+      }
+      return reached;
+    };
+
+    const highlight = (id: string): Set<string> | undefined => {
+      const kept = id === '' ? undefined : chain(id);
+      for (const [node, element] of nodes)
+        element.toggleAttribute('data-dim', !!kept && !kept.has(node));
+      for (const edge of edges) {
+        const inside = kept?.has(edge.dataset['from'] ?? '') && kept.has(edge.dataset['to'] ?? '');
+        edge.toggleAttribute('data-dim', !!kept && !inside);
+      }
+      return kept;
+    };
+
+    const announce = (id: string): void => {
+      const kept = highlight(id);
+      if (!kept) {
+        status.textContent = 'Nothing highlighted.';
+        return;
+      }
+      const names = [...kept].filter((node) => node !== id).map((node) => labels.get(node));
+      status.textContent =
+        names.length === 0
+          ? `${labels.get(id)} depends on nothing else in the figure.`
+          : `${labels.get(id)} depends on ${names.join(', ')}.`;
+    };
+
+    select.addEventListener('change', () => announce(select.value));
+
+    // Pointing at a node previews its chain; leaving the figure returns to the list's choice.
+    svg.addEventListener('pointerover', (event) => {
+      const node =
+        event.target instanceof Element ? event.target.closest<SVGGElement>('.node') : null;
+      if (event.pointerType === 'mouse' && node) highlight(node.dataset['node'] ?? '');
+    });
+    svg.addEventListener('pointerleave', () => highlight(select.value));
+    // A tap chooses the node, as the list would.
+    svg.addEventListener('click', (event) => {
+      const node =
+        event.target instanceof Element ? event.target.closest<SVGGElement>('.node') : null;
+      if (!node) return;
+      select.value = node.dataset['node'] ?? '';
+      announce(select.value);
+    });
+
+    const toggle = figure.querySelector<HTMLButtonElement>('[data-graph-forbidden]');
+    const forbidden = svg.querySelector<SVGPathElement>('.forbidden');
+    toggle?.addEventListener('click', () => {
+      const show = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(show));
+      forbidden?.toggleAttribute('data-shown', show);
+      status.textContent = show
+        ? (toggle.dataset['added'] ?? '')
+        : 'Removed the forbidden dependency.';
+    });
+  }
+</script>
+
+<style>
+  @layer components {
+    .module-graph {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-12);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-12) var(--space-24);
+      font-size: var(--step-minus-1);
+    }
+
+    label {
+      display: grid;
+      gap: var(--space-4);
+      color: var(--ink-2);
+    }
+
+    select,
+    button {
+      min-block-size: var(--target-min);
+      padding-inline: var(--space-8);
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-control);
+      background-color: var(--paper);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    button,
+    :global(:root[data-js]) .module-graph :global(.node) {
+      cursor: pointer;
+    }
+
+    button[aria-pressed='true'] {
+      border-color: var(--violation);
+      color: var(--violation);
+    }
+
+    @media (forced-colors: active) {
+      button[aria-pressed='true'] {
+        border-color: Highlight;
+      }
+    }
+  }
+</style>

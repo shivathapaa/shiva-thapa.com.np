@@ -1,0 +1,83 @@
+---
+/**
+ * A row of buttons for one reader preference: the theme (ThemeSwitch) or the calendar dates are
+ * shown in (DateSwitch). The boot script restores the stored choice, keeps aria-pressed in step
+ * and stores a new one on press; the first choice is the default. Hidden without JavaScript, when
+ * the defaults apply.
+ */
+interface Choice {
+  value: string;
+  /** The button's text. */
+  label: string;
+  /** Read after the text by assistive technology, in parentheses, where the text abbreviates. */
+  expansion?: string;
+}
+
+interface Props {
+  /** The preference, as the boot script names it (`choices` in boot.js). */
+  preference: 'theme' | 'dates';
+  /** Names the group for assistive technology. */
+  label: string;
+  choices: readonly Choice[];
+  class?: string | undefined;
+}
+
+const { preference, label, choices, class: className } = Astro.props;
+---
+
+<div class:list={['preference-switch', className]} role="group" aria-label={label} data-requires-js>
+  {choices.map((choice, index) => (
+    <button
+      type="button"
+      data-pref={preference}
+      value={choice.value}
+      aria-pressed={index === 0 ? 'true' : 'false'}
+    >
+      {choice.label}
+      {choice.expansion && <span class="visually-hidden">({choice.expansion})</span>}
+    </button>
+  ))}
+</div>
+
+<style>
+  @layer components {
+    .preference-switch {
+      display: inline-flex;
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-control);
+    }
+
+    button {
+      min-block-size: var(--target-min);
+      padding-inline: var(--space-8);
+      border: 0;
+      background-color: transparent;
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+      line-height: var(--leading-interface);
+      cursor: pointer;
+    }
+
+    button + button {
+      border-inline-start: var(--rule-width) solid var(--rule-strong);
+    }
+
+    button[aria-pressed='true'] {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    @media (hover: hover) {
+      button[aria-pressed='false']:hover {
+        color: var(--ink);
+      }
+    }
+
+    @media (forced-colors: active) {
+      button[aria-pressed='true'] {
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+</style>

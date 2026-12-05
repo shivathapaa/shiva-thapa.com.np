@@ -2,8 +2,8 @@
 /**
  * A date in the reader's calendar: AD ("4 Dec 2026") or Bikram Sambat ("18 Mangsir 2083"). Both
  * are computed at build time (src/lib/dates.ts); the boot script restores the reader's choice as
- * `data-dates` on <html> and CSS shows that one. AD is the default, and the only one without
- * JavaScript. The machine-readable date is always the AD one.
+ * `data-dates` on <html> and CSS shows that one; DateSwitch changes it. AD is the default, and
+ * the only one without JavaScript. The machine-readable date is always the AD one.
  */
 import { formatAd, formatBs } from '../../lib/dates.ts';
 
@@ -23,7 +23,9 @@ const { date, style = 'short' } = Astro.props;
 
 <style>
   @layer components {
+    /* Inline-block, so a switch can roll the date into place; a date never breaks across lines. */
     .calendar-date {
+      display: inline-block;
       font-variant-numeric: tabular-nums;
     }
 
@@ -34,6 +36,23 @@ const { date, style = 'short' } = Astro.props;
 
     :global(:root[data-dates='bs']) [data-calendar='bs'] {
       display: inline;
+    }
+  }
+
+  /* When the reader switches calendars (DateSwitch marks the moment), each date rolls up into
+     place: never as a page loads, never on Save-Data. */
+  @layer motion {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(:root[data-dates-switched]:not([data-save-data])) .calendar-date {
+        animation: date-roll var(--duration-2) var(--ease-enter);
+      }
+
+      @keyframes date-roll {
+        from {
+          opacity: 0;
+          transform: translateY(var(--space-4));
+        }
+      }
     }
   }
 </style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutDiagram, pathData, type DiagramSpec } from '../../src/lib/diagram.ts';
+import { connector, layoutDiagram, pathData, type DiagramSpec } from '../../src/lib/diagram.ts';
 
 const spec: DiagramSpec = {
   nodes: [
@@ -58,5 +58,31 @@ describe('pathData', () => {
         { x: 5, y: 10 },
       ]),
     ).toBe('M0 0 L0 10 L5 10');
+  });
+});
+
+describe('connector', () => {
+  const upper = { x: 100, y: 0, width: 60, height: 32 };
+  const lower = { x: 0, y: 200, width: 40, height: 32 };
+
+  it('runs up from the top of a lower node to the bottom of an upper one', () => {
+    expect(connector(lower, upper)).toEqual({ d: 'M20 200 C20 116 130 116 130 32', reveal: 'up' });
+  });
+
+  it('runs down from the bottom of an upper node to the top of a lower one', () => {
+    expect(connector(upper, lower)).toEqual({
+      d: 'M130 32 C130 116 20 116 20 200',
+      reveal: 'down',
+    });
+  });
+
+  it('runs sideways between the facing sides when dependencies point right', () => {
+    const left = { x: 0, y: 0, width: 50, height: 32 };
+    const right = { x: 150, y: 100, width: 50, height: 32 };
+    expect(connector(left, right, 'right')).toEqual({
+      d: 'M50 16 C100 16 100 116 150 116',
+      reveal: 'right',
+    });
+    expect(connector(right, left, 'right').reveal).toBe('left');
   });
 });

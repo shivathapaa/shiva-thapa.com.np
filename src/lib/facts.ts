@@ -4,7 +4,6 @@
  */
 import type { Fact, Source, VerifiedFact } from '../content/schemas.ts';
 import { STORE_NAMES } from './availability.ts';
-import { formatAd } from './dates.ts';
 
 export const REGISTRY_NAMES = {
   'maven-central': 'Maven Central',
@@ -93,9 +92,4 @@ export function describeSource(source: Source): SourceDescription {
     case 'private-repo':
       return { name: source.label, method: source.method };
   }
-}
-
-/** "checked 4 Dec 2026": when the value was read. */
-export function checkedOn(fact: VerifiedFact): string {
-  return `checked ${formatAd(fact.asOf)}`;
 }

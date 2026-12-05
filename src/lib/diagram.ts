@@ -134,3 +134,47 @@ export async function layoutDiagram(spec: DiagramSpec): Promise<DiagramLayout> {
 export function pathData(points: readonly Point[]): string {
   return points.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x} ${point.y}`).join(' ');
 }
+
+/** A node's box in a laid-out diagram. */
+type Box = Pick<DiagramLayout['nodes'][number], 'x' | 'y' | 'width' | 'height'>;
+
+/** Which way a connector runs on screen, so it can be drawn in along it. */
+export type Reveal = 'up' | 'down' | 'left' | 'right';
+
+/**
+ * A curve from one node to another, for a dependency the layout does not have (a forbidden one,
+ * shown on request): it leaves the side of `from` that faces `to` and ends on the facing side of
+ * `to`, so the arrowhead lands on its edge.
+ */
+export function connector(
+  from: Box,
+  to: Box,
+  direction: 'down' | 'right' = 'down',
+): {
+  d: string;
+  reveal: Reveal;
+} {
+  const centre = (box: Box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  const a = centre(from);
+  const b = centre(to);
+  if (direction === 'right') {
+    const forward = b.x >= a.x;
+    const start = { x: forward ? from.x + from.width : from.x, y: a.y };
+    const end = { x: forward ? to.x : to.x + to.width, y: b.y };
+    const bend = Math.abs(end.x - start.x) / 2;
+    const sign = forward ? 1 : -1;
+    return {
+      d: `M${round(start.x)} ${round(start.y)} C${round(start.x + sign * bend)} ${round(start.y)} ${round(end.x - sign * bend)} ${round(end.y)} ${round(end.x)} ${round(end.y)}`,
+      reveal: forward ? 'right' : 'left',
+    };
+  }
+  const downward = b.y >= a.y;
+  const start = { x: a.x, y: downward ? from.y + from.height : from.y };
+  const end = { x: b.x, y: downward ? to.y : to.y + to.height };
+  const bend = Math.abs(end.y - start.y) / 2;
+  const sign = downward ? 1 : -1;
+  return {
+    d: `M${round(start.x)} ${round(start.y)} C${round(start.x)} ${round(start.y + sign * bend)} ${round(end.x)} ${round(end.y - sign * bend)} ${round(end.x)} ${round(end.y)}`,
+    reveal: downward ? 'down' : 'up',
+  };
+}

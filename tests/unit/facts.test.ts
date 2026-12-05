@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Fact, VerifiedFact } from '../../src/content/schemas.ts';
 import {
-  checkedOn,
   describeSource,
   floorSignificant,
   formatFactValue,
@@ -88,9 +87,5 @@ describe('describeSource', () => {
     expect(
       describeSource({ type: 'private-repo', label: 'Nadira (private)', method: 'git log' }),
     ).toEqual({ name: 'Nadira (private)', method: 'git log' });
-  });
-
-  it('says when the value was read', () => {
-    expect(checkedOn(fact({ asOf: '2026-12-04' }))).toBe('checked 4 Dec 2026');
   });
 });

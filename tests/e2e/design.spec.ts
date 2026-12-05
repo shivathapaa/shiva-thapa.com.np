@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { SITE_PAGES } from './site-pages.ts';
@@ -36,33 +37,38 @@ test.describe('accessibility', () => {
 });
 
 test.describe('page weight', () => {
-  test('the home page ships only the inline boot script, under 1 KB', async ({ page }) => {
-    const scripts: string[] = [];
-    page.on('request', (request) => {
-      if (request.resourceType() === 'script') scripts.push(request.url());
-    });
+  test('the boot script comes first, inline, under 1 KB', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    const inline = await page
-      .locator('script:not([src])')
-      .evaluateAll((elements) => elements.map((element) => element.textContent ?? ''));
-    expect(inline).toHaveLength(1);
-    expect(new TextEncoder().encode(inline[0]).length).toBeLessThanOrEqual(1024);
-    expect(scripts).toEqual([]);
+    const first = await page
+      .locator('head script')
+      .first()
+      .evaluate((script) => ({ src: script.getAttribute('src'), text: script.textContent ?? '' }));
+    expect(first.src).toBeNull();
+    expect(new TextEncoder().encode(first.text).length).toBeLessThanOrEqual(1024);
   });
 
-  test('the specimen, code blocks included, ships only the inline boot script', async ({
-    page,
-  }) => {
-    const scripts: string[] = [];
-    page.on('request', (sent) => {
-      if (sent.resourceType() === 'script') scripts.push(sent.url());
+  // Own JavaScript, compressed: 5 KB on prose pages, 25 KB where a figure is
+  // interactive. Data blocks such as JSON-LD are not scripts that run.
+  for (const path of [...SITE_PAGES, '/_design']) {
+    test(`own JavaScript on ${path} stays within its budget`, async ({ page, request }) => {
+      await page.goto(path);
+      const scripts = await page.locator('script').evaluateAll((elements) =>
+        elements
+          .filter((element) => ['', 'module'].includes(element.getAttribute('type') ?? ''))
+          .map((element) => ({
+            src: element.getAttribute('src'),
+            text: element.textContent ?? '',
+          })),
+      );
+      let bytes = 0;
+      for (const { src, text } of scripts) {
+        const body = src ? await (await request.get(src)).body() : Buffer.from(text);
+        bytes += gzipSync(body).length;
+      }
+      const interactive = (await page.locator('[data-module-graph]').count()) > 0;
+      expect(bytes).toBeLessThanOrEqual((interactive ? 25 : 5) * 1024);
     });
-    await page.goto('/_design');
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator('script')).toHaveCount(1);
-    expect(scripts).toEqual([]);
-  });
+  }
 
   for (const path of PAGES) {
     test(`every script, stylesheet and preload on ${path} resolves`, async ({ page, request }) => {
@@ -200,13 +206,15 @@ test.describe('small screens', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 360, height: 760 } });
 
-  test('the menu still opens, without the theme switch', async ({ page }) => {
+  test('the menu still opens, without the theme and calendar switches', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Menu' }).click();
     const sheet = page.getByRole('dialog', { name: 'Menu' });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole('link', { name: 'Writing' })).toBeVisible();
-    await expect(sheet.locator('[data-requires-js]')).toBeHidden();
+    for (const name of ['Theme', 'Calendar']) {
+      await expect(sheet.getByRole('group', { name, includeHidden: true })).toBeHidden();
+    }
   });
 });
 

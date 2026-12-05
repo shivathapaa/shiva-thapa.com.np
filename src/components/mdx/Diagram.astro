@@ -8,6 +8,7 @@
 import {
   BAND_WIDTH,
   LABEL_SIZE,
+  connector,
   layoutDiagram,
   pathData,
   type DiagramSpec,
@@ -25,10 +26,24 @@ interface Props {
   spec: DiagramSpec;
   title: string;
   description: string;
+  /**
+   * A dependency the diagram does not have and a rule forbids, drawn dashed in crimson only when
+   * a reader asks for it (ModuleGraph's toggle). It stays out of the text version: it is not data.
+   */
+  forbidden?: { readonly from: string; readonly to: string } | undefined;
 }
 
-const { id, spec, title, description } = Astro.props;
+const { id, spec, title, description, forbidden } = Astro.props;
 const layout = await layoutDiagram(spec);
+const box = (node: string) => {
+  const found = layout.nodes.find((candidate) => candidate.id === node);
+  if (!found) throw new Error(`<Diagram id="${id}">: the forbidden edge names no node "${node}"`);
+  return found;
+};
+const shown = forbidden && {
+  ...forbidden,
+  ...connector(box(forbidden.from), box(forbidden.to), spec.direction ?? 'down'),
+};
 const labels = new Map(spec.nodes.map((node) => [node.id, node.name ?? node.label]));
 // Wider than a phone can show legibly: below 1024 px it keeps its size and scrolls sideways
 // (a diagram needs both dimensions, WCAG 1.4.10); the text version below needs no scrolling.
@@ -51,6 +66,7 @@ const outgoing = spec.nodes
       height={layout.height}
       role="img"
       aria-labelledby={`${id}-title ${id}-description`}
+      data-direction={spec.direction ?? 'down'}
     >
       <title id={`${id}-title`}>{title}</title>
       <desc id={`${id}-description`}>{description}</desc>
@@ -90,15 +106,34 @@ const outgoing = spec.nodes
           <rect width="2" height="6"></rect>
         </pattern>
       </defs>
-      {layout.edges.map((edge) => (
+      <g class="edges">
+        {layout.edges.map((edge) => (
+          <path
+            class:list={['edge', { violation: edge.violation }]}
+            d={pathData(edge.points)}
+            marker-end={`url(#${id}-arrow${edge.violation ? '-violation' : ''})`}
+            data-from={edge.from}
+            data-to={edge.to}
+          />
+        ))}
+      </g>
+      {shown && (
         <path
-          class:list={['edge', { violation: edge.violation }]}
-          d={pathData(edge.points)}
-          marker-end={`url(#${id}-arrow${edge.violation ? '-violation' : ''})`}
+          class="edge violation forbidden"
+          d={shown.d}
+          marker-end={`url(#${id}-arrow-violation)`}
+          data-from={shown.from}
+          data-to={shown.to}
+          data-reveal={shown.reveal}
         />
-      ))}
+      )}
       {layout.nodes.map((node) => (
-        <g class="node" data-category={node.category} transform={`translate(${node.x} ${node.y})`}>
+        <g
+          class="node"
+          data-node={node.id}
+          data-category={node.category}
+          transform={`translate(${node.x} ${node.y})`}
+        >
           <rect class="box" width={node.width} height={node.height} />
           <rect
             class="band"
@@ -172,6 +207,16 @@ const outgoing = spec.nodes
       stroke-dasharray: 4 3;
     }
 
+    .edge.forbidden:not([data-shown]) {
+      display: none;
+    }
+
+    /* Outside a highlighted dependency chain (ModuleGraph's script sets data-dim). */
+    .node[data-dim],
+    .edge[data-dim] {
+      opacity: 0.25;
+    }
+
     .arrow path {
       fill: var(--ink-2);
     }
@@ -225,6 +270,94 @@ const outgoing = spec.nodes
       gap: var(--space-4);
       margin-block-start: var(--space-8);
       font-size: var(--step-minus-1);
+    }
+  }
+
+  /* The edges draw in, along the way dependencies point, as the diagram scrolls into view; once it
+     is fully in view they are all there. Scroll-driven, so nothing moves on its own. */
+  @layer motion {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        .canvas {
+          view-timeline-name: --diagram;
+        }
+
+        :global(:root:not([data-save-data])) .edges {
+          animation: diagram-draw-down linear both;
+        }
+
+        /* A rule of its own: the minifier would fold the timeline into the shorthand above, which
+           browsers reject. The longer selector keeps it after the shorthand's reset. */
+        :global(:root:not([data-save-data])) .canvas .edges {
+          animation-timeline: --diagram;
+          animation-range: entry 0% entry 100%;
+        }
+
+        :global(:root:not([data-save-data])) svg[data-direction='right'] .edges {
+          animation-name: diagram-draw-across;
+        }
+      }
+
+      /* A highlight fades the rest; a forbidden edge draws in along its way when asked for. */
+      :global(:root:not([data-save-data])) :is(.node, .edge) {
+        transition: opacity var(--duration-2) var(--ease-standard);
+      }
+
+      :global(:root:not([data-save-data])) .forbidden[data-shown] {
+        animation: diagram-draw-down var(--duration-4) var(--ease-enter) both;
+      }
+
+      :global(:root:not([data-save-data])) .forbidden[data-shown][data-reveal='up'] {
+        animation-name: diagram-draw-up;
+      }
+
+      :global(:root:not([data-save-data])) .forbidden[data-shown][data-reveal='right'] {
+        animation-name: diagram-draw-across;
+      }
+
+      :global(:root:not([data-save-data])) .forbidden[data-shown][data-reveal='left'] {
+        animation-name: diagram-draw-back;
+      }
+
+      @keyframes diagram-draw-down {
+        from {
+          clip-path: inset(0 0 100% 0);
+        }
+
+        to {
+          clip-path: inset(0);
+        }
+      }
+
+      @keyframes diagram-draw-across {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+
+        to {
+          clip-path: inset(0);
+        }
+      }
+
+      @keyframes diagram-draw-up {
+        from {
+          clip-path: inset(100% 0 0);
+        }
+
+        to {
+          clip-path: inset(0);
+        }
+      }
+
+      @keyframes diagram-draw-back {
+        from {
+          clip-path: inset(0 0 0 100%);
+        }
+
+        to {
+          clip-path: inset(0);
+        }
+      }
     }
   }
 </style>

@@ -27,6 +27,11 @@ better.
   caption="Now in Android’s modules as Aalekh extracts them. Dependencies point down, from the app to its features to the core. Each feature’s api and impl modules share a box; test, lint, and catalog modules are left out."
   title="The module graph of Now in Android"
   description="The app depends on six features and on core modules. The features depend on core modules such as data, domain, ui, and designsystem, and data depends on database, datastore, and network. Nothing in the core depends on a feature."
+  forbidden={{
+    from: ':core:data',
+    to: ':feature:foryou',
+    rule: 'Declare the layers, and Aalekh reports it: nothing in the core may depend on a feature.',
+  }}
 />
 
 The [interactive report](https://shivathapaa.github.io/Aalekh/assets/report_samples/nowinandroid.html)

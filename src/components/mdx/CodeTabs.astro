@@ -1,7 +1,11 @@
 ---
 /**
- * The same code in several languages (Kotlin, Swift, Gradle KTS). Without JavaScript the blocks
- * stack, each under its label.
+ * The same code in several forms (Kotlin and Swift, or one install line per tool). Without
+ * JavaScript the blocks stack, each under its label. With it, two or more become tabs from the
+ * first paint: the tablist is in the markup (hidden without JavaScript) and CSS shows only the
+ * chosen block, so nothing shifts when the script arrives. The script moves between tabs with
+ * the arrow keys, and switches every set on the page together, so choosing Swift once shows
+ * Swift everywhere.
  */
 import { Code } from 'astro-expressive-code/components';
 
@@ -14,19 +18,109 @@ interface Tab {
 
 interface Props {
   tabs: readonly Tab[];
+  /** Names the tabs for assistive technology: "Install with". */
+  label?: string;
 }
 
-const { tabs } = Astro.props;
+const { tabs, label = 'Code' } = Astro.props;
+const tabbed = tabs.length > 1;
+
+/** A stable id from the content (FNV-1a), so ids do not depend on the order pages render in. */
+function hash(text: string): string {
+  let value = 0x811c9dc5;
+  for (const char of text) value = Math.imul(value ^ char.codePointAt(0)!, 0x01000193) >>> 0;
+  return value.toString(36);
+}
+
+const id = `code-tabs-${hash(tabs.map((tab) => `${tab.label}\n${tab.code}`).join('\n'))}`;
 ---
 
-<div class="code-tabs" data-code-tabs>
-  {tabs.map((tab) => (
-    <div class="tab">
+<div class="code-tabs" data-code-tabs={tabbed ? '' : undefined}>
+  {tabbed && (
+    <div class="tab-list" role="tablist" aria-label={label} data-requires-js>
+      {tabs.map((tab, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-${index}`}
+          aria-controls={`${id}-${index}-panel`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  )}
+  {tabs.map((tab, index) => (
+    <div
+      class="tab"
+      id={`${id}-${index}-panel`}
+      data-tab={`${id}-${index}`}
+      data-selected={index === 0 ? '' : undefined}
+    >
       <p class="tab-label">{tab.label}</p>
       <Code code={tab.code} lang={tab.lang} title={tab.title} />
     </div>
   ))}
 </div>
+
+<script>
+  type TabSet = { readonly tabs: HTMLElement[]; readonly panels: HTMLElement[] };
+
+  const sets: TabSet[] = [];
+
+  function show(set: TabSet, index: number, focus: boolean): void {
+    set.tabs.forEach((tab, at) => {
+      tab.setAttribute('aria-selected', String(at === index));
+      tab.tabIndex = at === index ? 0 : -1;
+      set.panels[at]?.toggleAttribute('data-selected', at === index);
+    });
+    if (focus) set.tabs[index]?.focus();
+  }
+
+  /** Shows `index` in `set`, and the tab with the same label in every other set. */
+  function choose(set: TabSet, index: number, focus: boolean): void {
+    const label = set.tabs[index]?.textContent?.trim();
+    for (const other of sets) {
+      const at =
+        other === set ? index : other.tabs.findIndex((tab) => tab.textContent?.trim() === label);
+      if (at >= 0) show(other, at, focus && other === set);
+    }
+  }
+
+  const KEYS: Record<string, (current: number, last: number) => number> = {
+    ArrowRight: (current, last) => (current === last ? 0 : current + 1),
+    ArrowLeft: (current, last) => (current === 0 ? last : current - 1),
+    Home: () => 0,
+    End: (_, last) => last,
+  };
+
+  for (const group of document.querySelectorAll<HTMLElement>('[data-code-tabs]')) {
+    const tabs = [...group.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const panels = [...group.querySelectorAll<HTMLElement>(':scope > .tab')];
+    // Panels are tab panels only once tabs work; without JavaScript they are plain blocks.
+    for (const panel of panels) {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', panel.dataset['tab'] ?? '');
+    }
+    const set: TabSet = { tabs, panels };
+    sets.push(set);
+
+    group.addEventListener('click', (event) => {
+      const tab = event.target instanceof Element ? event.target.closest('[role="tab"]') : null;
+      const index = tabs.findIndex((candidate) => candidate === tab);
+      if (index >= 0) choose(set, index, false);
+    });
+    group.addEventListener('keydown', (event) => {
+      const move = KEYS[event.key];
+      const current = tabs.findIndex((tab) => tab === document.activeElement);
+      if (!move || current < 0) return;
+      event.preventDefault();
+      choose(set, move(current, tabs.length - 1), true);
+    });
+  }
+</script>
 
 <style>
   @layer components {
@@ -41,6 +135,53 @@ const { tabs } = Astro.props;
       font-family: var(--font-mono);
       font-size: var(--step-minus-2);
       color: var(--ink-3);
+    }
+
+    /* With JavaScript, a set shows as tabs from the first paint: the chosen block alone, its
+       label in the tablist instead of above it. */
+    :global(:root[data-js]) [data-code-tabs] {
+      gap: var(--space-8);
+    }
+
+    :global(:root[data-js]) [data-code-tabs] > .tab:not([data-selected]),
+    :global(:root[data-js]) [data-code-tabs] .tab-label {
+      display: none;
+    }
+
+    .tab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-16);
+      border-block-end: var(--rule-width) solid var(--rule);
+    }
+
+    [role='tab'] {
+      min-block-size: var(--target-min);
+      padding: 0;
+      border: 0;
+      border-block-end: var(--rule-width-strong) solid transparent;
+      background-color: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      cursor: pointer;
+    }
+
+    [role='tab'][aria-selected='true'] {
+      border-block-end-color: var(--accent);
+      color: var(--ink);
+    }
+
+    @media (hover: hover) {
+      [role='tab'][aria-selected='false']:hover {
+        color: var(--ink);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [role='tab'][aria-selected='true'] {
+        border-block-end-color: Highlight;
+      }
     }
   }
 </style>

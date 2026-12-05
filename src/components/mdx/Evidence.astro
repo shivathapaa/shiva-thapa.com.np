@@ -7,7 +7,8 @@
  */
 import { getEntry } from 'astro:content';
 import Link from '../ui/Link.astro';
-import { checkedOn, describeSource, formatFactValue, requireVerified } from '../../lib/facts.ts';
+import CalendarDate from '../ui/CalendarDate.astro';
+import { describeSource, formatFactValue, requireVerified } from '../../lib/facts.ts';
 import type { CitedFact } from '../../lib/notes.ts';
 
 interface Props {
@@ -49,7 +50,7 @@ const entries = await Promise.all(
               · <code>{source.method}</code>
             </>
           )}{' '}
-          · {checkedOn(fact)}
+          · checked <CalendarDate date={fact.asOf} />
           {notes.map((number) => (
             <>
               {' '}

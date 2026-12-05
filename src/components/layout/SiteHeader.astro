@@ -1,9 +1,10 @@
 ---
 /**
- * The masthead: wordmark, sections, Contact and the theme switch from 1024 px; the wordmark and
- * the Menu button below that. It never sticks.
+ * The masthead: wordmark, sections, Contact and the calendar and theme switches from 1024 px;
+ * the wordmark and the Menu button below that. It never sticks.
  */
 import MobileMenu from './MobileMenu.astro';
+import DateSwitch from './DateSwitch.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 import { CONTACT, SECTIONS, isCurrent } from './navigation.ts';
 
@@ -33,7 +34,8 @@ const { pathname } = Astro.url;
     >
       {CONTACT.label}
     </a>
-    <div class="theme">
+    <div class="preferences">
+      <DateSwitch />
       <ThemeSwitch />
     </div>
     <MobileMenu pathname={pathname} />
@@ -90,7 +92,7 @@ const { pathname } = Astro.url;
 
     .sections,
     .contact,
-    .theme {
+    .preferences {
       display: none;
     }
 
@@ -100,8 +102,9 @@ const { pathname } = Astro.url;
         display: block;
       }
 
-      .theme {
-        display: block;
+      .preferences {
+        display: flex;
+        gap: var(--space-12);
       }
     }
   }

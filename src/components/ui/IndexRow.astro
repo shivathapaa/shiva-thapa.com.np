@@ -2,7 +2,8 @@
 /**
  * One row of an <IndexList>: № · title · one line · kind · status. The title is the link and its
  * hit area covers the whole row; on phones the row folds to two lines. `data-morph` lets the
- * title morph into the next page's heading (boot script). A row whose `href` leaves
+ * title travel into the next page's heading (the boot script names both ends; motion.css runs the
+ * view transition). A row whose `href` leaves
  * the site ends in ↗; a row without one (no page yet) is plain text.
  */
 import { isExternalUrl } from '../../lib/urls.ts';
@@ -41,7 +42,7 @@ const external = href !== undefined && isExternalUrl(href);
   <span class="status">
     <slot name="status">{status}</slot>
   </span>
-  <span class="arrow" aria-hidden="true">
+  <span class="arrow" aria-hidden="true" data-external={external ? '' : undefined}>
     {href === undefined ? '' : external ? '↗' : '→'}
   </span>
 </li>
@@ -138,6 +139,23 @@ const external = href !== undefined && isExternalUrl(href);
       .kind {
         display: block;
         grid-column: kind;
+      }
+    }
+  }
+
+  /* On a fine pointer, the arrow of a hovered row nudges the way it points. */
+  @layer motion {
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+      .arrow {
+        transition: transform var(--duration-2) var(--ease-standard);
+      }
+
+      .row:has(> a.title):hover .arrow {
+        transform: translateX(var(--space-4));
+      }
+
+      .row:has(> a.title):hover .arrow[data-external] {
+        transform: translate(var(--space-4), calc(-1 * var(--space-4)));
       }
     }
   }
