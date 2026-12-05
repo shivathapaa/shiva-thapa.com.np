@@ -1,0 +1,14 @@
+# Fixture: a pending fact with a value, and a verified fact without a source.
+claimed:
+  status: pending-evidence
+  label: A claim
+  note: Needs a source.
+  value: 1
+unsourced:
+  status: verified
+  label: A count
+  value: 3
+  unit: count
+  display: exact
+  asOf: 2026-12-03
+  maxAgeDays: 30

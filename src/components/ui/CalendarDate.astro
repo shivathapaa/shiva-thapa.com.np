@@ -1,0 +1,39 @@
+---
+/**
+ * A date in the reader's calendar: AD ("4 Dec 2026") or Bikram Sambat ("18 Mangsir 2083"). Both
+ * are computed at build time (src/lib/dates.ts); the boot script restores the reader's choice as
+ * `data-dates` on <html> and CSS shows that one. AD is the default, and the only one without
+ * JavaScript. The machine-readable date is always the AD one.
+ */
+import { formatAd, formatBs } from '../../lib/dates.ts';
+
+interface Props {
+  /** `YYYY-MM-DD`. */
+  date: string;
+  style?: 'short' | 'long';
+}
+
+const { date, style = 'short' } = Astro.props;
+---
+
+<time class="calendar-date" datetime={date}>
+  <span data-calendar="ad">{formatAd(date, style)}</span>
+  <span data-calendar="bs">{formatBs(date)}</span>
+</time>
+
+<style>
+  @layer components {
+    .calendar-date {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-calendar='bs'],
+    :global(:root[data-dates='bs']) [data-calendar='ad'] {
+      display: none;
+    }
+
+    :global(:root[data-dates='bs']) [data-calendar='bs'] {
+      display: inline;
+    }
+  }
+</style>

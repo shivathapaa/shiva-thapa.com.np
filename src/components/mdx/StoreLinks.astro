@@ -1,0 +1,78 @@
+---
+/**
+ * Where a product can be had, one row per store: the store's name links to the listing for live
+ * and beta channels, and says "coming soon" for the rest. Rows come from the product's
+ * availability, which has URLs for live and beta channels only, so no link can exist before its
+ * listing does (storeLinksLiveOnly checks the built pages).
+ */
+import type { Availability } from '../../content/schemas.ts';
+import { PLATFORM_NAMES, STORE_NAMES, storeRows } from '../../lib/availability.ts';
+import Chip from '../ui/Chip.astro';
+import Link from '../ui/Link.astro';
+
+interface Props {
+  availability: readonly Availability[];
+  /** Names the list for assistive technology: "Where to get Nadira". */
+  label: string;
+}
+
+const STATUS = { live: 'available', beta: 'beta', 'coming-soon': 'coming soon' } as const;
+
+const { availability, label } = Astro.props;
+const rows = storeRows(availability);
+---
+
+<ul class="store-links" aria-label={label} role="list">
+  {rows.map((row) => (
+    <li class="row">
+      <span class="store">
+        {row.url ? <Link href={row.url}>{STORE_NAMES[row.store]}</Link> : STORE_NAMES[row.store]}
+      </span>
+      <span class="platforms">
+        {row.platforms.map((platform) => PLATFORM_NAMES[platform]).join(' · ')}
+      </span>
+      <span class="status">
+        <Chip marker={row.status === 'coming-soon' ? 'hollow' : 'filled'}>
+          {STATUS[row.status]}
+        </Chip>
+      </span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  @layer components {
+    .store-links {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      border-block-start: var(--rule-width) solid var(--rule);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'store status'
+        'platforms status';
+      gap: var(--space-4) var(--space-16);
+      align-items: center;
+      padding-block: var(--space-12);
+      border-block-end: var(--rule-width) solid var(--rule);
+    }
+
+    .store {
+      grid-area: store;
+    }
+
+    .platforms {
+      grid-area: platforms;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+    }
+
+    .status {
+      grid-area: status;
+    }
+  }
+</style>

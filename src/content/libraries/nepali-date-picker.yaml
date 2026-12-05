@@ -1,0 +1,33 @@
+# Versions checked 2026-12-04 against GitHub releases, Maven Central, npm, the SPM repository and
+# pub.dev. Each channel offers the pickers with the engine, or the engine alone.
+name: Nepali Date Picker
+repository: https://github.com/shivathapaa/Nepali-Date-Picker
+docs: https://shivathapaa.github.io/Nepali-Date-Picker
+licence: MPL-2.0
+latest:
+  version: 3.3.0
+  releasedOn: 2026-09-21
+  verifiedOn: 2026-12-04
+channels:
+  - type: maven-central
+    coordinates: io.github.shivathapaa:nepali-date-picker-ui
+    note: Pickers and calendar, with the engine
+  - type: maven-central
+    coordinates: io.github.shivathapaa:nepali-date-picker-core
+    note: The engine alone
+  - type: spm
+    repository: https://github.com/shivathapaa/Nepali-Date-Picker-SPM.git
+    product: nepali-date-picker
+    note: Pickers and the engine (iOS)
+  - type: spm
+    repository: https://github.com/shivathapaa/Nepali-Date-Picker-SPM.git
+    product: nepali-date-picker-core
+    note: The engine alone (iOS and macOS)
+  - type: npm
+    package: '@nepali-date-picker/web-component'
+    note: The <nepali-date-picker> element, with the engine
+  - type: npm
+    package: '@nepali-date-picker/core'
+    note: The engine alone
+  - type: pub-dev
+    package: nepali_date_picker_kmp

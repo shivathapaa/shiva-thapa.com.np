@@ -1,0 +1,26 @@
+# Versions checked 2026-12-04 against GitHub releases and Maven Central. The notes name the
+# source set each artifact belongs to, as the project's README sets it up.
+name: KMP-Ads
+repository: https://github.com/shivathapaa/KMP-Ads
+licence: Apache-2.0
+latest:
+  version: 2.0.1
+  releasedOn: 2026-11-26
+  verifiedOn: 2026-12-04
+channels:
+  - type: maven-central
+    coordinates: io.github.shivathapaa.kmpads:ads-core
+    note: commonMain
+  - type: maven-central
+    coordinates: io.github.shivathapaa.kmpads:ads-compose
+    note: commonMain
+  - type: maven-central
+    coordinates: io.github.shivathapaa.kmpads:ads-admob-android
+    note: androidMain
+  - type: maven-central
+    coordinates: io.github.shivathapaa.kmpads:ads-bridge-ios
+    configuration: api
+    note: iosMain, exported by the iOS framework
+  - type: maven-central
+    coordinates: io.github.shivathapaa.kmpads:ads-testing
+    note: commonTest

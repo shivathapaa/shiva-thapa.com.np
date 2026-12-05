@@ -4,6 +4,9 @@ name: CI
 on:
   pull_request:
   workflow_call:
+    secrets:
+      DENYLIST_PEPPER:
+        required: false
 
 permissions:
   contents: read
@@ -33,6 +36,11 @@ jobs:
       - run: pnpm run test
       - run: pnpm run build
       - run: pnpm run guard
+        env:
+          # forbiddenContent hashes page text with it to check the denylist digests. Pull
+          # requests from Dependabot and forks get no secrets: the digests are then skipped with
+          # a warning, and every other guard still runs.
+          DENYLIST_PEPPER: ${{ secrets.DENYLIST_PEPPER }}
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run test:e2e
       - if: failure()

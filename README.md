@@ -7,7 +7,10 @@ Android and Kotlin Multiplatform engineer.
 
 - [Astro](https://astro.build) with static output, plain CSS and no client framework.
 - Served as static assets by a Cloudflare Worker (`wrangler.jsonc`), with no server code.
-- Site guards (`guards/`) check the built HTML before anything ships.
+- Content is typed YAML validated by Zod schemas (`src/content/schemas.ts`). Every number on
+  the site is a fact in `src/content/facts.yaml` with a source and an as-of date.
+- Site guards (`guards/`) check the built HTML before anything ships: facts, numbers without a
+  source, store links, private material, alt text, headings and outbound links.
 - `/_design` is the design-system specimen: type, colour (both themes, every product room),
   space, components and motion. Fonts are self-hosted subsets; see
   [src/assets/fonts/README.md](src/assets/fonts/README.md).
@@ -51,9 +54,19 @@ on macOS for now, so CI skips them.
 - Before every commit, the pre-commit hook:
   - refuses secret-bearing files (keystores, signing keys, Firebase configs, `.env` files);
   - scans staged changes with secretlint, and with gitleaks when it is installed;
-  - checks staged text against a private denylist kept outside the repository at
-    `~/.config/shiva-site/denylist.txt`.
+  - checks staged files and their paths against a private denylist kept outside the
+    repository at `~/.config/shiva-site/denylist.txt`, matching phrases the way the CI check
+    does: whole words, in any case, with any punctuation or line break between them.
+- In CI, the `forbiddenContent` guard checks the built pages against HMAC digests of the same
+  denylist (`guards/denylist.hmac.json`), keyed by the `DENYLIST_PEPPER` repository secret, so
+  the public repository never holds the names. To add or remove a name, edit the plaintext
+  list, then run `node scripts/local/denylist-add.ts --rebuild`: it recomputes every digest
+  from the list (also after a new pepper) and prints counts only. The script never takes names
+  as arguments.
 - Every number on the site comes from a verified fact with a source and an as-of date.
+  `node scripts/local/facts-refresh.ts` re-counts the facts that come from private
+  repositories, using a map kept at `~/.config/shiva-site/repos.json`; it prints a diff and
+  writes nothing.
 - Astro collects anonymous usage data unless told not to. Run `pnpm astro telemetry disable`
   once to turn it off. Wrangler's metrics are already off in `wrangler.jsonc`.
 

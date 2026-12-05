@@ -1,18 +1,17 @@
 ---
 /**
  * The footer: the index of sections, profiles, where and when, and the colophon line. Profiles
- * carry rel="me"; every one is a public profile of mine.
+ * come from src/content/links.yaml (`footer: n`, in that order) and carry rel="me": every
+ * entry there is my own page, and only those may (externalLinks).
  */
+import { getCollection } from 'astro:content';
 import { CONTACT, SECTIONS } from './navigation.ts';
 import Link from '../ui/Link.astro';
 import { BUILD_COMMIT, BUILD_YEAR } from '../../lib/build-info.ts';
 
-const PROFILES = [
-  { label: 'GitHub', href: 'https://github.com/shivathapaa' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/shivathapaa' },
-  { label: 'Medium', href: 'https://medium.com/@shivathapaa' },
-  { label: 'dev.to', href: 'https://dev.to/shivathapaa' },
-];
+const profiles = (await getCollection('links'))
+  .filter((entry) => entry.data.footer !== undefined)
+  .sort((a, b) => (a.data.footer ?? 0) - (b.data.footer ?? 0));
 ---
 
 <footer class="site-footer">
@@ -32,10 +31,10 @@ const PROFILES = [
     <div>
       <h2 class="label">Elsewhere</h2>
       <ul role="list">
-        {PROFILES.map((profile) => (
+        {profiles.map(({ data }) => (
           <li>
-            <Link href={profile.href} rel="me">
-              {profile.label}
+            <Link href={data.url} rel="me">
+              {data.label}
             </Link>
           </li>
         ))}

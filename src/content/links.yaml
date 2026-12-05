@@ -1,0 +1,46 @@
+# My own pages elsewhere, checked 2026-12-04. Only these may carry rel="me"
+# (externalLinks guard). `footer: n` lists one in the site footer, at position n.
+github:
+  label: GitHub
+  url: https://github.com/shivathapaa
+  kind: profile
+  footer: 1
+linkedin:
+  label: LinkedIn
+  url: https://www.linkedin.com/in/shivathapaa
+  kind: profile
+  footer: 2
+medium:
+  label: Medium
+  url: https://medium.com/@shivathapaa
+  kind: profile
+  footer: 3
+devto:
+  label: dev.to
+  url: https://dev.to/shivathapaa
+  kind: profile
+  footer: 4
+google-play:
+  label: Google Play
+  url: https://play.google.com/store/apps/dev?id=5392358162731820481
+  kind: store
+maven-central:
+  label: Maven Central
+  url: https://central.sonatype.com/namespace/io.github.shivathapaa
+  kind: registry
+gradle-plugin-portal:
+  label: Gradle Plugin Portal
+  url: https://plugins.gradle.org/u/shivathapaa
+  kind: registry
+npm:
+  label: npm
+  url: https://www.npmjs.com/~shivathapaa
+  kind: registry
+pypi:
+  label: PyPI
+  url: https://pypi.org/user/shivathapaa/
+  kind: registry
+klibs:
+  label: klibs.io
+  url: https://klibs.io/author/shivathapaa
+  kind: registry

@@ -3,22 +3,33 @@
  * A numbered note on a phrase. The marker links to the note. From 1024 px, inside an
  * .article-layout, the note sits in the margin level with its marker; below that it stays folded
  * until its marker is tapped (:target), with no JavaScript. Evidence notes (`kind="evidence"`)
- * say where a fact comes from and when it was checked.
+ * say where a fact comes from and when it was checked; <Metric> writes them.
+ *
+ * Numbers are not known while rendering (src/lib/notes.ts): the note writes a placeholder token
+ * wherever its number goes, and Base.astro numbers every note on the page in reading order.
  */
+import { newNoteKey, noteToken } from '../../lib/notes.ts';
+
 interface Props {
-  number: number;
   kind?: 'note' | 'evidence';
+  /** Set by <Metric>: the fact this evidence note cites, so <Evidence> can link back to it. */
+  fact?: string;
 }
 
-const { number, kind = 'note' } = Astro.props;
+const { kind = 'note', fact } = Astro.props;
+const number = noteToken(newNoteKey(), fact);
 const id = `note-${number}`;
 const label = kind === 'evidence' ? 'Evidence' : 'Note';
+// The marker's content is set as one string: no formatter can add a space inside it, which would
+// widen the gap between the text and its number. `label` and the token are plain words.
 ---
 
-<a class="reference" id={`${id}-reference`} href={`#${id}`}>
-  <span class="visually-hidden">{label} </span>
-  {number}
-</a>
+<a
+  class="reference"
+  id={`${id}-reference`}
+  href={`#${id}`}
+  set:html={`<span class="visually-hidden">${label} </span>${number}`}
+/>
 <span class="sidenote" id={id} role="note" data-kind={kind}>
   <span class="sidenote-number" aria-hidden="true">
     {number}

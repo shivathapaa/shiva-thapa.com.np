@@ -1,0 +1,67 @@
+# The Tallyo family: six apps from one codebase. Names are the Google Play listing titles; every
+# listing was checked 2026-12-04 (developer "shivathapa"). The iOS builds are not in the App Store
+# yet.
+name: Tallyo
+room: tallyo
+site: https://tallyo-tallyo.web.app
+apps:
+  - id: tallyo
+    name: 'Tallyo: Score Keeper & Games'
+    availability:
+      - platform: android
+        store: google-play
+        status: live
+        url: https://play.google.com/store/apps/details?id=com.tallyo.tallyo
+      - platform: ios
+        store: app-store
+        status: coming-soon
+  - id: call-break
+    name: 'Call Break Scorer: Score Card'
+    availability:
+      - platform: android
+        store: google-play
+        status: live
+        url: https://play.google.com/store/apps/details?id=com.tallyo.callbreak
+      - platform: ios
+        store: app-store
+        status: coming-soon
+  - id: chess-clock
+    name: Chess Clock by Tallyo
+    availability:
+      - platform: android
+        store: google-play
+        status: live
+        url: https://play.google.com/store/apps/details?id=com.tallyo.chess
+      - platform: ios
+        store: app-store
+        status: coming-soon
+  - id: counter
+    name: Tallyo Counter
+    availability:
+      - platform: android
+        store: google-play
+        status: live
+        url: https://play.google.com/store/apps/details?id=com.tallyo.counter
+      - platform: ios
+        store: app-store
+        status: coming-soon
+  - id: spin-the-bottle
+    name: 'Spin the Bottle: Party Game'
+    availability:
+      - platform: android
+        store: google-play
+        status: live
+        url: https://play.google.com/store/apps/details?id=com.tallyo.spinbottle
+      - platform: ios
+        store: app-store
+        status: coming-soon
+  - id: truth-or-dare
+    name: 'Truth or Dare: Party Game'
+    availability:
+      - platform: android
+        store: google-play
+        status: live
+        url: https://play.google.com/store/apps/details?id=com.tallyo.truthordare
+      - platform: ios
+        store: app-store
+        status: coming-soon

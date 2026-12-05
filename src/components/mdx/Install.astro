@@ -1,0 +1,22 @@
+---
+/**
+ * How to install a library: one block per tool, written from its content entry
+ * (src/lib/install.ts), so the version shown is always the one the registries were last checked
+ * for, and prose never types one.
+ */
+import { getEntry } from 'astro:content';
+import CodeTabs from './CodeTabs.astro';
+import { installTabs } from '../../lib/install.ts';
+
+interface Props {
+  library: string;
+}
+
+const { library } = Astro.props;
+const entry = await getEntry('libraries', library);
+if (!entry) {
+  throw new Error(`<Install library="${library}">: no src/content/libraries/${library}.yaml.`);
+}
+---
+
+<CodeTabs tabs={installTabs(entry.data)} />

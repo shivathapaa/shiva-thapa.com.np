@@ -3,10 +3,12 @@
 //
 // 1. Refuses files that are secret by nature: keystores, signing keys, Firebase
 //    configs, env files, secret *.properties files and the like.
-// 2. Refuses staged text that contains a term from the private denylist at
+// 2. Refuses staged text and paths that contain a phrase from the private denylist at
 //    ~/.config/shiva-site/denylist.txt (or the file named by SHIVA_SITE_DENYLIST):
-//    one term per line, `#` starts a comment. The list itself never enters this
-//    repository; CI checks HMAC digests of it instead.
+//    one phrase per line, `#` starts a comment. A phrase matches the way the CI digest
+//    check matches it (guards/lib/denylist.ts): whole words, any case, any punctuation or
+//    line break between them. The output masks every match. The list itself never enters
+//    this repository; CI checks HMAC digests of it instead.
 //
 // Usage: node scripts/local/privacy-scan.ts         # staged files
 //        node scripts/local/privacy-scan.ts --all   # every tracked or unignored file
@@ -15,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { normalisePhrase, phraseMatcher, splitLines } from '../../guards/lib/denylist.ts';
 
 /** File names that must never be committed, whatever they contain. */
 const FORBIDDEN_FILE_NAMES: readonly RegExp[] = [
@@ -45,55 +48,52 @@ const files = git(
 const contentOf = (file: string): Buffer =>
   scanAll ? readFileSync(file) : git(['show', `:${file}`]);
 
-const problems: string[] = [];
-
-for (const file of files) {
-  if (FORBIDDEN_FILE_NAMES.some((pattern) => pattern.test(path.posix.basename(file)))) {
-    problems.push(`${file}: this kind of file holds secrets; never commit it`);
-  }
-}
-
-/** Shows enough of a term to recognise it without printing it whole. */
-const mask = (term: string): string => `"${term.slice(0, 2)}…" (${term.length} chars)`;
-
-function matcherFor(term: string): RegExp {
-  const pattern = term
-    .split(' ')
-    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('\\s+');
-  const start = /^[\p{L}\p{N}_]/u.test(term) ? '(?<![\\p{L}\\p{N}_])' : '';
-  const end = /[\p{L}\p{N}_]$/u.test(term) ? '(?![\\p{L}\\p{N}_])' : '';
-  return new RegExp(`${start}${pattern}${end}`, 'iu');
-}
+/** Shows enough of a phrase to recognise it without printing it whole. */
+const mask = (phrase: string): string => `"${phrase.slice(0, 2)}…" (${phrase.length} chars)`;
 
 const denylistPath =
   process.env.SHIVA_SITE_DENYLIST ?? path.join(homedir(), '.config', 'shiva-site', 'denylist.txt');
 
-if (!existsSync(denylistPath)) {
+const matchers = existsSync(denylistPath)
+  ? splitLines(readFileSync(denylistPath, 'utf8')).flatMap((line) => {
+      const phrase = normalisePhrase(line.replace(/#.*/, ''));
+      const pattern = phraseMatcher(phrase);
+      return pattern ? [{ phrase, pattern }] : [];
+    })
+  : undefined;
+if (!matchers) {
   console.warn(`privacy-scan: no denylist at ${denylistPath}; checked file types only.`);
-} else {
-  const terms = readFileSync(denylistPath, 'utf8')
-    .split('\n')
-    .map((line) => line.replace(/#.*/, '').trim().toLowerCase().replace(/\s+/g, ' '))
-    .filter(Boolean);
-  const matchers = terms.map((term) => ({ term, regex: matcherFor(term) }));
+}
 
-  for (const file of files) {
-    for (const { term, regex } of matchers) {
-      if (regex.test(file))
-        problems.push(`${file}: the path contains denylisted term ${mask(term)}`);
+/** A path as it may be printed: every denylisted phrase in it masked. */
+const shown = (file: string): string =>
+  (matchers ?? []).reduce(
+    (name, { pattern }) => name.replace(pattern, '…'),
+    file.normalize('NFKC'),
+  );
+
+const problems: string[] = [];
+
+for (const file of files) {
+  if (FORBIDDEN_FILE_NAMES.some((pattern) => pattern.test(path.posix.basename(file)))) {
+    problems.push(`${shown(file)}: this kind of file holds secrets; never commit it`);
+  }
+  if (!matchers) continue;
+  const name = file.normalize('NFKC');
+  for (const { phrase, pattern } of matchers) {
+    if (name.search(pattern) !== -1) {
+      problems.push(`${shown(file)}: the path contains denylisted phrase ${mask(phrase)}`);
     }
-    const content = contentOf(file);
-    if (content.subarray(0, 8000).includes(0)) continue; // binary file
-    content
-      .toString('utf8')
-      .split('\n')
-      .forEach((line, index) => {
-        for (const { term, regex } of matchers) {
-          if (regex.test(line))
-            problems.push(`${file}:${index + 1}: denylisted term ${mask(term)}`);
-        }
-      });
+  }
+  const content = contentOf(file);
+  if (content.subarray(0, 8000).includes(0)) continue; // binary file
+  // The whole file at once, so a name wrapped across two lines is found too.
+  const text = content.toString('utf8').normalize('NFKC');
+  for (const { phrase, pattern } of matchers) {
+    for (const match of text.matchAll(pattern)) {
+      const line = text.slice(0, match.index).split('\n').length;
+      problems.push(`${shown(file)}:${line}: denylisted phrase ${mask(phrase)}`);
+    }
   }
 }
 

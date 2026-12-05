@@ -1,0 +1,18 @@
+# About me: the Person JSON-LD, the footer and /cv read this.
+shiva-thapa:
+  name: Shiva Thapa
+  alternateName: शिव थापा
+  jobTitle: Android & Kotlin Multiplatform Engineer
+  locality: Kathmandu
+  country: Nepal
+  timeZone: Asia/Kathmandu
+  # Delivered by Cloudflare Email Routing once the domain is live.
+  email: hello@shiva-thapa.com.np
+  seeks: 'Individual-contributor roles: remote, or relocation.'
+  knowsAbout:
+    - Kotlin
+    - Kotlin Multiplatform
+    - Compose Multiplatform
+    - Jetpack Compose
+    - Android
+    - Gradle

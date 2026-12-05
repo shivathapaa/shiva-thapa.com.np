@@ -1,0 +1,48 @@
+---
+/**
+ * A number from src/content/facts.yaml: `<Metric fact="nadira-commits" />`. The value renders as
+ * `<data value data-fact>` in the data voice, followed by an evidence note naming the source and
+ * the day it was read; `note={false}` leaves the note out where one would crowd the line. A
+ * missing or pending fact fails the build. Base.astro lists every fact a page renders, note or
+ * not, in <Evidence> at the end of the page.
+ */
+import { getEntry } from 'astro:content';
+import Link from '../ui/Link.astro';
+import Sidenote from './Sidenote.astro';
+import { checkedOn, describeSource, formatFactValue, requireVerified } from '../../lib/facts.ts';
+
+interface Props {
+  fact: string;
+  note?: boolean;
+}
+
+const { fact: id, note = true } = Astro.props;
+const fact = requireVerified(id, (await getEntry('facts', id))?.data);
+const source = describeSource(fact.source);
+const shown = formatFactValue(fact);
+---
+
+{
+  // One expression, so nothing can come between the value and its marker, and the value set as
+  // text, so no formatter can put space inside it: "3,100+²", never "3,100+ ²".
+  [
+    <data class="metric" value={String(fact.value)} data-fact={id} set:text={shown} />,
+    note && (
+      <Sidenote kind="evidence" fact={id}>
+        {source.href ? <Link href={source.href}>{source.name}</Link> : source.name} ·{' '}
+        {checkedOn(fact)}
+      </Sidenote>
+    ),
+  ]
+}
+
+<style>
+  @layer components {
+    .metric {
+      font-family: var(--font-mono);
+      font-size: var(--code-size);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+</style>

@@ -1,0 +1,207 @@
+# Every number the site shows, with where it was read and when. <Metric fact="id"> renders a
+# verified fact; a pending-evidence entry has no value, so nothing can render it until a source
+# exists. Private repositories are named, never located; the counting commands are given so a
+# refresh (scripts/local/facts-refresh.ts) repeats them exactly. Commit counts never include the
+# stash: every branch, remote branch and tag, not --all.
+
+# Nadira (private repository; every commit is mine).
+nadira-commits:
+  status: verified
+  label: Commits to Nadira
+  value: 3144
+  unit: count
+  display: floor
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: private-repo
+    label: Nadira repository (private)
+    method: git rev-list --count --no-merges main
+nadira-gradle-modules:
+  status: verified
+  label: Gradle modules in Nadira
+  value: 57
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: private-repo
+    label: Nadira repository (private)
+    method: projects included by settings.gradle.kts
+nadira-architecture-guards:
+  status: verified
+  label: Architecture guard tasks in Nadira
+  value: 38
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: private-repo
+    label: Nadira repository (private)
+    method: distinct check tasks registered by the build logic
+nadira-screenshot-goldens:
+  status: verified
+  label: Screenshot test goldens in Nadira
+  value: 559
+  unit: count
+  display: floor
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: private-repo
+    label: Nadira repository (private)
+    method: Roborazzi golden images tracked at HEAD
+
+# Tallyo (private repository).
+tallyo-commits:
+  status: verified
+  label: My commits to Tallyo
+  value: 656
+  unit: count
+  display: floor
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: private-repo
+    label: Tallyo repository (private)
+    method: git rev-list --count --no-merges main, by my git identities
+tallyo-gradle-modules:
+  status: verified
+  label: Gradle modules in the Tallyo monorepo
+  value: 99
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: private-repo
+    label: Tallyo repository (private)
+    method: projects included by settings.gradle.kts
+tallyo-apps-on-google-play:
+  status: verified
+  label: Tallyo apps on Google Play
+  value: 6
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 90
+  source:
+    type: store
+    store: google-play
+    url: https://play.google.com/store/apps/dev?id=5392358162731820481
+
+# GeoKrishi Farm (Pathway). Downloads are the app's, not mine; commit counts are my share.
+geokrishi-farm-google-play-downloads:
+  status: verified
+  label: GeoKrishi Farm downloads on Google Play
+  value: 100000
+  unit: count
+  display: compact
+  asOf: 2026-12-04
+  maxAgeDays: 90
+  source:
+    type: store
+    store: google-play
+    url: https://play.google.com/store/apps/details?id=com.pathway.geokrishi_farm
+geokrishi-farm-7-commits-by-owner:
+  status: verified
+  label: My commits to the GeoKrishi Farm 7 rebuild
+  value: 562
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 90
+  source:
+    type: private-repo
+    label: GeoKrishi Farm 7 repository (Pathway, private)
+    method: git rev-list --count --no-merges --branches --remotes --tags, by my git identities
+geokrishi-farm-7-commits:
+  status: verified
+  label: All commits to the GeoKrishi Farm 7 rebuild
+  value: 603
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 90
+  source:
+    type: private-repo
+    label: GeoKrishi Farm 7 repository (Pathway, private)
+    method: git rev-list --count --no-merges --branches --remotes --tags
+geokrishi-global-commits-by-owner:
+  status: verified
+  label: My commits to GeoKrishi Global
+  value: 594
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 90
+  source:
+    type: private-repo
+    label: GeoKrishi Global repository (Pathway, private)
+    method: git rev-list --count --no-merges --branches --remotes --tags, by my git identities
+geokrishi-global-commits:
+  status: verified
+  label: All commits to GeoKrishi Global
+  value: 613
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 90
+  source:
+    type: private-repo
+    label: GeoKrishi Global repository (Pathway, private)
+    method: git rev-list --count --no-merges --branches --remotes --tags
+
+# Open-source libraries (public repositories).
+aalekh-github-stars:
+  status: verified
+  label: GitHub stars on Aalekh
+  value: 60
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/Aalekh
+    method: stargazers_count from the GitHub API
+kmp-logger-github-stars:
+  status: verified
+  label: GitHub stars on KMP-Logger
+  value: 23
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/KMP-Logger
+    method: stargazers_count from the GitHub API
+nepali-date-picker-github-stars:
+  status: verified
+  label: GitHub stars on Nepali Date Picker
+  value: 13
+  unit: count
+  display: exact
+  asOf: 2026-12-04
+  maxAgeDays: 30
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/Nepali-Date-Picker
+    method: stargazers_count from the GitHub API
+
+# Claims without evidence. They stay here so nobody re-adds them unchecked.
+geokrishi-farm-downloads-above-badge:
+  status: pending-evidence
+  label: GeoKrishi Farm downloads above the Google Play badge
+  note: Needs a Play Console export; until then the site shows the store badge only.
+geokrishi-farm-7-cold-start:
+  status: pending-evidence
+  label: GeoKrishi Farm 7 cold-start improvement
+  note: Needs a committed macrobenchmark result, with the device named.
+geokrishi-farm-crash-free-users:
+  status: pending-evidence
+  label: GeoKrishi Farm crash-free users
+  note: Needs a Play Console or Crashlytics export.

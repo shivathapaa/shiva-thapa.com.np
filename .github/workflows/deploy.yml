@@ -18,6 +18,8 @@ concurrency:
 jobs:
   verify:
     uses: ./.github/workflows/ci.yml
+    secrets:
+      DENYLIST_PEPPER: ${{ secrets.DENYLIST_PEPPER }}
 
   deploy:
     needs: verify
@@ -39,6 +41,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm run guard
+        env:
+          DENYLIST_PEPPER: ${{ secrets.DENYLIST_PEPPER }}
       - name: Deploy to Cloudflare
         run: pnpm exec wrangler deploy
         env:

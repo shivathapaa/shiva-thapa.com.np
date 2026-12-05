@@ -21,7 +21,15 @@ import Sidenote from '../components/mdx/Sidenote.astro';
 import Callout from '../components/mdx/Callout.astro';
 import Figure from '../components/mdx/Figure.astro';
 import CodeTabs from '../components/mdx/CodeTabs.astro';
+import Metric from '../components/mdx/Metric.astro';
+import StoreLinks from '../components/mdx/StoreLinks.astro';
+import Install from '../components/mdx/Install.astro';
+import Diagram from '../components/mdx/Diagram.astro';
+import CalendarDate from '../components/ui/CalendarDate.astro';
 import { Code } from 'astro-expressive-code/components';
+import { getEntry } from 'astro:content';
+import { formatAd, formatBs } from '../lib/dates.ts';
+import type { DiagramSpec } from '../lib/diagram.ts';
 import tokensCss from '../styles/tokens.css?raw';
 import { contrastRatio, formatRatio } from '../lib/color.ts';
 import { colorTokens, SCHEMES, type Room, type Scheme } from '../lib/tokens.ts';
@@ -170,6 +178,35 @@ kotlin {
     jvm()
     iosArm64()
 }`;
+
+const nadira = await getEntry('products', 'nadira');
+const tallyo = await getEntry('products', 'tallyo');
+const tallyoApp = tallyo?.data.apps.find((app) => app.id === 'tallyo');
+if (!nadira || !tallyoApp) throw new Error('the specimen shows the Nadira and Tallyo entries');
+
+/** Dates the engine's own tests pin, and the day this specimen was written. */
+const DATES = ['1943-04-14', '2022-04-14', '2025-04-14', '2026-12-04'];
+
+/** A made-up module graph: the shape of a layered app, with one forbidden dependency. */
+const SAMPLE_GRAPH: DiagramSpec = {
+  nodes: [
+    { id: 'app', label: ':app', category: 1 },
+    { id: 'player', label: ':feature:player', category: 3 },
+    { id: 'library', label: ':feature:library', category: 3 },
+    { id: 'domain', label: ':core:domain', category: 2 },
+    { id: 'data', label: ':core:data', category: 4 },
+    { id: 'coroutines', label: 'kotlinx-coroutines', category: 5 },
+  ],
+  edges: [
+    { from: 'app', to: 'player' },
+    { from: 'app', to: 'library' },
+    { from: 'player', to: 'domain' },
+    { from: 'library', to: 'domain' },
+    { from: 'data', to: 'domain' },
+    { from: 'domain', to: 'coroutines' },
+    { from: 'library', to: 'player', violation: true },
+  ],
+};
 ---
 
 <Base
@@ -469,17 +506,15 @@ kotlin {
           <p>
             If I solve a problem twice, it becomes a library. This paragraph is set at step 0 in
             Literata Text, with oldstyle figures such as 1984 and 2026 sitting among the lowercase.
-            <Sidenote number={1}>
+            <Sidenote>
               A margin note sits level with its marker from 1024 px; below that, tap the marker to
               open it here.
             </Sidenote>
           </p>
           <p>
-            Facts carry evidence notes in the data voice
-            <Sidenote number={2} kind="evidence">
-              Source ↗ · checked 4 Dec 2026
-            </Sidenote>
-            , and inline code such as <code>pnpm verify</code> is set in JetBrains Mono at 0.9em.
+            Facts come from the facts file and carry evidence notes in the data voice: Aalekh has
+            <Metric fact="aalekh-github-stars" /> stars on GitHub. Inline code such as
+            <code>pnpm verify</code> is set in JetBrains Mono at 0.9em.
           </p>
           <Callout label="Note">
             <p>A callout holds an aside in the flow of the text, behind a 2 px ink rule.</p>
@@ -493,6 +528,69 @@ kotlin {
           </ul>
         </div>
       </div>
+
+      <h3 class="part-heading">Facts</h3>
+      <p class="measure">
+        A number renders through <code>&lt;Metric&gt;</code> from the facts file: the value in the
+        data voice, rounded down where it is a count that grows, and a note naming its source.
+        <code>note=&lbrace;false&rbrace;</code> leaves the note out; every fact a page shows, noted
+        or not, is listed under Evidence at the end of the page.
+      </p>
+      <ul class="measure facts">
+        <li>
+          The Tallyo monorepo has <Metric fact="tallyo-gradle-modules" note={false} /> Gradle
+          modules.
+        </li>
+        <li>
+          GeoKrishi Farm shows
+          <Metric fact="geokrishi-farm-google-play-downloads" note={false} /> downloads on Google
+          Play.
+        </li>
+      </ul>
+
+      <h3 class="part-heading">Store links</h3>
+      <div class="store-samples">
+        <div>
+          <p class="sample-label">Nadira: not released, so no links</p>
+          <StoreLinks availability={nadira.data.availability} label="Where to get Nadira" />
+        </div>
+        <div>
+          <p class="sample-label">Tallyo: on Google Play, coming to the App Store</p>
+          <StoreLinks availability={tallyoApp.availability} label="Where to get Tallyo" />
+        </div>
+      </div>
+
+      <h3 class="part-heading">Install</h3>
+      <Install library="nepali-date-picker" />
+
+      <h3 class="part-heading">Dates</h3>
+      <p class="measure">
+        Dates are written in both calendars at build time, and the reader's choice decides which one
+        shows; AD is the default.
+      </p>
+      <table class="pairs dates">
+        <caption class="visually-hidden">AD dates and the same days in Bikram Sambat</caption>
+        <thead>
+          <tr>
+            <th scope="col">AD</th>
+            <th scope="col">Bikram Sambat</th>
+            <th scope="col">In Nepali</th>
+            <th scope="col">As shown</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DATES.map((date) => (
+            <tr>
+              <td class="mono">{formatAd(date)}</td>
+              <td class="mono">{formatBs(date)}</td>
+              <td lang="ne">{formatBs(date, 'ne')}</td>
+              <td>
+                <CalendarDate date={date} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
       <h3 class="part-heading">Device frames</h3>
       <div class="devices">
@@ -513,6 +611,20 @@ kotlin {
         </Figure>
       </div>
 
+      <h3 class="part-heading">Diagram</h3>
+      <Figure
+        number={5}
+        caption="A layered module graph, laid out at build time; the dashed edge breaks a rule."
+        data="a sample spec in this page"
+      >
+        <Diagram
+          id="sample-graph"
+          spec={SAMPLE_GRAPH}
+          title="A sample module graph"
+          description="An app module depends on two feature modules, and both depend on a domain module; a data module depends on the domain too, which uses kotlinx-coroutines. One feature module depends on the other, which the rules forbid."
+        />
+      </Figure>
+
       <h3 class="part-heading">Code</h3>
       <Code code={GRADLE} lang="kotlin" title="build.gradle.kts" />
       <Code code="pnpm verify" lang="sh" frame="terminal" />
@@ -531,7 +643,7 @@ kotlin {
         <code>prefers-reduced-motion: no-preference</code> and moves only transform, opacity or
         clip-path; nothing waits at opacity 0 for a script.
       </p>
-      <table class="pairs motion">
+      <table class="pairs motion" data-metric-exempt="design token values">
         <caption class="visually-hidden">Motion tokens</caption>
         <thead>
           <tr>
@@ -997,6 +1109,26 @@ kotlin {
       .grid-cell:nth-child(n) {
         display: block;
       }
+    }
+
+    .facts {
+      display: grid;
+      gap: var(--space-8);
+      padding-inline-start: var(--space-24);
+      list-style: disc;
+    }
+
+    .store-samples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--space-24) var(--grid-gutter);
+      align-items: start;
+    }
+
+    .sample-label {
+      margin-block-end: var(--space-8);
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
     }
 
     .devices {

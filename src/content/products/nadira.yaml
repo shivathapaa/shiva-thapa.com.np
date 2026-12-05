@@ -1,0 +1,33 @@
+# Nadira is not released yet: every channel is coming-soon, so no store link and no JSON-LD offer
+# can exist. On launch day, flip a channel to `live` and add its URL.
+name: Nadira
+room: nadira
+site: https://nadira-music.web.app
+availability:
+  - platform: android
+    store: google-play
+    status: coming-soon
+  - platform: wear-os
+    store: google-play
+    status: coming-soon
+  - platform: android-auto
+    store: google-play
+    status: coming-soon
+  - platform: android
+    store: galaxy-store
+    status: coming-soon
+  - platform: ios
+    store: app-store
+    status: coming-soon
+  - platform: ipados
+    store: app-store
+    status: coming-soon
+  - platform: macos
+    store: mac-app-store
+    status: coming-soon
+  - platform: windows
+    store: direct
+    status: coming-soon
+  - platform: linux
+    store: direct
+    status: coming-soon

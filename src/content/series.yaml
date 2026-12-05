@@ -1,0 +1,6 @@
+# Article series. Entries in articles/ and external-articles.yaml name a series by its key and
+# give their part number.
+production-compose-multiplatform:
+  title: Production Compose Multiplatform
+kmp-networking-in-production:
+  title: KMP Networking in Production

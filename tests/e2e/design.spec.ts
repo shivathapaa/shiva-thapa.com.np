@@ -215,3 +215,27 @@ test('a line break before an inline element still reads as a space', async ({ pa
     'sits behind prefers-reduced-motion',
   );
 });
+
+test.describe('facts and dates', () => {
+  test('notes are numbered in reading order and the evidence links back to its note', async ({
+    page,
+  }) => {
+    await page.goto('/_design');
+    await expect(page.locator('.sidenote')).toHaveCount(2);
+    await expect(page.locator('#note-1')).toHaveAttribute('data-kind', 'note');
+    await expect(page.locator('#note-2')).toHaveAttribute('data-kind', 'evidence');
+    const evidence = page.getByRole('region', { name: 'Evidence' });
+    await expect(evidence.locator('data[data-fact]')).toHaveCount(3);
+    await evidence.getByRole('link', { name: 'back to note 2' }).click();
+    await expect(page).toHaveURL(/#note-2-reference$/);
+  });
+
+  test("dates follow the reader's calendar, AD by default", async ({ page }) => {
+    await page.goto('/_design');
+    const date = page.locator('time[datetime="2026-12-04"]').first();
+    await expect(date).toHaveText('4 Dec 2026', { useInnerText: true });
+    await page.evaluate(() => localStorage.setItem('dates', 'bs'));
+    await page.reload();
+    await expect(date).toHaveText('18 Mangsir 2083', { useInnerText: true });
+  });
+});

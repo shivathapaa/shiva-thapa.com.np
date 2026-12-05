@@ -1,0 +1,12 @@
+# The Python port of the Nepali Date Picker engine. Version checked 2026-12-04 against PyPI.
+name: nepali_calendar_utils
+repository: https://github.com/shivathapaa/nepali_calendar_utils
+docs: https://shivathapaa.github.io/nepali_calendar_utils
+licence: MPL-2.0
+latest:
+  version: 3.1.0
+  releasedOn: 2026-09-19
+  verifiedOn: 2026-12-04
+channels:
+  - type: pypi
+    project: nepali-calendar-utils

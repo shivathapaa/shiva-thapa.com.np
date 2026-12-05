@@ -1,0 +1,463 @@
+/**
+ * The content schemas. src/content.config.ts registers the collections with them, and the guards
+ * and local scripts, which Node runs directly, validate the same YAML with them. So this module
+ * imports only `astro/zod` (Zod 4), never `astro:content`, which exists only inside Astro.
+ *
+ * Objects are strict: an unknown key is an error, so a typo cannot pass silently and a private
+ * repository source cannot grow a path or a host.
+ */
+import { z } from 'astro/zod';
+
+/** A kebab-case id: lowercase letters and digits joined by single hyphens. */
+export const Id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'expected a kebab-case id');
+
+/**
+ * A calendar date, `2026-12-04`. Astro's YAML parser reads an unquoted date as a Date at UTC
+ * midnight and a plain parser reads it as a string; both become the same string, which carries no
+ * time zone.
+ */
+export const PlainDate = z
+  .union([z.date(), z.iso.date()])
+  .transform((value) => (typeof value === 'string' ? value : value.toISOString().slice(0, 10)));
+
+/** A calendar month, `2024-05`. YAML reads it as a string either way. */
+export const PlainMonth = z
+  .string()
+  .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/, 'expected a month as YYYY-MM');
+
+export const HttpsUrl = z.url({ protocol: /^https$/, error: 'expected an https:// URL' });
+
+/** A release version: 0.7.0, 3.3.0, 2.0.0-beta01. */
+export const Version = z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/, 'expected x.y.z');
+
+/** One line of text: no line breaks, no leading or trailing space. */
+const Line = z
+  .string()
+  .min(1)
+  .regex(/^\S(?:[^\n]*\S)?$/, 'expected one line without surrounding space');
+
+// ---------------------------------------------------------------------------------------------
+// Sources and facts
+
+export const Registry = z.enum(['maven-central', 'gradle-plugin-portal', 'npm', 'pypi', 'pub-dev']);
+
+export const Store = z.enum([
+  'google-play',
+  'app-store',
+  'mac-app-store',
+  'galaxy-store',
+  'direct',
+]);
+export type Store = z.infer<typeof Store>;
+
+/** The hosts a store's listings live on. `direct` downloads may be served from anywhere. */
+export const STORE_HOSTS: Readonly<Record<Store, readonly string[]>> = {
+  'google-play': ['play.google.com'],
+  'app-store': ['apps.apple.com'],
+  'mac-app-store': ['apps.apple.com'],
+  'galaxy-store': ['galaxy.store', 'galaxystore.samsung.com'],
+  direct: [],
+};
+
+/** True when `url` is on one of the store's hosts (always true for `direct`). */
+export function isStoreUrl(store: Store, url: string): boolean {
+  const hosts = STORE_HOSTS[store];
+  return hosts.length === 0 || hosts.includes(new URL(url).hostname);
+}
+
+/**
+ * Text that describes private material without locating it: no URL, email address, file path or
+ * host name. A private repository is named ("Nadira repository (private)") and the command that
+ * measured it is given ("git rev-list --count --no-merges main"); nothing more.
+ */
+const PrivateText = Line.refine(
+  (text) =>
+    !/:\/\//.test(text) &&
+    !/[\w.+-]+@[\w-]+\.[\w.-]+/.test(text) &&
+    !/(?:^|[\s("'`])(?:~|\.{1,2})?\/[\w.-]+\//.test(text) &&
+    !/[A-Za-z]:\\/.test(text) &&
+    !/\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|np|io|dev|app|cloud|co|local|internal|corp|lan|home)\b/i.test(
+      text,
+    ),
+  'private-repo text must not hold a URL, email address, path or host name',
+);
+
+/** Where a fact comes from. A stranger can follow every source except a private repository. */
+export const Source = z
+  .discriminatedUnion('type', [
+    z.strictObject({ type: z.literal('url'), url: HttpsUrl, title: Line.optional() }),
+    z.strictObject({ type: z.literal('registry'), registry: Registry, url: HttpsUrl }),
+    z.strictObject({ type: z.literal('store'), store: Store, url: HttpsUrl }),
+    z.strictObject({ type: z.literal('public-repo'), url: HttpsUrl, method: Line }),
+    z.strictObject({ type: z.literal('private-repo'), label: PrivateText, method: PrivateText }),
+  ])
+  .refine((source) => source.type !== 'store' || isStoreUrl(source.store, source.url), {
+    message: 'a store source must link to that store',
+    path: ['url'],
+  });
+export type Source = z.infer<typeof Source>;
+
+export const FactUnit = z.enum(['count', 'percent', 'ms', 'megabytes']);
+export type FactUnit = z.infer<typeof FactUnit>;
+
+/**
+ * How a value is written. `exact`: 3,138. `floor`: two significant figures, rounded down, and a
+ * plus (3,100+), so a growing count stays true after its as-of date. `compact`: the same rounding
+ * in compact notation (100K+), the way store badges show downloads.
+ */
+export const FactDisplay = z.enum(['exact', 'floor', 'compact']);
+export type FactDisplay = z.infer<typeof FactDisplay>;
+
+export const VerifiedFact = z.strictObject({
+  status: z.literal('verified'),
+  /** What is counted, in a few words: "Commits to Nadira". */
+  label: Line,
+  value: z.number().nonnegative(),
+  unit: FactUnit,
+  display: FactDisplay,
+  /** The day the value was read from its source. */
+  asOf: PlainDate,
+  /** How long the value may stand before it is checked again (freshness). */
+  maxAgeDays: z.int().positive(),
+  source: Source,
+});
+export type VerifiedFact = z.infer<typeof VerifiedFact>;
+
+/** A claim without evidence yet. It has no value, so nothing can render it. */
+export const PendingFact = z.strictObject({
+  status: z.literal('pending-evidence'),
+  label: Line,
+  /** What evidence would verify it. */
+  note: Line,
+});
+export type PendingFact = z.infer<typeof PendingFact>;
+
+export const Fact = z
+  .discriminatedUnion('status', [VerifiedFact, PendingFact])
+  .superRefine((fact, context) => {
+    if (fact.status !== 'verified') return;
+    if (fact.unit === 'percent' && fact.value > 100) {
+      context.addIssue({
+        code: 'custom',
+        message: 'a percentage cannot exceed 100',
+        path: ['value'],
+      });
+    }
+    if (fact.display !== 'exact' && fact.unit !== 'count') {
+      context.addIssue({
+        code: 'custom',
+        message: `display "${fact.display}" rounds counts only; use "exact"`,
+        path: ['display'],
+      });
+    }
+    if (fact.unit === 'count' && !Number.isInteger(fact.value)) {
+      context.addIssue({ code: 'custom', message: 'a count is a whole number', path: ['value'] });
+    }
+  });
+export type Fact = z.infer<typeof Fact>;
+
+// ---------------------------------------------------------------------------------------------
+// Products and availability
+
+export const Platform = z.enum([
+  'android',
+  'wear-os',
+  'android-auto',
+  'ios',
+  'ipados',
+  'macos',
+  'windows',
+  'linux',
+]);
+export type Platform = z.infer<typeof Platform>;
+
+/** Where each platform can be distributed. */
+export const PLATFORM_STORES: Readonly<Record<Platform, readonly Store[]>> = {
+  android: ['google-play', 'galaxy-store', 'direct'],
+  'wear-os': ['google-play', 'galaxy-store'],
+  'android-auto': ['google-play'],
+  ios: ['app-store'],
+  ipados: ['app-store'],
+  macos: ['mac-app-store', 'direct'],
+  windows: ['direct'],
+  linux: ['direct'],
+};
+
+const Channel = { platform: Platform, store: Store };
+
+/**
+ * One distribution channel of a product and its state. Only `live` and `beta` carry a URL, so a
+ * store link cannot exist for anything unreleased; launch day flips `coming-soon` to `live`.
+ */
+export const Availability = z
+  .discriminatedUnion('status', [
+    z.strictObject({
+      status: z.literal('live'),
+      ...Channel,
+      url: HttpsUrl,
+      since: PlainDate.optional(),
+    }),
+    z.strictObject({ status: z.literal('beta'), ...Channel, program: Line, url: HttpsUrl }),
+    z.strictObject({ status: z.literal('coming-soon'), ...Channel, eta: Line.optional() }),
+  ])
+  .superRefine((channel, context) => {
+    if (!PLATFORM_STORES[channel.platform].includes(channel.store)) {
+      context.addIssue({
+        code: 'custom',
+        message: `${channel.platform} is not distributed through ${channel.store}`,
+        path: ['store'],
+      });
+    }
+    if (channel.status !== 'coming-soon' && !isStoreUrl(channel.store, channel.url)) {
+      context.addIssue({
+        code: 'custom',
+        message: `a ${channel.store} link must be on ${STORE_HOSTS[channel.store].join(' or ')}`,
+        path: ['url'],
+      });
+    }
+  });
+export type Availability = z.infer<typeof Availability>;
+
+/** No platform appears twice through the same store. */
+const distinctChannels = (channels: readonly Availability[]) =>
+  new Set(channels.map((channel) => `${channel.platform} ${channel.store}`)).size ===
+  channels.length;
+
+export const App = z.strictObject({
+  id: Id,
+  name: Line,
+  availability: z.array(Availability).min(1).refine(distinctChannels, 'a channel is listed twice'),
+});
+export type App = z.infer<typeof App>;
+
+/** An independent product: one app (Nadira) or a family of apps (Tallyo). */
+export const Product = z
+  .strictObject({
+    name: Line,
+    /** The product's own palette on this site (`data-room`). */
+    room: z.enum(['nadira', 'tallyo']).optional(),
+    /** The product's own site: privacy, terms and support. */
+    site: HttpsUrl.optional(),
+    availability: z
+      .array(Availability)
+      .default([])
+      .refine(distinctChannels, 'a channel is listed twice'),
+    apps: z.array(App).default([]),
+  })
+  .refine((product) => product.availability.length > 0 || product.apps.length > 0, {
+    message: 'a product lists its own availability or its apps',
+  })
+  .refine((product) => new Set(product.apps.map((app) => app.id)).size === product.apps.length, {
+    message: 'app ids must be unique',
+    path: ['apps'],
+  });
+export type Product = z.infer<typeof Product>;
+
+// ---------------------------------------------------------------------------------------------
+// Libraries
+
+/** Shown above the install line when a channel has more than one artifact. */
+const Note = Line.optional();
+
+/** One way to install a library. Each kind names the identifier its tool expects. */
+export const LibraryChannel = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('maven-central'),
+    coordinates: z.string().regex(/^[\w.-]+:[\w.-]+$/, 'expected group:artifact'),
+    /** `api` where the consumer's own framework re-exports the artifact. */
+    configuration: z.enum(['implementation', 'api']).default('implementation'),
+    note: Note,
+  }),
+  z.strictObject({
+    type: z.literal('gradle-plugin-portal'),
+    pluginId: z.string().regex(/^[a-z][\w-]*(?:\.[a-z][\w-]*)+$/i, 'expected a plugin id'),
+    note: Note,
+  }),
+  z.strictObject({
+    type: z.literal('npm'),
+    package: z.string().regex(/^(?:@[\w.-]+\/)?[\w.-]+$/),
+    note: Note,
+  }),
+  z.strictObject({ type: z.literal('spm'), repository: HttpsUrl, product: Line, note: Note }),
+  z.strictObject({ type: z.literal('pypi'), project: z.string().regex(/^[\w.-]+$/), note: Note }),
+  z.strictObject({
+    type: z.literal('pub-dev'),
+    package: z.string().regex(/^[a-z0-9_]+$/),
+    note: Note,
+  }),
+]);
+export type LibraryChannel = z.infer<typeof LibraryChannel>;
+
+export const Library = z.strictObject({
+  name: Line,
+  repository: HttpsUrl,
+  docs: HttpsUrl.optional(),
+  licence: z.enum(['Apache-2.0', 'MPL-2.0', 'MIT']),
+  latest: z.strictObject({
+    version: Version,
+    releasedOn: PlainDate,
+    /** The day the version was read from the registries. */
+    verifiedOn: PlainDate,
+  }),
+  channels: z.array(LibraryChannel).min(1),
+});
+export type Library = z.infer<typeof Library>;
+
+// ---------------------------------------------------------------------------------------------
+// People, links and roles
+
+export const Person = z.strictObject({
+  name: Line,
+  /** The name in Devanagari, as on the name plate. */
+  alternateName: Line,
+  jobTitle: Line,
+  locality: Line,
+  country: Line,
+  timeZone: Line,
+  email: z.email(),
+  /** What kind of work is wanted (Person JSON-LD `seeks`). */
+  seeks: Line,
+  knowsAbout: z.array(Line).min(1),
+});
+export type Person = z.infer<typeof Person>;
+
+/**
+ * A public page of mine elsewhere: a profile, a registry account, the store developer page.
+ * Every one is my own, so a link to it may carry rel="me" (and only these may).
+ * `footer` lists it in the site footer, at that position.
+ */
+export const Link = z.strictObject({
+  label: Line,
+  url: HttpsUrl,
+  kind: z.enum(['profile', 'registry', 'store']),
+  footer: z.int().positive().optional(),
+});
+export type Link = z.infer<typeof Link>;
+
+export const Role = z
+  .strictObject({
+    organisation: z.strictObject({ name: Line, url: HttpsUrl.optional() }),
+    title: Line,
+    location: Line.optional(),
+    start: PlainMonth,
+    /** Absent while the role continues. */
+    end: PlainMonth.optional(),
+    highlights: z.array(Line).max(5).default([]),
+    /** Ids of the work case studies from this role. */
+    caseStudies: z.array(Id).default([]),
+  })
+  .refine((role) => role.end === undefined || role.end >= role.start, {
+    message: 'a role ends after it starts',
+    path: ['end'],
+  });
+export type Role = z.infer<typeof Role>;
+
+// ---------------------------------------------------------------------------------------------
+// Writing
+
+export const WritingPlatform = z.enum(['medium', 'devto']);
+export type WritingPlatform = z.infer<typeof WritingPlatform>;
+
+const WRITING_HOSTS: Readonly<Record<WritingPlatform, string>> = {
+  medium: 'medium.com',
+  devto: 'dev.to',
+};
+
+const isOnPlatform = (platform: WritingPlatform, url: string) =>
+  new URL(url).hostname === WRITING_HOSTS[platform];
+
+export const SeriesPart = z.strictObject({ id: Id, part: z.int().positive() });
+
+export const Series = z.strictObject({ title: Line });
+export type Series = z.infer<typeof Series>;
+
+const Copy = z.strictObject({ platform: WritingPlatform, url: HttpsUrl });
+
+/** An article published elsewhere: /writing lists it and links out; it gets no page here. */
+export const ExternalArticle = z
+  .strictObject({
+    title: Line,
+    /** The published subtitle, verbatim; left out where the source has only an excerpt. */
+    description: Line.optional(),
+    publishedAt: PlainDate,
+    platform: WritingPlatform,
+    url: HttpsUrl,
+    /** The same article on other platforms. */
+    alsoOn: z.array(Copy).default([]),
+    series: SeriesPart.optional(),
+  })
+  .superRefine((article, context) => {
+    for (const [index, copy] of [article, ...article.alsoOn].entries()) {
+      if (!isOnPlatform(copy.platform, copy.url)) {
+        context.addIssue({
+          code: 'custom',
+          message: `a ${copy.platform} URL must be on ${WRITING_HOSTS[copy.platform]}`,
+          path: index === 0 ? ['url'] : ['alsoOn', index - 1, 'url'],
+        });
+      }
+    }
+    if (article.alsoOn.some((copy) => copy.platform === article.platform)) {
+      context.addIssue({
+        code: 'custom',
+        message: 'alsoOn lists other platforms only',
+        path: ['alsoOn'],
+      });
+    }
+  });
+export type ExternalArticle = z.infer<typeof ExternalArticle>;
+
+/**
+ * An article written here (MDX frontmatter). The collection is registered when the first article
+ * lands; title and description lengths fit search results and dev.to's four-tag limit.
+ */
+export const Article = z.strictObject({
+  title: Line.max(70),
+  description: Line.min(50).max(160),
+  publishedAt: PlainDate,
+  updatedAt: PlainDate.optional(),
+  draft: z.boolean().default(false),
+  lang: z.enum(['en', 'ne']).default('en'),
+  series: SeriesPart.optional(),
+  tags: z.array(Id).max(4).default([]),
+  /** Copies published elsewhere, each pointing its canonical URL back here. */
+  syndication: z
+    .array(z.strictObject({ platform: WritingPlatform, url: HttpsUrl, at: PlainDate }))
+    .default([]),
+});
+export type Article = z.infer<typeof Article>;
+
+// ---------------------------------------------------------------------------------------------
+// Projects (case studies and the archive; MDX frontmatter, registered with the first entry)
+
+const ProjectCommon = {
+  title: Line,
+  /** The one line an index row shows. */
+  summary: Line,
+  start: PlainMonth,
+  end: PlainMonth.optional(),
+  platforms: z.array(Line).default([]),
+  stack: z.array(Line).default([]),
+  /** Facts the page cites, so the freshness guard can find the pages that show them. */
+  facts: z.array(Id).default([]),
+  draft: z.boolean().default(false),
+};
+
+export const Project = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('work'),
+    ...ProjectCommon,
+    organisation: Line,
+    role: Line,
+    /** `owner-attested` where no record proves the role; the page says so. */
+    claim: z.enum(['verified', 'owner-attested']),
+    status: z.enum(['live', 'releasing-soon', 'pilot', 'unreleased']),
+  }),
+  z.strictObject({ kind: z.literal('product'), ...ProjectCommon, product: Id }),
+  z.strictObject({ kind: z.literal('library'), ...ProjectCommon, library: Id }),
+  z.strictObject({
+    kind: z.literal('archive'),
+    ...ProjectCommon,
+    status: z.enum(['finished', 'abandoned', 'superseded']),
+  }),
+]);
+export type Project = z.infer<typeof Project>;

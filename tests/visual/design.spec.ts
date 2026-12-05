@@ -29,7 +29,12 @@ const PARTS = [
   ['house-colour', '.room >> nth=0'],
   ['nadira-room', '.room >> nth=1'],
   ['tallyo-room', '.room >> nth=2'],
-  ['code', '.code-tabs'],
+  ['code', '.code-tabs:has-text("Greeting.kt")'],
+  ['store-links', '.store-samples'],
+  ['install', '.code-tabs:has-text("Nepali-Date-Picker-SPM")'],
+  ['dates', 'table.dates'],
+  ['diagram', '.diagram-block'],
+  ['evidence', 'section.evidence'],
 ] as const;
 
 for (const [name, selector] of PARTS) {

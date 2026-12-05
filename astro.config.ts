@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import expressiveCode from 'astro-expressive-code';
 import fontManifest from './src/assets/fonts/fonts.json' with { type: 'json' };
+import { SITE_URL } from './src/lib/urls.ts';
 
 type Subset = keyof typeof fontManifest.unicodeRanges;
 type FontStyle = 'normal' | 'italic';
@@ -30,7 +31,7 @@ const TEXT_FACES = ['literata-text-400', 'literata-text-400-italic', 'literata-t
 const DISPLAY_FACES = ['literata-display-500'];
 
 export default defineConfig({
-  site: 'https://shiva-thapa.com.np',
+  site: SITE_URL,
   // Static output only. The built files are served by an assets-only Cloudflare
   // Worker (wrangler.jsonc): no adapter and no server code.
   output: 'static',

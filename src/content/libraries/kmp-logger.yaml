@@ -1,0 +1,15 @@
+# Versions checked 2026-12-04 against GitHub releases and Maven Central.
+name: KMP-Logger
+repository: https://github.com/shivathapaa/KMP-Logger
+docs: https://shivathapaa.github.io/KMP-Logger
+licence: Apache-2.0
+latest:
+  version: 2.1.0
+  releasedOn: 2026-11-03
+  verifiedOn: 2026-12-04
+channels:
+  - type: maven-central
+    coordinates: io.github.shivathapaa:logger
+  - type: maven-central
+    coordinates: io.github.shivathapaa:logger-coroutines
+    note: 'Optional: keeps the log context across coroutines'

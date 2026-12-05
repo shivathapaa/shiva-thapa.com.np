@@ -4,11 +4,16 @@
  * <head> so the theme applies before first paint; three font files are preloaded (Literata Text
  * 400, Literata Display 500, JetBrains Mono 400); italic, 600, the extended-Latin files and Anek
  * Latin load only when a page uses them.
+ *
+ * The page body is rendered first, then its notes are numbered in reading order and the facts it
+ * cites are listed in <Evidence> after it (src/lib/notes.ts says why numbering waits).
  */
 import { Font } from 'astro:assets';
 import BootScript from '../components/layout/BootScript.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
+import Evidence from '../components/mdx/Evidence.astro';
+import { numberNotes } from '../lib/notes.ts';
 import '../styles/global.css';
 
 interface Props {
@@ -19,6 +24,7 @@ interface Props {
 }
 
 const { title, description, noindex = false } = Astro.props;
+const body = numberNotes(await Astro.slots.render('default'));
 ---
 
 <!doctype html>
@@ -51,7 +57,8 @@ const { title, description, noindex = false } = Astro.props;
     </a>
     <SiteHeader />
     <main id="main">
-      <slot />
+      <Fragment set:html={body.html} />
+      {body.cited.length > 0 && <Evidence cited={body.cited} />}
     </main>
     <SiteFooter />
   </body>

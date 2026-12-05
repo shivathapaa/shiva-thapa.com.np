@@ -1,0 +1,204 @@
+---
+/**
+ * A diagram laid out at build time (src/lib/diagram.ts): labelled nodes with an ink outline and a
+ * band in their category's colour, and the edges between them; a forbidden dependency is dashed
+ * crimson. The SVG is an image with a title and a description, and the same graph follows as text
+ * in a <details>, so nothing is carried by colour or position alone.
+ */
+import {
+  BAND_WIDTH,
+  LABEL_SIZE,
+  layoutDiagram,
+  pathData,
+  type DiagramSpec,
+} from '../../lib/diagram.ts';
+
+interface Props {
+  /** Unique on the page: prefixes the ids inside the SVG. */
+  id: string;
+  spec: DiagramSpec;
+  title: string;
+  description: string;
+}
+
+const { id, spec, title, description } = Astro.props;
+const layout = await layoutDiagram(spec);
+const labels = new Map(spec.nodes.map((node) => [node.id, node.label]));
+const outgoing = spec.nodes
+  .map((node) => ({ node, edges: spec.edges.filter((edge) => edge.from === node.id) }))
+  .filter(({ edges }) => edges.length > 0);
+---
+
+<div class="diagram-block">
+  <svg
+    viewBox={`0 0 ${layout.width} ${layout.height}`}
+    width={layout.width}
+    height={layout.height}
+    role="img"
+    aria-labelledby={`${id}-title ${id}-description`}
+  >
+    <title id={`${id}-title`}>{title}</title>
+    <desc id={`${id}-description`}>{description}</desc>
+    <defs>
+      <marker
+        id={`${id}-arrow`}
+        class="arrow"
+        viewBox="0 0 8 8"
+        refX="8"
+        refY="4"
+        markerWidth="8"
+        markerHeight="8"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 L8 4 L0 8 z"></path>
+      </marker>
+      <marker
+        id={`${id}-arrow-violation`}
+        class="arrow violation"
+        viewBox="0 0 8 8"
+        refX="8"
+        refY="4"
+        markerWidth="8"
+        markerHeight="8"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 L8 4 L0 8 z"></path>
+      </marker>
+      <pattern
+        id={`${id}-hatch`}
+        class="hatch"
+        patternUnits="userSpaceOnUse"
+        width="6"
+        height="6"
+        patternTransform="rotate(45)"
+      >
+        <rect width="2" height="6"></rect>
+      </pattern>
+    </defs>
+    {layout.edges.map((edge) => (
+      <path
+        class:list={['edge', { violation: edge.violation }]}
+        d={pathData(edge.points)}
+        marker-end={`url(#${id}-arrow${edge.violation ? '-violation' : ''})`}
+      />
+    ))}
+    {layout.nodes.map((node) => (
+      <g class="node" data-category={node.category} transform={`translate(${node.x} ${node.y})`}>
+        <rect class="box" width={node.width} height={node.height} />
+        <rect
+          class="band"
+          width={BAND_WIDTH}
+          height={node.height}
+          fill={node.category === 5 ? `url(#${id}-hatch)` : undefined}
+        />
+        <text
+          x={BAND_WIDTH + 12}
+          y={node.height / 2}
+          font-size={LABEL_SIZE}
+          dominant-baseline="central"
+        >
+          {node.label}
+        </text>
+      </g>
+    ))}
+  </svg>
+  <details>
+    <summary>The diagram as text</summary>
+    <ul role="list">
+      {outgoing.map(({ node, edges }) => (
+        <li>
+          <code>{node.label}</code> depends on{' '}
+          {edges.map((edge, index) => (
+            <>
+              {index > 0 && ', '}
+              <code>{labels.get(edge.to)}</code>
+              {edge.violation && ' (breaks an architecture rule)'}
+            </>
+          ))}
+        </li>
+      ))}
+    </ul>
+  </details>
+</div>
+
+<style>
+  @layer components {
+    .diagram-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-12);
+    }
+
+    svg {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--ink-2);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .edge.violation {
+      stroke: var(--violation);
+      stroke-dasharray: 4 3;
+    }
+
+    .arrow path {
+      fill: var(--ink-2);
+    }
+
+    .arrow.violation path {
+      fill: var(--violation);
+    }
+
+    .box {
+      fill: var(--paper);
+      stroke: var(--ink);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    /* External nodes: their band keeps its fill attribute, the hatch pattern. */
+    .hatch rect {
+      fill: var(--diagram-5);
+    }
+
+    [data-category='1'] .band {
+      fill: var(--diagram-1);
+    }
+
+    [data-category='2'] .band {
+      fill: var(--diagram-2);
+    }
+
+    [data-category='3'] .band {
+      fill: var(--diagram-3);
+    }
+
+    [data-category='4'] .band {
+      fill: var(--diagram-4);
+    }
+
+    text {
+      fill: var(--ink);
+      font-family: var(--font-mono);
+    }
+
+    summary {
+      min-block-size: var(--target-min);
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+      cursor: pointer;
+    }
+
+    details ul {
+      display: grid;
+      gap: var(--space-4);
+      margin-block-start: var(--space-8);
+      font-size: var(--step-minus-1);
+    }
+  }
+</style>
