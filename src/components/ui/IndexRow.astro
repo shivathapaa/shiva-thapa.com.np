@@ -2,32 +2,47 @@
 /**
  * One row of an <IndexList>: № · title · one line · kind · status. The title is the link and its
  * hit area covers the whole row; on phones the row folds to two lines. `data-morph` lets the
- * title morph into the next page's heading (boot script).
+ * title morph into the next page's heading (boot script). A row whose `href` leaves
+ * the site ends in ↗; a row without one (no page yet) is plain text.
  */
+import { isExternalUrl } from '../../lib/urls.ts';
+
 interface Props {
   number: number;
   title: string;
-  href: string;
+  href?: string | undefined;
   summary: string;
   kind: string;
   status: string;
+  /** Says why the title and summary are someone's published words (an article's title and
+   * subtitle), which the guards leave as they are (nakedMetrics). */
+  quoted?: string | undefined;
 }
 
-const { number, title, href, summary, kind, status } = Astro.props;
+const { number, title, href, summary, kind, status, quoted } = Astro.props;
+const external = href !== undefined && isExternalUrl(href);
 ---
 
 <li class="row">
   <span class="number">{String(number).padStart(2, '0')}</span>
-  <a class="title" href={href} data-morph>
-    {title}
-  </a>
-  <span class="summary">{summary}</span>
+  {href === undefined ? (
+    <span class="title" data-metric-exempt={quoted}>
+      {title}
+    </span>
+  ) : (
+    <a class="title" href={href} data-morph={external ? undefined : ''} data-metric-exempt={quoted}>
+      {title}
+    </a>
+  )}
+  <span class="summary" data-metric-exempt={quoted}>
+    {summary}
+  </span>
   <span class="kind">{kind}</span>
   <span class="status">
     <slot name="status">{status}</slot>
   </span>
   <span class="arrow" aria-hidden="true">
-    →
+    {href === undefined ? '' : external ? '↗' : '→'}
   </span>
 </li>
 
@@ -64,7 +79,7 @@ const { number, title, href, summary, kind, status } = Astro.props;
     }
 
     /* The whole row is the link's hit area; the focus ring goes round the row. */
-    .title::after {
+    a.title::after {
       content: '';
       position: absolute;
       inset: 0;
@@ -103,11 +118,7 @@ const { number, title, href, summary, kind, status } = Astro.props;
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .row:hover .title {
-        color: var(--accent);
-      }
-
-      .row:hover .arrow {
+      .row:has(> a.title):hover :is(.title, .arrow) {
         color: var(--accent);
       }
     }
@@ -119,7 +130,7 @@ const { number, title, href, summary, kind, status } = Astro.props;
     }
 
     @media (width >= 768px) {
-      .summary {
+      :global(.index:not([data-stacked])) .summary {
         grid-column: summary;
         grid-row: 1;
       }

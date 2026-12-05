@@ -14,9 +14,11 @@ import {
   Link,
   Person,
   Product,
+  Project,
   Role,
   Series,
 } from '../../src/content/schemas.ts';
+import { projectId } from '../../src/lib/projects.ts';
 
 /** Parses YAML the way Astro's file and glob loaders do. Throws on a syntax error. */
 export function parseYaml(source: string): unknown {
@@ -54,6 +56,14 @@ export interface SiteContent {
   readonly roles: ReadonlyMap<string, Role>;
   readonly products: ReadonlyMap<string, Product>;
   readonly libraries: ReadonlyMap<string, Library>;
+  /** Project frontmatter from src/content/projects/ (MDX), by id. */
+  readonly projects: ReadonlyMap<string, Project>;
+}
+
+/** The YAML frontmatter of an MDX file, parsed; undefined when the file has none. */
+export function frontmatter(source: string): unknown {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)?.[1];
+  return block === undefined ? undefined : parseYaml(block);
 }
 
 /** Formats a Zod error as one line per issue: `facts.foo.source.url: expected an https:// URL`. */
@@ -128,6 +138,32 @@ export function loadContent(root: string): SiteContent {
     return entries;
   }
 
+  function mdxProjects(): Map<string, Project> {
+    const entries = new Map<string, Project>();
+    const directory = path.join(contentDir, 'projects');
+    if (!existsSync(directory)) return entries;
+    const files = readdirSync(directory, { recursive: true })
+      .map((name) => String(name).split(path.sep).join('/'))
+      .filter((name) => name.endsWith('.mdx'))
+      .sort();
+    for (const relative of files) {
+      const file = `src/content/projects/${relative}`;
+      let data: unknown;
+      try {
+        data = frontmatter(readFileSync(path.join(directory, relative), 'utf8'));
+      } catch (error) {
+        problems.push({ file, message: (error as Error).message.split('\n')[0] ?? 'unreadable' });
+        continue;
+      }
+      const id = projectId(relative);
+      const result = Project.safeParse(data ?? {});
+      if (!result.success) problems.push({ file, message: describe(result.error, '') });
+      else if (entries.has(id)) problems.push({ file, message: `a second project named "${id}"` });
+      else entries.set(id, result.data);
+    }
+    return entries;
+  }
+
   const content: SiteContent = {
     person: keyed('person.yaml', Person),
     links: keyed('links.yaml', Link),
@@ -137,8 +173,10 @@ export function loadContent(root: string): SiteContent {
     roles: folder('roles', Role),
     products: folder('products', Product),
     libraries: folder('libraries', Library),
+    projects: mdxProjects(),
   };
   checkSeries(content, problems);
+  checkArticleProjects(content, problems);
   if (problems.length > 0) throw new ContentError(problems);
   return content;
 }
@@ -155,5 +193,19 @@ function checkSeries(content: SiteContent, problems: ContentProblem[]): void {
     const part = `${article.series.id} ${article.series.part}`;
     if (parts.has(part)) problems.push({ file, message: `${id}.series: part ${part} is taken` });
     parts.add(part);
+  }
+}
+
+/** Every project an article names exists. */
+function checkArticleProjects(content: SiteContent, problems: ContentProblem[]): void {
+  for (const [id, article] of content.externalArticles) {
+    for (const project of article.projects) {
+      if (!content.projects.has(project)) {
+        problems.push({
+          file: 'src/content/external-articles.yaml',
+          message: `${id}.projects: no project "${project}" in src/content/projects/`,
+        });
+      }
+    }
   }
 }

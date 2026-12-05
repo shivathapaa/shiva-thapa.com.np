@@ -1,0 +1,92 @@
+---
+/**
+ * /contact: the address, what I am open to, and my profiles. Help with an app goes to that app's
+ * own site, which has its support address.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Link from '../components/ui/Link.astro';
+import { getCollection } from 'astro:content';
+import { person as loadPerson, rowContext } from '../lib/site-content.ts';
+
+const [person, links, context] = await Promise.all([
+  loadPerson(),
+  getCollection('links'),
+  rowContext(),
+]);
+const profiles = links
+  .filter(({ data }) => data.kind === 'profile')
+  .sort((a, b) => (a.data.footer ?? Infinity) - (b.data.footer ?? Infinity));
+const productSites = [...context.products.entries()].flatMap(([id, product]) =>
+  product.site ? [{ id, name: product.name, site: product.site }] : [],
+);
+const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}`;
+---
+
+<Base
+  title="Contact · Shiva Thapa"
+  description="How to reach Shiva Thapa, Android and Kotlin Multiplatform engineer in Kathmandu, open to individual-contributor roles."
+>
+  <PageHeader title="Contact" lead={`I’m open to ${seeking}`} />
+  <div class="frame stack">
+    <p class="address">
+      <Link href={`mailto:${person.email}`}>{person.email}</Link>
+    </p>
+    <p class="measure">
+      I’m in {person.locality}, {person.country} (<span class="mono">UTC+05:45</span>).
+    </p>
+  </div>
+
+  <section class="frame section" aria-labelledby="elsewhere">
+    <SectionHeader number={1} title="Elsewhere" id="elsewhere" />
+    <ul class="links" role="list">
+      {profiles.map(({ data }) => (
+        <li>
+          <Link href={data.url}>{data.label}</Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="frame section" aria-labelledby="app-help">
+    <SectionHeader number={2} title="Help with an app" id="app-help" />
+    <p class="measure">
+      For help with one of my apps, write to the support address on its own site, so it reaches the
+      right inbox:
+    </p>
+    <ul class="links" role="list">
+      {productSites.map((product) => (
+        <li>
+          <Link href={product.site}>{product.name}</Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  @layer components {
+    .address {
+      font-size: var(--step-2);
+      line-height: var(--leading-heading);
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8) var(--space-24);
+      margin-block-start: var(--space-24);
+    }
+
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+
+    .section .measure {
+      margin-block-start: var(--space-24);
+    }
+  }
+</style>

@@ -2,7 +2,7 @@
 # source set each artifact belongs to, as the project's README sets it up.
 name: KMP-Ads
 repository: https://github.com/shivathapaa/KMP-Ads
-licence: Apache-2.0
+license: Apache-2.0
 latest:
   version: 2.0.1
   releasedOn: 2026-11-26

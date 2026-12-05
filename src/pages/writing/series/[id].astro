@@ -1,0 +1,62 @@
+---
+/**
+ * /writing/series/<id>: one series, in reading order (part numbers come from the entries, so the
+ * order holds whatever the publication dates).
+ */
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/ui/PageHeader.astro';
+import IndexList from '../../../components/ui/IndexList.astro';
+import IndexRow from '../../../components/ui/IndexRow.astro';
+import CalendarDate from '../../../components/ui/CalendarDate.astro';
+import { getCollection } from 'astro:content';
+import { seriesParts, WRITING_PLATFORM_NAMES } from '../../../lib/writing.ts';
+import { writing } from '../../../lib/site-content.ts';
+
+export async function getStaticPaths() {
+  const series = await getCollection('series');
+  return series.map(({ id, data }) => ({ params: { id }, props: { title: data.title } }));
+}
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const { id } = Astro.params;
+const parts = seriesParts(await writing(), id);
+---
+
+<Base
+  title={`${title} · Writing · Shiva Thapa`}
+  description={`The ${title} series by Shiva Thapa, in reading order.`}
+>
+  <PageHeader title={title} lead="A series of articles, in reading order." />
+  <div class="frame">
+    <IndexList label={`${title}, in order`} heads={{ kind: 'on', status: 'published' }} stacked>
+      {parts.map((entry) => (
+        <IndexRow
+          number={entry.series?.part ?? 0}
+          title={entry.title}
+          href={entry.href}
+          summary={entry.description ?? ''}
+          kind={entry.platform ? WRITING_PLATFORM_NAMES[entry.platform] : 'here'}
+          status=""
+          quoted="an article title and subtitle, as published"
+        >
+          <CalendarDate slot="status" date={entry.publishedAt} />
+        </IndexRow>
+      ))}
+    </IndexList>
+    <p class="back">
+      <a href="/writing">All writing →</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  @layer components {
+    .back {
+      margin-block-start: var(--space-24);
+    }
+  }
+</style>

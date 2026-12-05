@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Availability } from '../../src/content/schemas.ts';
-import { isStoreListing, listingKey, storeRows } from '../../src/lib/availability.ts';
+import {
+  bestStatus,
+  isStoreListing,
+  listingKey,
+  productChannels,
+  storeRows,
+} from '../../src/lib/availability.ts';
 
 const play = 'https://play.google.com/store/apps/details?id=com.example.app';
 
@@ -63,5 +69,28 @@ describe('isStoreListing', () => {
     ['/nadira', false],
   ])('%s: %s', (href, expected) => {
     expect(isStoreListing(href)).toBe(expected);
+  });
+});
+
+describe('bestStatus and productChannels', () => {
+  const soon: Availability = { platform: 'ios', store: 'app-store', status: 'coming-soon' };
+  const live: Availability = {
+    platform: 'android',
+    store: 'google-play',
+    status: 'live',
+    url: 'https://play.google.com/store/apps/details?id=a',
+  };
+
+  it('is as available as the most available channel', () => {
+    expect(bestStatus([soon])).toBe('coming-soon');
+    expect(bestStatus([soon, live])).toBe('live');
+    expect(bestStatus([])).toBe('coming-soon');
+  });
+
+  it('gathers a product’s own channels and its apps’', () => {
+    expect(productChannels({ availability: [soon], apps: [{ availability: [live] }] })).toEqual([
+      soon,
+      live,
+    ]);
   });
 });

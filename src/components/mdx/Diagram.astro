@@ -13,6 +13,12 @@ import {
   type DiagramSpec,
 } from '../../lib/diagram.ts';
 
+/**
+ * Diagrams wider than this, in SVG units, scroll on small screens instead of shrinking: a phone's
+ * column is about 320 px, and squeezed into it, wider ones would set their labels below 10 px.
+ */
+const WIDE = 400;
+
 interface Props {
   /** Unique on the page: prefixes the ids inside the SVG. */
   id: string;
@@ -23,91 +29,101 @@ interface Props {
 
 const { id, spec, title, description } = Astro.props;
 const layout = await layoutDiagram(spec);
-const labels = new Map(spec.nodes.map((node) => [node.id, node.label]));
+const labels = new Map(spec.nodes.map((node) => [node.id, node.name ?? node.label]));
+// Wider than a phone can show legibly: below 1024 px it keeps its size and scrolls sideways
+// (a diagram needs both dimensions, WCAG 1.4.10); the text version below needs no scrolling.
+const wide = layout.width > WIDE;
 const outgoing = spec.nodes
   .map((node) => ({ node, edges: spec.edges.filter((edge) => edge.from === node.id) }))
   .filter(({ edges }) => edges.length > 0);
 ---
 
 <div class="diagram-block">
-  <svg
-    viewBox={`0 0 ${layout.width} ${layout.height}`}
-    width={layout.width}
-    height={layout.height}
-    role="img"
-    aria-labelledby={`${id}-title ${id}-description`}
+  <div
+    class:list={['canvas', { wide }]}
+    tabindex={wide ? 0 : undefined}
+    role={wide ? 'region' : undefined}
+    aria-label={wide ? `${title}, scrolls sideways` : undefined}
   >
-    <title id={`${id}-title`}>{title}</title>
-    <desc id={`${id}-description`}>{description}</desc>
-    <defs>
-      <marker
-        id={`${id}-arrow`}
-        class="arrow"
-        viewBox="0 0 8 8"
-        refX="8"
-        refY="4"
-        markerWidth="8"
-        markerHeight="8"
-        orient="auto-start-reverse"
-      >
-        <path d="M0 0 L8 4 L0 8 z"></path>
-      </marker>
-      <marker
-        id={`${id}-arrow-violation`}
-        class="arrow violation"
-        viewBox="0 0 8 8"
-        refX="8"
-        refY="4"
-        markerWidth="8"
-        markerHeight="8"
-        orient="auto-start-reverse"
-      >
-        <path d="M0 0 L8 4 L0 8 z"></path>
-      </marker>
-      <pattern
-        id={`${id}-hatch`}
-        class="hatch"
-        patternUnits="userSpaceOnUse"
-        width="6"
-        height="6"
-        patternTransform="rotate(45)"
-      >
-        <rect width="2" height="6"></rect>
-      </pattern>
-    </defs>
-    {layout.edges.map((edge) => (
-      <path
-        class:list={['edge', { violation: edge.violation }]}
-        d={pathData(edge.points)}
-        marker-end={`url(#${id}-arrow${edge.violation ? '-violation' : ''})`}
-      />
-    ))}
-    {layout.nodes.map((node) => (
-      <g class="node" data-category={node.category} transform={`translate(${node.x} ${node.y})`}>
-        <rect class="box" width={node.width} height={node.height} />
-        <rect
-          class="band"
-          width={BAND_WIDTH}
-          height={node.height}
-          fill={node.category === 5 ? `url(#${id}-hatch)` : undefined}
-        />
-        <text
-          x={BAND_WIDTH + 12}
-          y={node.height / 2}
-          font-size={LABEL_SIZE}
-          dominant-baseline="central"
+    <svg
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      width={layout.width}
+      height={layout.height}
+      role="img"
+      aria-labelledby={`${id}-title ${id}-description`}
+    >
+      <title id={`${id}-title`}>{title}</title>
+      <desc id={`${id}-description`}>{description}</desc>
+      <defs>
+        <marker
+          id={`${id}-arrow`}
+          class="arrow"
+          viewBox="0 0 8 8"
+          refX="8"
+          refY="4"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"
         >
-          {node.label}
-        </text>
-      </g>
-    ))}
-  </svg>
+          <path d="M0 0 L8 4 L0 8 z"></path>
+        </marker>
+        <marker
+          id={`${id}-arrow-violation`}
+          class="arrow violation"
+          viewBox="0 0 8 8"
+          refX="8"
+          refY="4"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0 L8 4 L0 8 z"></path>
+        </marker>
+        <pattern
+          id={`${id}-hatch`}
+          class="hatch"
+          patternUnits="userSpaceOnUse"
+          width="6"
+          height="6"
+          patternTransform="rotate(45)"
+        >
+          <rect width="2" height="6"></rect>
+        </pattern>
+      </defs>
+      {layout.edges.map((edge) => (
+        <path
+          class:list={['edge', { violation: edge.violation }]}
+          d={pathData(edge.points)}
+          marker-end={`url(#${id}-arrow${edge.violation ? '-violation' : ''})`}
+        />
+      ))}
+      {layout.nodes.map((node) => (
+        <g class="node" data-category={node.category} transform={`translate(${node.x} ${node.y})`}>
+          <rect class="box" width={node.width} height={node.height} />
+          <rect
+            class="band"
+            width={BAND_WIDTH}
+            height={node.height}
+            fill={node.category === 5 ? `url(#${id}-hatch)` : undefined}
+          />
+          <text
+            x={BAND_WIDTH + 12}
+            y={node.height / 2}
+            font-size={LABEL_SIZE}
+            dominant-baseline="central"
+          >
+            {node.label}
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
   <details>
     <summary>The diagram as text</summary>
     <ul role="list">
       {outgoing.map(({ node, edges }) => (
         <li>
-          <code>{node.label}</code> depends on{' '}
+          <code>{node.name ?? node.label}</code> depends on{' '}
           {edges.map((edge, index) => (
             <>
               {index > 0 && ', '}
@@ -132,6 +148,16 @@ const outgoing = spec.nodes
     svg {
       max-inline-size: 100%;
       block-size: auto;
+    }
+
+    .wide {
+      overflow-x: auto;
+    }
+
+    @media (width < 1024px) {
+      .wide svg {
+        max-inline-size: none;
+      }
     }
 
     .edge {

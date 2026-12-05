@@ -1,0 +1,47 @@
+---
+/**
+ * /work: what I built at Pathway, for the company and its clients. GeoKrishi Farm leads; the rest
+ * follow newest first. A row links once its case study exists.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import IndexList from '../components/ui/IndexList.astro';
+import IndexRow from '../components/ui/IndexRow.astro';
+import { byRecency, rowOf } from '../lib/projects.ts';
+import { projects, rowContext } from '../lib/site-content.ts';
+
+const [work, context] = await Promise.all([projects('work'), rowContext()]);
+const lead = work.filter((entry) => entry.id === 'geokrishi-farm');
+const rows = [...lead, ...byRecency(work.filter((entry) => entry.id !== 'geokrishi-farm'))];
+---
+
+<Base
+  title="Work · Shiva Thapa"
+  description="What Shiva Thapa has built at Pathway Technologies since 2024: apps for farmers, field teams, and travelers, on Android, iOS, and the web."
+>
+  <PageHeader
+    title="Work"
+    lead="What I’ve built at Pathway Technologies since 2024: apps for farmers, field teams, and travelers, several of them made to keep working without a network."
+  />
+  <div class="frame">
+    <IndexList label="Work" heads={{ kind: 'for', status: 'status' }}>
+      {rows.map((entry, index) => (
+        <IndexRow number={index + 1} {...rowOf(entry, context)} />
+      ))}
+    </IndexList>
+    <p class="measure note">
+      These apps belong to Pathway and its clients. I describe my own part in each, and only what is
+      already public.
+    </p>
+  </div>
+</Base>
+
+<style>
+  @layer components {
+    .note {
+      margin-block-start: var(--space-24);
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+    }
+  }
+</style>

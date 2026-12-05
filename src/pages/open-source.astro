@@ -1,0 +1,85 @@
+---
+/**
+ * /open-source: the libraries I maintain, their latest versions (from the registries, never typed
+ * in prose) and my registry profiles. A library without a page here links to its repository.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import IndexList from '../components/ui/IndexList.astro';
+import IndexRow from '../components/ui/IndexRow.astro';
+import Link from '../components/ui/Link.astro';
+import { getCollection } from 'astro:content';
+import { publishedOn } from '../lib/install.ts';
+import { inOrder, rowOf } from '../lib/projects.ts';
+import { projects, rowContext } from '../lib/site-content.ts';
+
+const [libraries, context, links] = await Promise.all([
+  projects('library'),
+  rowContext(),
+  getCollection('links'),
+]);
+const rows = inOrder(libraries, [
+  'aalekh',
+  'kmp-logger',
+  'nepali-date-picker',
+  'kmp-ads',
+  'nepali-calendar-utils',
+]);
+const registries = new Intl.ListFormat('en-US', { type: 'conjunction' }).format(
+  publishedOn([...context.libraries.values()]),
+);
+const profiles = links.filter(({ id, data }) => data.kind === 'registry' || id === 'github');
+---
+
+<Base
+  title="Open source · Shiva Thapa"
+  description="Kotlin Multiplatform libraries and a Gradle plugin by Shiva Thapa: Aalekh, KMP-Logger, Nepali Date Picker, KMP-Ads, and nepali_calendar_utils."
+>
+  <PageHeader
+    title="Open source"
+    lead="If I solve a problem twice, it becomes a library. These are the ones I maintain."
+  >
+    <p class="published">Published to {registries}.</p>
+  </PageHeader>
+  <div class="frame">
+    <IndexList label="Libraries" heads={{ kind: 'kind', status: 'version' }}>
+      {rows.map((entry, index) => (
+        <IndexRow number={index + 1} {...rowOf(entry, context)} />
+      ))}
+    </IndexList>
+  </div>
+
+  <section class="frame section" aria-labelledby="profiles">
+    <SectionHeader number={1} title="Where to find them" id="profiles" />
+    <ul class="profiles" role="list">
+      {profiles.map(({ data }) => (
+        <li>
+          <Link href={data.url}>{data.label}</Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  @layer components {
+    .published {
+      max-inline-size: var(--measure);
+      color: var(--ink-2);
+    }
+
+    .profiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8) var(--space-24);
+      margin-block-start: var(--space-24);
+    }
+
+    .profiles a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+  }
+</style>

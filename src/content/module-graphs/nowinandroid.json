@@ -1,0 +1,791 @@
+{
+  "project": "Now in Android",
+  "source": "https://github.com/shivathapaa/Aalekh/blob/474bb2c86f211eee20125f64690d55f5cb903a44/assets/report_samples/nowinandroid.html",
+  "extractedOn": "2026-09-02",
+  "aalekhVersion": "0.7.0",
+  "modules": [
+    {
+      "path": ":app",
+      "type": "ANDROID_APP"
+    },
+    {
+      "path": ":app-nia-catalog",
+      "type": "ANDROID_APP"
+    },
+    {
+      "path": ":benchmarks",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":core",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":core:analytics",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:common",
+      "type": "JVM_LIBRARY"
+    },
+    {
+      "path": ":core:data",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:data-test",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:database",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:datastore",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:datastore-proto",
+      "type": "JVM_LIBRARY"
+    },
+    {
+      "path": ":core:datastore-test",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:designsystem",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:domain",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:model",
+      "type": "JVM_LIBRARY"
+    },
+    {
+      "path": ":core:navigation",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:network",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:notifications",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:screenshot-testing",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:testing",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":core:ui",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:bookmarks",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:bookmarks:api",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:bookmarks:impl",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:foryou",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:foryou:api",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:foryou:impl",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:interests",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:interests:api",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:interests:impl",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:search",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:search:api",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:search:impl",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:settings",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:settings:impl",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:topic",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:topic:api",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":feature:topic:impl",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":lint",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":sync",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":sync:sync-test",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":sync:work",
+      "type": "ANDROID_LIBRARY"
+    },
+    {
+      "path": ":ui-test-hilt-manifest",
+      "type": "ANDROID_LIBRARY"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ":app",
+      "to": ":core:testing",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:data-test",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:datastore-test",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":app",
+      "to": ":ui-test-hilt-manifest",
+      "configuration": "debugImplementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:interests:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:interests:impl",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:foryou:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:foryou:impl",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:bookmarks:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:bookmarks:impl",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:topic:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:topic:impl",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:search:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:search:impl",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:settings:impl",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:common",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:data",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:model",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:analytics",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":sync:work",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:screenshot-testing",
+      "configuration": "testDemoImplementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:testing",
+      "configuration": "testDemoImplementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:data-test",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":app",
+      "to": ":core:datastore-test",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":app",
+      "to": ":sync:sync-test",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":app-nia-catalog",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":app-nia-catalog",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:common",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:database",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:datastore",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:network",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:analytics",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:notifications",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:datastore-test",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:testing",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":core:data-test",
+      "to": ":core:data",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:database",
+      "to": ":core:model",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":core:datastore-proto",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":core:model",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":core:common",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":core:datastore-test",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":core:datastore-test",
+      "to": ":core:common",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":core:datastore-test",
+      "to": ":core:datastore",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":core:designsystem",
+      "to": ":core:screenshot-testing",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":core:domain",
+      "to": ":core:data",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:domain",
+      "to": ":core:model",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:domain",
+      "to": ":core:testing",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":core:network",
+      "to": ":core:common",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:network",
+      "to": ":core:model",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:notifications",
+      "to": ":core:model",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:notifications",
+      "to": ":core:common",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":core:screenshot-testing",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:analytics",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:common",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:data",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:model",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:notifications",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:testing",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:analytics",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:designsystem",
+      "configuration": "api"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:model",
+      "configuration": "api"
+    },
+    {
+      "from": ":sync:sync-test",
+      "to": ":core:data",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":sync:sync-test",
+      "to": ":sync:work",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":core:testing",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":core:analytics",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":core:data",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":core:notifications",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:bookmarks:api",
+      "to": ":core:navigation",
+      "configuration": "api"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:testing",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:data",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":feature:bookmarks:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":feature:topic:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:testing",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":feature:foryou:api",
+      "to": ":core:navigation",
+      "configuration": "api"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:testing",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:domain",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:notifications",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":feature:foryou:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":feature:topic:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:screenshot-testing",
+      "configuration": "testDemoImplementation"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:testing",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":feature:interests:api",
+      "to": ":core:navigation",
+      "configuration": "api"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:testing",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:domain",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":feature:topic:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":feature:interests:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:testing",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:data-test",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":ui-test-hilt-manifest",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":feature:topic:impl",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":feature:search:api",
+      "to": ":core:navigation",
+      "configuration": "api"
+    },
+    {
+      "from": ":feature:search:api",
+      "to": ":core:domain",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:testing",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:domain",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":feature:interests:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":feature:search:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":feature:topic:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:testing",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":core:data",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":core:testing",
+      "configuration": "testImplementation"
+    },
+    {
+      "from": ":feature:topic:api",
+      "to": ":core:navigation",
+      "configuration": "api"
+    },
+    {
+      "from": ":feature:topic:api",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:topic:api",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:testing",
+      "configuration": "androidTestImplementation"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:ui",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:designsystem",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:data",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":feature:topic:api",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:testing",
+      "configuration": "testImplementation"
+    }
+  ]
+}

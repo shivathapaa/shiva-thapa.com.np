@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkStoreLinks, storeAllowances } from '../../guards/src/storeLinksLiveOnly.ts';
 import type { SiteContent } from '../../guards/lib/content.ts';
-import type { Fact, Link, Product } from '../../src/content/schemas.ts';
+import type { Fact, Link, Product, Project } from '../../src/content/schemas.ts';
 import { messages, page } from './guardFixtures.ts';
 
 const live = 'https://play.google.com/store/apps/details?id=com.tallyo.tallyo';
@@ -64,6 +64,33 @@ const content = {
       { label: 'Google Play', url: 'https://play.google.com/store/apps/dev?id=123', kind: 'store' },
     ],
   ]),
+  projects: new Map<string, Project>([
+    [
+      'employer-app',
+      {
+        kind: 'work',
+        title: 'Employer app',
+        summary: 'S',
+        start: '2024-07',
+        platforms: [],
+        stack: [],
+        facts: [],
+        draft: false,
+        organization: 'Pathway',
+        role: 'R',
+        claim: 'verified',
+        status: 'live',
+        availability: [
+          {
+            platform: 'ios',
+            store: 'app-store',
+            status: 'live',
+            url: 'https://apps.apple.com/np/app/id1639308709',
+          },
+        ],
+      },
+    ],
+  ]),
 } as unknown as SiteContent;
 const allowed = storeAllowances(content);
 const check = (body: string, head = '') =>
@@ -82,6 +109,12 @@ describe('storeLinksLiveOnly', () => {
           '<a href="https://play.google.com/store/apps/dev?id=123">Developer</a>',
         ].join(''),
       ),
+    ).toEqual([]);
+  });
+
+  it('allows the live listing of a work project', () => {
+    expect(
+      check('<a href="https://apps.apple.com/us/app/some-slug/id1639308709">App Store</a>'),
     ).toEqual([]);
   });
 

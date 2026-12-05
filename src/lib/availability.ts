@@ -24,7 +24,29 @@ export const PLATFORM_NAMES: Readonly<Record<Platform, string>> = {
   linux: 'Linux',
 };
 
+/** How a channel's state reads on the page. */
+export const STATUS_LABELS: Readonly<Record<Availability['status'], string>> = {
+  live: 'available',
+  beta: 'beta',
+  'coming-soon': 'coming soon',
+};
+
 export type InstallableChannel = Extract<Availability, { status: 'live' | 'beta' }>;
+
+/** The most available state among channels: live, then beta, then coming soon. */
+export function bestStatus(channels: readonly Availability[]): Availability['status'] {
+  if (channels.some((channel) => channel.status === 'live')) return 'live';
+  if (channels.some((channel) => channel.status === 'beta')) return 'beta';
+  return 'coming-soon';
+}
+
+/** Every channel of a product: its own and its apps'. */
+export function productChannels(product: {
+  readonly availability: readonly Availability[];
+  readonly apps: readonly { readonly availability: readonly Availability[] }[];
+}): Availability[] {
+  return [...product.availability, ...product.apps.flatMap((app) => app.availability)];
+}
 
 /** A store and the platforms it serves in one state: one row of <StoreLinks>. */
 export interface StoreRow {

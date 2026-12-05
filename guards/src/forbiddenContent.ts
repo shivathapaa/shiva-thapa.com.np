@@ -82,7 +82,7 @@ const denylistFile = () =>
 
 export const forbiddenContent: Guard = {
   name: 'forbiddenContent',
-  description: 'No private hosts, paths, addresses or denylisted names reach the site.',
+  description: 'No private hosts, paths, addresses, or denylisted names reach the site.',
   run: ({ pages, content }) => {
     const allowedEmails = new Set(
       [...content.person.values()].map((person) => person.email.toLowerCase()),

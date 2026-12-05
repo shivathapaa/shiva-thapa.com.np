@@ -21,9 +21,12 @@ interface Props {
   description: string;
   /** Keeps the page out of search results (the design specimen). */
   noindex?: boolean;
+  /** A product's room for the page's content: its palette and display face. The header and
+   * footer stay the house's. */
+  room?: 'nadira' | 'tallyo' | undefined;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, room } = Astro.props;
 const body = numberNotes(await Astro.slots.render('default'));
 ---
 
@@ -56,7 +59,7 @@ const body = numberNotes(await Astro.slots.render('default'));
       Skip to content
     </a>
     <SiteHeader />
-    <main id="main">
+    <main id="main" data-room={room}>
       <Fragment set:html={body.html} />
       {body.cited.length > 0 && <Evidence cited={body.cited} />}
     </main>

@@ -25,6 +25,17 @@ export const PlainMonth = z
   .string()
   .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/, 'expected a month as YYYY-MM');
 
+/**
+ * A year (`2021`) or a month (`2024-05`), for periods known only to the year. YAML reads a bare
+ * year as a number; both become a string.
+ */
+export const PlainYearOrMonth = z
+  .union([
+    z.int().min(1990).max(2100),
+    z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/, 'expected a year or a month as YYYY-MM'),
+  ])
+  .transform(String);
+
 export const HttpsUrl = z.url({ protocol: /^https$/, error: 'expected an https:// URL' });
 
 /** A release version: 0.7.0, 3.3.0, 2.0.0-beta01. */
@@ -292,7 +303,9 @@ export const Library = z.strictObject({
   name: Line,
   repository: HttpsUrl,
   docs: HttpsUrl.optional(),
-  licence: z.enum(['Apache-2.0', 'MPL-2.0', 'MIT']),
+  license: z.enum(['Apache-2.0', 'MPL-2.0', 'MIT']),
+  /** What the latest version needs, from its README: "Gradle 9.0+". */
+  requires: z.array(Line).default([]),
   latest: z.strictObject({
     version: Version,
     releasedOn: PlainDate,
@@ -318,6 +331,24 @@ export const Person = z.strictObject({
   /** What kind of work is wanted (Person JSON-LD `seeks`). */
   seeks: Line,
   knowsAbout: z.array(Line).min(1),
+  /** What I use, by how much: daily in production, in shipped work, or still exploring. */
+  skills: z.strictObject({
+    core: z.array(Line).min(1),
+    working: z.array(Line).default([]),
+    exploring: z.array(Line).default([]),
+  }),
+  /** Degrees, as on the CV. */
+  education: z
+    .array(
+      z.strictObject({
+        qualification: Line,
+        institution: Line,
+        location: Line.optional(),
+        start: PlainYearOrMonth,
+        end: PlainYearOrMonth.optional(),
+      }),
+    )
+    .default([]),
 });
 export type Person = z.infer<typeof Person>;
 
@@ -336,7 +367,7 @@ export type Link = z.infer<typeof Link>;
 
 export const Role = z
   .strictObject({
-    organisation: z.strictObject({ name: Line, url: HttpsUrl.optional() }),
+    organization: z.strictObject({ name: Line, url: HttpsUrl.optional() }),
     title: Line,
     location: Line.optional(),
     start: PlainMonth,
@@ -385,6 +416,8 @@ export const ExternalArticle = z
     /** The same article on other platforms. */
     alsoOn: z.array(Copy).default([]),
     series: SeriesPart.optional(),
+    /** The projects it is about (ids in src/content/projects/), whose pages list it. */
+    projects: z.array(Id).default([]),
   })
   .superRefine((article, context) => {
     for (const [index, copy] of [article, ...article.alsoOn].entries()) {
@@ -427,37 +460,112 @@ export const Article = z.strictObject({
 export type Article = z.infer<typeof Article>;
 
 // ---------------------------------------------------------------------------------------------
-// Projects (case studies and the archive; MDX frontmatter, registered with the first entry)
+// Projects: work, product and library pages, and the archive (MDX frontmatter in projects/)
 
 const ProjectCommon = {
   title: Line,
   /** The one line an index row shows. */
   summary: Line,
-  start: PlainMonth,
-  end: PlainMonth.optional(),
+  start: PlainYearOrMonth,
+  end: PlainYearOrMonth.optional(),
   platforms: z.array(Line).default([]),
   stack: z.array(Line).default([]),
   /** Facts the page cites, so the freshness guard can find the pages that show them. */
   facts: z.array(Id).default([]),
+  /** Kept off the site entirely: no row, no page. */
   draft: z.boolean().default(false),
 };
 
-export const Project = z.discriminatedUnion('kind', [
-  z.strictObject({
-    kind: z.literal('work'),
-    ...ProjectCommon,
-    organisation: Line,
-    role: Line,
-    /** `owner-attested` where no record proves the role; the page says so. */
-    claim: z.enum(['verified', 'owner-attested']),
-    status: z.enum(['live', 'releasing-soon', 'pilot', 'unreleased']),
-  }),
-  z.strictObject({ kind: z.literal('product'), ...ProjectCommon, product: Id }),
-  z.strictObject({ kind: z.literal('library'), ...ProjectCommon, library: Id }),
-  z.strictObject({
-    kind: z.literal('archive'),
-    ...ProjectCommon,
-    status: z.enum(['finished', 'abandoned', 'superseded']),
-  }),
-]);
+/**
+ * One piece of work, product, library or early project. Its index lists it; it gets a page of
+ * its own once its MDX has a body, so an entry with frontmatter only is a plain row.
+ */
+export const Project = z
+  .discriminatedUnion('kind', [
+    z.strictObject({
+      kind: z.literal('work'),
+      ...ProjectCommon,
+      /** Who the work was for, as the index shows it: "Pathway". */
+      organization: Line,
+      /** What I did, for the page's summary rail: "Led the 7.x rebuild". */
+      role: Line,
+      /** `owner-attested` where no record proves the role; the page says so. */
+      claim: z.enum(['verified', 'owner-attested']),
+      status: z.enum(['live', 'releasing-soon', 'pilot', 'unreleased']),
+      /** The app's public store listings, if it has any (the employer's, not mine). */
+      availability: z
+        .array(Availability)
+        .default([])
+        .refine(distinctChannels, 'a channel is listed twice'),
+    }),
+    z.strictObject({ kind: z.literal('product'), ...ProjectCommon, product: Id }),
+    z.strictObject({ kind: z.literal('library'), ...ProjectCommon, library: Id }),
+    z.strictObject({
+      kind: z.literal('archive'),
+      ...ProjectCommon,
+      status: z.enum(['finished', 'abandoned', 'superseded']),
+      /** The public source, where there is one. */
+      repository: HttpsUrl.optional(),
+    }),
+  ])
+  .refine(
+    ({ start, end }) => {
+      if (end === undefined) return true;
+      // Compared at the coarser precision: a project from 2021-11 may end in 2021.
+      const length = Math.min(start.length, end.length);
+      return end.slice(0, length) >= start.slice(0, length);
+    },
+    { message: 'a project ends after it starts', path: ['end'] },
+  );
 export type Project = z.infer<typeof Project>;
+
+// ---------------------------------------------------------------------------------------------
+// Module graphs (JSON in module-graphs/, trimmed from an Aalekh report by
+// scripts/local/aalekh-snapshot.ts)
+
+/** A Gradle project path: `:core:data`. */
+const ModulePath = z.string().regex(/^(?::[\w.-]+)+$/, 'expected a Gradle path such as :core:data');
+
+/**
+ * A project's module graph as Aalekh extracted it: module paths, their kinds, and the declared
+ * dependencies, nothing more. Strict objects, so a report's file paths, owners or dependency
+ * versions cannot come along.
+ */
+export const ModuleGraph = z
+  .strictObject({
+    project: Line,
+    /** The report the graph was trimmed from. */
+    source: HttpsUrl,
+    extractedOn: PlainDate,
+    aalekhVersion: Version,
+    modules: z.array(z.strictObject({ path: ModulePath, type: Line })).min(1),
+    dependencies: z.array(
+      z.strictObject({ from: ModulePath, to: ModulePath, configuration: Line }),
+    ),
+  })
+  .superRefine((graph, context) => {
+    const paths = new Set(graph.modules.map((module) => module.path));
+    graph.dependencies.forEach((dependency, index) => {
+      for (const end of ['from', 'to'] as const) {
+        if (!paths.has(dependency[end])) {
+          context.addIssue({
+            code: 'custom',
+            message: `no module ${dependency[end]}`,
+            path: ['dependencies', index, end],
+          });
+        }
+      }
+    });
+  });
+export type ModuleGraph = z.infer<typeof ModuleGraph>;
+
+// ---------------------------------------------------------------------------------------------
+// Nadira's other pages (MDX in nadira/), under /nadira/
+
+/** A page of Nadira's beyond its main one, such as /nadira/architecture. */
+export const NadiraPage = z.strictObject({
+  title: Line,
+  /** The one-sentence lead under the title, and the page's description. */
+  summary: Line,
+});
+export type NadiraPage = z.infer<typeof NadiraPage>;

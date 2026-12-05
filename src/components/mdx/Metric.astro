@@ -29,8 +29,10 @@ const shown = formatFactValue(fact);
     <data class="metric" value={String(fact.value)} data-fact={id} set:text={shown} />,
     note && (
       <Sidenote kind="evidence" fact={id}>
-        {source.href ? <Link href={source.href}>{source.name}</Link> : source.name} ·{' '}
-        {checkedOn(fact)}
+        <span data-metric-exempt="the source's own name">
+          {source.href ? <Link href={source.href}>{source.name}</Link> : source.name}
+        </span>{' '}
+        · {checkedOn(fact)}
       </Sidenote>
     ),
   ]

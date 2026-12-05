@@ -2,17 +2,19 @@
 /**
  * The one list pattern for Work, Products, Open Source and Writing: numbered rows whose columns
  * line up across rows (each row is a subgrid). Rows are <IndexRow>. The optional column heads are
- * for the eye; every row states its own kind and status.
+ * for the eye; every row states its own kind and status. `stacked` keeps each summary under its
+ * title at every width, for titles too long to share a line (articles).
  */
 interface Props {
   label: string;
   heads?: { kind: string; status: string };
+  stacked?: boolean;
 }
 
-const { label, heads } = Astro.props;
+const { label, heads, stacked = false } = Astro.props;
 ---
 
-<div class="index">
+<div class="index" data-stacked={stacked ? '' : undefined}>
   {heads && (
     <div class="heads" aria-hidden="true">
       <span class="head-kind">{heads.kind}</span>
@@ -58,8 +60,14 @@ const { label, heads } = Astro.props;
     @media (width >= 768px) {
       .index {
         grid-template-columns:
-          [number] auto [title] auto [summary] minmax(0, 1fr) [kind] auto [status] auto
+          [number] auto [title] fit-content(40%) [summary] minmax(0, 1fr) [kind] auto [status] auto
           [arrow] auto;
+      }
+
+      .index[data-stacked] {
+        grid-template-columns:
+          [number] auto [title] minmax(0, 1fr)
+          [kind] auto [status] auto [arrow] auto;
       }
 
       .head-kind {

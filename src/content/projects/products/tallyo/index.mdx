@@ -1,0 +1,191 @@
+---
+kind: product
+product: tallyo
+title: Tallyo
+summary: Score keeping and party games, a family of apps from one Kotlin Multiplatform codebase.
+start: 2025-08
+platforms: [Android, iOS]
+stack: [Kotlin Multiplatform, Compose Multiplatform, Room, Koin, Firebase]
+facts:
+  - tallyo-commits
+  - tallyo-gradle-modules
+  - tallyo-apps-on-google-play
+  - tallyo-tests
+  - tallyo-counter-ad-leak-classes
+---
+
+{/* Each app's lines come from its own Google Play listing, and the privacy lines from the apps'
+    privacy policy (both read 2026-12-05). How it is built comes from "One Codebase, Six Apps on
+    the Play Store" (2026-11-18), checked against the repository; the figure is Aalekh's public
+    Tallyo sample. No prices and no paid tier: nothing is sold on Android, and the iPhone apps are
+    not out yet. */}
+
+Tallyo is for game night. It keeps score, times the game, and decides who goes first. It began as
+one app, a toolbox of score keepers, timers, counters, and party games, and grew into a family: a
+tool that people look for by name in the store now has a listing of its own, built from the same
+code as the toolbox. I design, build, and publish all of them on my own, and since August 2025 I
+have made <Metric fact="tallyo-commits" /> commits to their code.
+
+## The apps
+
+Google Play has <Metric fact="tallyo-apps-on-google-play" /> of them. The iPhone versions build
+from the same code, and the App Store comes next. None of the apps needs an account.
+
+<FamilyApp product="tallyo" app="tallyo" title="Tallyo">
+
+The whole toolbox. Keep score for any card or board game: tap who won the round, and Tallyo does
+the math, with a score chart, the final standings, and Settle Up, which works out who pays whom in
+the fewest payments. The Call Break score card, the chess clock, the counter, and the party games
+below are all in it too, with a dice roller, a coin flip, a spinner wheel, a stopwatch, and more
+ways to decide anything.
+
+</FamilyApp>
+
+<FamilyApp product="tallyo" app="call-break" title="Call Break Scorer">
+
+A score card for Call Break played with real cards, also known as Callbreak or Lakdi. Enter each
+player’s call and the tricks they win, and it scores every round: live standings, a dealer badge,
+any past round open to correction, and how often each player makes their call. It keeps the
+score; the cards stay on the table.
+
+</FamilyApp>
+
+<FamilyApp product="tallyo" app="chess-clock" title="Chess Clock">
+
+A chess clock for the board, with Fischer increment, Bronstein delay, or simple delay; presets
+from bullet to classical, or your own; a second time control; low-time alerts that scale with the
+clock; and a move counter for each player. Leave in the middle of a game, and the clock pauses
+where it was.
+
+</FamilyApp>
+
+<FamilyApp product="tallyo" app="counter" title="Tallyo Counter">
+
+A tally counter that remembers why you count. Give each counter a name, a purpose, and a goal, tap
+anywhere to count, or let auto-count add on a schedule, even with the app closed. Every count is
+dated, with undo and redo, daily charts, streaks, and a CSV export, and you can count from a
+home-screen widget or with the volume keys.
+
+</FamilyApp>
+
+<FamilyApp product="tallyo" app="spin-the-bottle" title="Spin the Bottle">
+
+A bottle that spins and slows like a real one. Player Mode splits the board into named sections,
+so the bottle picks a person rather than a direction, and the optional Ask a Question mode hands
+that person a question or a dare, read aloud by a host.
+
+</FamilyApp>
+
+<FamilyApp product="tallyo" app="truth-or-dare" title="Truth or Dare">
+
+The party game, ready in seconds: packs of truths and dares to mix and filter, a host that calls
+each turn and reads it aloud, a dare timer, and your own prompts. Add names and the game picks
+whose turn it is, or skip them and pass the phone.
+
+</FamilyApp>
+
+## Free, with ads
+
+The apps are free and show ads; Chess Clock shows none while the clock runs. They use Firebase to
+see which screens are used, to measure performance, and to report crashes. What you make in them,
+such as scores, counters, player names, and your own prompts, stays on your device: the apps do
+not upload or sync it. Each app’s [privacy policy](https://tallyo-tallyo.web.app/privacy/) says
+what those services collect, and [help](https://tallyo-tallyo.web.app/support/) is on Tallyo’s own
+site.
+
+## Features are libraries, apps are shells
+
+The family is one Kotlin Multiplatform repository of <Metric fact="tallyo-gradle-modules" /> Gradle
+modules, held together by one rule: features are libraries, and apps are shells. A feature knows
+nothing about the app that hosts it. It brings its screens, its navigation, its dependency
+injection module, and, when it needs them, its own database and settings. An app shell owns
+identity and assembly, and nothing else: the application ID, the icon, which screens it puts
+together, its ads, and its signing. Tallyo follows the rule too; it is only the largest shell.
+
+So giving a tool its own listing is wiring, not a rewrite. The counter, Call Break, and Truth or
+Dare all began as screens inside Tallyo, and two of those moves changed no feature code at all.
+Each feature owns its data outright, down to its database and its settings keys, so no shared
+database has to be cut apart when a feature leaves.
+
+<ModuleGraph
+  view="tallyo-apps"
+  number={1}
+  caption="Which app is built from which features. Each node is a group of modules: an app’s shell, or a feature’s screens and data. The shared core is left out, because every app and every feature depends on it. The dashed edges are dependencies between features that this September report still showed. None was needed; I removed them in October, and no feature depends on another now."
+  title="The Tallyo apps and the features they are built from"
+  description="Tallyo depends on every feature group: the score calculator, Call Break, the chess timer, the counter, spin the bottle, truth or dare, settings, the small tools, and the shared extras. Each standalone app depends on its own feature and on the shared extras. Two dependencies break the rule that features depend only on the core: the small tools on the chess timer, and settings on the score calculator."
+/>
+
+Chess Clock has no dependency on Call Break, so Call Break’s screens, its database, and the SQLite
+driver it bundles are not in that app at all. Product flavors could have configured the same
+split; here the dependency graph enforces it, because a module that is not linked cannot ship by
+mistake. The layers are also written down for [Aalekh](/open-source/aalekh), my Gradle plugin,
+which drew the report behind Figure 1.
+
+Convention plugins keep that many modules cheap. They set up Kotlin, Android, Compose, and the iOS
+targets once, and derive each module’s Android namespace from its path, so a feature’s build file
+names its plugins and its dependencies, and little else.
+
+## Keeping ads out of shared screens
+
+Ads and billing are the heaviest dependencies an app has, and the easiest to leak. In Tallyo they
+live in core modules of their own, with the ads built on
+[KMP-Ads](https://github.com/shivathapaa/KMP-Ads), my own library. A screen that more than one
+app shows offers a slot instead of placing an ad, and each app decides what goes in it. Call
+Break’s and Truth or Dare’s screens still place their own banner, which holds only because every
+app that shows them puts it in the same place.
+
+The slot rule came from a mistake. The counter’s screens once referenced ad UI directly, which
+pulled the ad and billing SDKs into Tallyo Counter, an app that showed no ads at the time: the leak
+came to <Metric fact="tallyo-counter-ad-leak-classes" /> classes. Moving the ad into the shell,
+through a slot, removed all of them. Facts travel the other way, through callbacks: the chess board
+reports when a game is live, and the shell tells the ads engine, so no full-screen ad lands on a
+running clock.
+
+## A release line for each app
+
+Sharing a repository does not mean sharing a release date. Each app has its own version line in
+the one version catalog, and a release is a git tag with the app’s prefix. The tag’s suffix picks
+the Google Play track, so promoting a build means a new tag, not an edit. One reusable GitHub
+Actions workflow builds, signs, and uploads every app, through a short caller for each, so a fix to
+the release flow reaches all of them at once.
+
+## Android and iPhone, from the same code
+
+The shared modules compile for Android and iOS, configured once in a convention plugin; only the
+counter’s home-screen widget and the base classes of the Android shells are Android’s alone. Each
+app’s shell builds that app’s iOS framework for a small SwiftUI host. Shared code is the default;
+platform code is the exception, behind a few seams such as haptics and sound, files, keeping the
+screen awake, and the store’s review card. Firebase stays out of shared code: analytics and crash
+reports go through interfaces of the apps’ own, with Firebase behind them on each platform, on iOS
+through a small Swift bridge.
+
+## Tests
+
+A bug in a shared module ships in every app at once, so the tests sit in the shared modules. There
+are <Metric fact="tallyo-tests" /> test functions, most of them in common code, and CI runs the
+unit tests on the JVM for every pull request. Each database is tested as built for production,
+through a JVM target that nothing ships, and its migrations run from the old schema. Fixed seeds of
+random operations run against each real database and are checked, step by step, against a small
+model written from the rules rather than from the code. To test the tests, I broke the code on
+purpose and watched the suites fail.
+
+Every pull request also builds all of the apps, because each shell has its own navigation,
+dependency injection, and manifest, and a change to a shared module can break one app while the
+others still build. Linking the iOS framework runs on merges to main.
+
+## What it cost
+
+The shells were near copies for too long. Each new app began as a copy of its nearest sibling, so
+by the sixth, every app had its own Application and Activity, differing in a billing key, the ad
+unit IDs, and a couple of hooks, and every standalone app had its own fork of the settings
+screens. The copies drifted: Call Break Scorer’s feedback form asked for help improving Tallyo
+Counter, the app it was copied from. All of that is now one convention plugin, base classes in one
+Android-only module, and settings screens the standalone apps share. Before and after, each app’s
+build configuration, merged manifest, and runtime classpath were compared and came out the same.
+Next time, I would write the shell plugin at the third app, not the sixth.
+
+Shared screens have to be told which app they are in. The support screen, shared by every app,
+said “Support Tallyo” in all of them; its review button opened Tallyo’s listing, and its share
+button sent Tallyo’s link.
+Now anything that names the app is a required parameter, so a new shell that forgets it does not
+compile.

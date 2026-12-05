@@ -1,0 +1,45 @@
+---
+/**
+ * The opening of a page: its one <h1>, an optional lead paragraph, and anything slotted below
+ * them (a metadata rail, a date). The boot script morphs a clicked index row's title into this
+ * <h1>.
+ */
+interface Props {
+  title: string;
+  lead?: string | undefined;
+}
+
+const { title, lead } = Astro.props;
+---
+
+<header class="page-header frame">
+  <h1>{title}</h1>
+  {lead && <p class="lead">{lead}</p>}
+  {Astro.slots.has('default') && (
+    <div class="extra">
+      <slot />
+    </div>
+  )}
+</header>
+
+<style>
+  @layer components {
+    .page-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+      padding-block: var(--space-48) var(--space-32);
+    }
+
+    .lead {
+      max-inline-size: var(--measure);
+      color: var(--ink-2);
+      font-size: var(--step-1);
+      line-height: var(--leading-heading);
+    }
+
+    .extra {
+      margin-block-start: var(--space-8);
+    }
+  }
+</style>

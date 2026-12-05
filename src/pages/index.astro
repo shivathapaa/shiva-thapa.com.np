@@ -1,25 +1,286 @@
 ---
+/**
+ * Home: the motto, who I am and what I am open to, the proof (every number a fact), then one
+ * section for each part of the site.
+ */
 import Base from '../layouts/Base.astro';
+import NamePlate from '../components/ui/NamePlate.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import IndexList from '../components/ui/IndexList.astro';
+import IndexRow from '../components/ui/IndexRow.astro';
+import CalendarDate from '../components/ui/CalendarDate.astro';
+import Link from '../components/ui/Link.astro';
+import Metric from '../components/mdx/Metric.astro';
+import StoreLinks from '../components/mdx/StoreLinks.astro';
+import { getEntry } from 'astro:content';
+import { publishedOn } from '../lib/install.ts';
+import { inOrder, pageOf, rowOf } from '../lib/projects.ts';
+import { person as loadPerson, projects, rowContext, writing } from '../lib/site-content.ts';
+import { WRITING_PLATFORM_NAMES } from '../lib/writing.ts';
+
+const [person, context, allProjects, entries] = await Promise.all([
+  loadPerson(),
+  rowContext(),
+  projects(),
+  writing(),
+]);
+
+const selected = inOrder(allProjects, ['nadira', 'geokrishi-farm', 'tallyo', 'aalekh']);
+const libraries = inOrder(allProjects, [
+  'aalekh',
+  'kmp-logger',
+  'nepali-date-picker',
+  'kmp-ads',
+  'nepali-calendar-utils',
+]);
+const latest = entries.slice(0, 6);
+
+const [nadiraEntry] = inOrder(allProjects, ['nadira']);
+const nadiraPage = nadiraEntry && pageOf(nadiraEntry);
+const nadira = context.products.get('nadira');
+if (!nadira) throw new Error('no src/content/products/nadira.yaml');
+const [github, linkedin] = await Promise.all([
+  getEntry('links', 'github'),
+  getEntry('links', 'linkedin'),
+]);
+if (!github || !linkedin) throw new Error('src/content/links.yaml lacks github or linkedin');
+
+const registries = new Intl.ListFormat('en-US', { type: 'conjunction' }).format(
+  publishedOn([...context.libraries.values()]),
+);
+const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}`;
 ---
 
 <Base
   title="Shiva Thapa: Android & Kotlin Multiplatform Engineer"
-  description="Shiva Thapa is an Android and Kotlin Multiplatform engineer in Kathmandu, Nepal. This site is being built."
+  description="Android and Kotlin Multiplatform engineer in Kathmandu, building apps for farmers and field teams, his own apps, and open-source Kotlin libraries."
 >
-  <div class="frame placeholder">
-    <h1>Shiva Thapa</h1>
-    <p class="measure">Android &amp; Kotlin Multiplatform engineer in Kathmandu, Nepal.</p>
-    <p class="measure">This site is being built.</p>
-  </div>
+  <section class="hero frame" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="statement">
+      If I solve a problem twice, it becomes a library.
+    </h1>
+    <div class="introduction">
+      <p class="lead">
+        I’m Shiva Thapa, an Android and Kotlin Multiplatform engineer in Kathmandu. I build
+        production apps for farmers and field teams, apps of my own, and the Kotlin libraries I
+        needed along the way.
+      </p>
+      <p>
+        <a href={nadiraPage ?? '#nadira'}>Nadira, my music player for the music you own</a>
+      </p>
+      <p class="seeking">Open to {seeking}</p>
+    </div>
+    <figure class="plate">
+      <NamePlate />
+      <figcaption class="mono">Plate 0 · my name, in Devanagari</figcaption>
+    </figure>
+  </section>
+
+  <section class="frame proof" aria-labelledby="proof-title">
+    <h2 id="proof-title" class="visually-hidden">
+      In numbers
+    </h2>
+    <ul role="list">
+      <li>
+        I led the Compose Multiplatform rebuild of GeoKrishi Farm, an agriculture app with
+        <Metric fact="geokrishi-farm-google-play-downloads" /> downloads on Google Play.
+      </li>
+      <li>
+        Tallyo: <Metric fact="tallyo-apps-on-google-play" /> apps on Google Play from one codebase
+        of
+        <Metric fact="tallyo-gradle-modules" /> Gradle modules.
+      </li>
+      <li>
+        Nadira: <Metric fact="nadira-commits" /> commits, every one of them mine, across
+        <Metric fact="nadira-gradle-modules" /> Gradle modules.
+      </li>
+      <li>
+        Aalekh, my architecture plugin for Gradle, has <Metric fact="aalekh-github-stars" /> stars
+        on GitHub.
+      </li>
+    </ul>
+  </section>
+
+  <section class="frame section" aria-labelledby="selected-work">
+    <SectionHeader number={1} title="Selected work" id="selected-work">
+      <span class="cluster">
+        <a href="/work">All work →</a>
+        <a href="/products">All products →</a>
+      </span>
+    </SectionHeader>
+    <IndexList label="Selected work" heads={{ kind: 'kind', status: 'status' }}>
+      {selected.map((entry, index) => (
+        <IndexRow number={index + 1} {...rowOf(entry, context)} />
+      ))}
+    </IndexList>
+  </section>
+
+  <section class="section nadira" data-room="nadira" aria-labelledby="nadira">
+    <div class="frame nadira-body">
+      <SectionHeader number={2} title="Nadira" id="nadira">
+        {nadiraPage && <a href={nadiraPage}>About Nadira →</a>}
+      </SectionHeader>
+      <p class="stance">A music player for the music you own.</p>
+      <p class="measure">
+        Nadira plays the music files on your devices, offline: gapless playback, synced lyrics, tag
+        editing, and an equalizer, with Google Cast and AirPlay when you want a bigger speaker.
+      </p>
+      <StoreLinks availability={nadira.availability} label="Where to get Nadira" />
+      {nadiraPage && (
+        <p>
+          <a href="/nadira/architecture">How it’s built →</a>
+        </p>
+      )}
+    </div>
+  </section>
+
+  <section class="frame section" aria-labelledby="open-source">
+    <SectionHeader number={3} title="Open source" id="open-source">
+      <a href="/open-source">All libraries →</a>
+    </SectionHeader>
+    <p class="measure intro">Published to {registries}.</p>
+    <IndexList label="Libraries" heads={{ kind: 'kind', status: 'version' }}>
+      {libraries.map((entry, index) => (
+        <IndexRow number={index + 1} {...rowOf(entry, context)} />
+      ))}
+    </IndexList>
+  </section>
+
+  <section class="frame section" aria-labelledby="writing">
+    <SectionHeader number={4} title="Writing" id="writing">
+      <a href="/writing">All writing →</a>
+    </SectionHeader>
+    <IndexList label="Latest writing" heads={{ kind: 'on', status: 'published' }} stacked>
+      {latest.map((entry, index) => (
+        <IndexRow
+          number={index + 1}
+          title={entry.title}
+          href={entry.href}
+          summary={entry.description ?? ''}
+          kind={entry.platform ? WRITING_PLATFORM_NAMES[entry.platform] : 'here'}
+          status=""
+          quoted="an article title and subtitle, as published"
+        >
+          <CalendarDate slot="status" date={entry.publishedAt} />
+        </IndexRow>
+      ))}
+    </IndexList>
+  </section>
+
+  <section class="frame section" aria-labelledby="about">
+    <SectionHeader number={5} title="About" id="about">
+      <a href="/about">More about me →</a>
+    </SectionHeader>
+    <div class="about measure">
+      <p>
+        I work at Pathway Technologies, where I build offline-first apps for agriculture and field
+        work, and on products of my own. My libraries come from problems I met twice.
+      </p>
+      <p>
+        Write to me at <Link href={`mailto:${person.email}`}>{person.email}</Link>, or find me on
+        <Link href={github.data.url}>{github.data.label}</Link> and
+        <Link href={linkedin.data.url}>{linkedin.data.label}</Link>.
+      </p>
+    </div>
+  </section>
 </Base>
 
 <style>
   @layer components {
-    .placeholder {
+    .hero {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'statement'
+        'introduction'
+        'plate';
+      gap: var(--space-32);
+      padding-block: var(--space-64) var(--space-48);
+    }
+
+    .statement {
+      grid-area: statement;
+      max-inline-size: var(--measure-statement);
+      font-family: var(--font-display);
+      font-size: var(--step-6);
+    }
+
+    .introduction {
+      display: grid;
+      grid-area: introduction;
       gap: var(--space-16);
-      padding-block: var(--space-section);
+      max-inline-size: var(--measure);
+    }
+
+    .lead {
+      font-size: var(--step-1);
+      line-height: var(--leading-heading);
+    }
+
+    .seeking {
+      color: var(--ink-2);
+    }
+
+    .plate {
+      display: grid;
+      grid-area: plate;
+      gap: var(--space-8);
+      align-content: start;
+      inline-size: min(100%, var(--column-min));
+      padding-inline-start: var(--space-16);
+      border-inline-start: var(--rule-width) solid var(--rule);
+    }
+
+    .plate figcaption {
+      color: var(--ink-3);
+    }
+
+    @media (width >= 1024px) {
+      .hero {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+        grid-template-areas:
+          'statement plate'
+          'introduction plate';
+        column-gap: var(--grid-gutter);
+      }
+    }
+
+    .proof ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--space-16) var(--grid-gutter);
+      padding-block: var(--space-16);
+      border-block: var(--rule-width) solid var(--rule);
+      font-size: var(--step-minus-1);
+      line-height: var(--leading-interface);
+    }
+
+    .nadira {
+      padding-block: var(--space-48);
+    }
+
+    .nadira-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24);
+    }
+
+    .stance {
+      font-family: var(--font-room-display);
+      font-size: var(--step-3);
+      font-weight: var(--weight-display);
+      line-height: var(--leading-display);
+    }
+
+    .intro {
+      margin-block: var(--space-16);
+      color: var(--ink-2);
+    }
+
+    .about {
+      display: grid;
+      gap: var(--space-16);
+      margin-block-start: var(--space-24);
     }
   }
 </style>

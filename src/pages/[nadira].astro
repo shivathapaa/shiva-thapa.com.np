@@ -1,0 +1,19 @@
+---
+/**
+ * /nadira: Nadira's page, in its own namespace (kept for its architecture, changelog and docs).
+ * A parameter route, so the page exists only once its MDX has a body: a static route would be
+ * built either way. Static routes still win over this one.
+ */
+import { getCollection } from 'astro:content';
+import ProductPage from '../components/layout/ProductPage.astro';
+import { hasPage } from '../lib/projects.ts';
+
+export async function getStaticPaths() {
+  const [entry] = await getCollection('projects', ({ id }) => id === 'nadira');
+  return entry && hasPage(entry) ? [{ params: { nadira: 'nadira' }, props: { entry } }] : [];
+}
+
+const { entry } = Astro.props;
+---
+
+<ProductPage entry={entry} />

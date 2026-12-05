@@ -1,0 +1,39 @@
+---
+/**
+ * A module graph from src/content/module-graphs/, drawn as a numbered figure through a view in
+ * src/lib/module-graph.ts. The caption names the report the data was trimmed from, and its date.
+ */
+import { getEntry } from 'astro:content';
+import Diagram from './Diagram.astro';
+import Figure from './Figure.astro';
+import { formatAd } from '../../lib/dates.ts';
+import { moduleGraphSpec, VIEWS } from '../../lib/module-graph.ts';
+
+interface Props {
+  view: keyof typeof VIEWS;
+  number: number;
+  caption: string;
+  /** The image's name and description, for assistive technology. */
+  title: string;
+  description: string;
+}
+
+const { view, number, caption, title, description } = Astro.props;
+const definition = VIEWS[view];
+const graph = (await getEntry('moduleGraphs', definition.graph))?.data;
+if (!graph) {
+  throw new Error(
+    `<ModuleGraph view="${view}">: no src/content/module-graphs/${definition.graph}.json`,
+  );
+}
+const data = `${graph.project}, Aalekh ${graph.aalekhVersion} report of ${formatAd(graph.extractedOn)}`;
+---
+
+<Figure number={number} caption={caption} data={data}>
+  <Diagram
+    id={view}
+    spec={moduleGraphSpec(graph, definition)}
+    title={title}
+    description={description}
+  />
+</Figure>

@@ -1,0 +1,3137 @@
+{
+  "project": "Tallyo",
+  "source": "https://github.com/shivathapaa/Aalekh/blob/474bb2c86f211eee20125f64690d55f5cb903a44/assets/report_samples/tallyo.html",
+  "extractedOn": "2026-09-02",
+  "aalekhVersion": "0.7.0",
+  "modules": [
+    {
+      "path": ":androidApp",
+      "type": "ANDROID_APP"
+    },
+    {
+      "path": ":apps",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:callbreak",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:callbreak:androidApp",
+      "type": "ANDROID_APP"
+    },
+    {
+      "path": ":apps:callbreak:composeApp",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:callbreak:settings",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:callbreak:settings:about",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:callbreak:settings:themeandcolors",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:chess",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:chess:androidApp",
+      "type": "ANDROID_APP"
+    },
+    {
+      "path": ":apps:chess:composeApp",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:chess:settings",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:chess:settings:about",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:chess:settings:themeandcolors",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:counter",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:counter:androidApp",
+      "type": "ANDROID_APP"
+    },
+    {
+      "path": ":apps:counter:composeApp",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:counter:settings",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:counter:settings:about",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:counter:settings:themeandcolors",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:spinbottle",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:spinbottle:androidApp",
+      "type": "ANDROID_APP"
+    },
+    {
+      "path": ":apps:spinbottle:composeApp",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:spinbottle:settings",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:spinbottle:settings:about",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:spinbottle:settings:themeandcolors",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:truthordare",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:truthordare:androidApp",
+      "type": "ANDROID_APP"
+    },
+    {
+      "path": ":apps:truthordare:composeApp",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:truthordare:settings",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":apps:truthordare:settings:about",
+      "type": "KMP"
+    },
+    {
+      "path": ":apps:truthordare:settings:themeandcolors",
+      "type": "KMP"
+    },
+    {
+      "path": ":composeApp",
+      "type": "KMP"
+    },
+    {
+      "path": ":core",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":core:ads",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:adsremoteconfig",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:adsui",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:billing",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:datastore",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:logger",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:observability",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:permission",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:platformSpecific",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:presentation",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:resources",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:ui",
+      "type": "KMP"
+    },
+    {
+      "path": ":core:utils",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:callbreak",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:callbreak:database",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:datastore",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:domain",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:callbreak:feature:addplayer",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:feature:currentgameplay",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:feature:gamedetail",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:feature:gamesetup",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:feature:history",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:feature:home",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:feature:playerprofile",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:feature:settings",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:callbreak:presentation",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:carddraw",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:chesstimer",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:chesstimer:datastore",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:chesstimer:feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:chesstimer:feature:home",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:chesstimer:feature:settings",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:counter:database",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter:datastore",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter:domain",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter:feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:counter:feature:countersetup",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter:feature:counting",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter:feature:history",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter:feature:home",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter:feature:settings",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:counter:presentation",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:devmessage",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:diceroller",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:diceroller:datastore",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:diceroller:feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:diceroller:feature:home",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:diceroller:feature:settings",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:diceroller:presentation",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:donate",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:flipacoin",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:lotterynumbers",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:magic8ball",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:pickfromlist",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:randomletter",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:randomnumberpicker",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:rewards",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:rockpaperscissors",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:scoreCalculator:database",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:datastore",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:domain",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature:addplayer",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature:currentgameplay",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature:gamedetail",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature:gamesetup",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature:history",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature:home",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature:playerprofile",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:feature:settings",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:scoreCalculator:presentation",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:settings",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:settings:about",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:settings:appsettings",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:settings:themeandcolors",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:spinbottle",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:spinbottle:askquestion",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:spinbottle:datastore",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:spinbottle:feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:spinbottle:feature:home",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:spinbottle:feature:settings",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:spinbottle:presentation",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:spinnerwheel",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:stopwatch",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:stopwatch:datastore",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:stopwatch:feature",
+      "type": "UNKNOWN"
+    },
+    {
+      "path": ":feature:stopwatch:feature:history",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:stopwatch:feature:home",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:stopwatch:feature:settings",
+      "type": "KMP"
+    },
+    {
+      "path": ":feature:truthordare",
+      "type": "KMP"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ":androidApp",
+      "to": ":composeApp",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":androidApp",
+      "to": ":core:platformSpecific",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":androidApp",
+      "to": ":core:billing",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":androidApp",
+      "to": ":core:ads",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":androidApp",
+      "to": ":core:adsremoteconfig",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":androidApp",
+      "to": ":core:logger",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":androidApp",
+      "to": ":core:observability",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:permission",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:feature:currentgameplay",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:feature:gamedetail",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:feature:gamesetup",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:feature:addplayer",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:feature:history",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:feature:playerprofile",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:scoreCalculator:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:feature:currentgameplay",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:feature:gamedetail",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:feature:gamesetup",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:feature:addplayer",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:feature:history",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:feature:playerprofile",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:callbreak:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:settings:appsettings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:settings:about",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:settings:themeandcolors",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:donate",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:rewards",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:devmessage",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:chesstimer:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:chesstimer:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:chesstimer:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:counter:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:counter:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:counter:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:counter:feature:countersetup",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:counter:feature:counting",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:counter:feature:history",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:counter:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:flipacoin",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:magic8ball",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:randomletter",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:lotterynumbers",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:carddraw",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:pickfromlist",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:rockpaperscissors",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:spinnerwheel",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:truthordare",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:randomnumberpicker",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:spinbottle:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:spinbottle:askquestion",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:spinbottle:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:spinbottle:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:diceroller:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:diceroller:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:diceroller:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:stopwatch:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:stopwatch:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":feature:stopwatch:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":composeApp",
+      "to": ":core:logger",
+      "configuration": "iosMainImplementation"
+    },
+    {
+      "from": ":core:ads",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:ads",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:ads",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:adsremoteconfig",
+      "to": ":core:ads",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":core:adsremoteconfig",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:adsui",
+      "to": ":core:ads",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":core:adsui",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:adsui",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:billing",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:observability",
+      "to": ":core:logger",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:observability",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:permission",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:permission",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:platformSpecific",
+      "to": ":core:logger",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:presentation",
+      "to": ":core:ui",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":core:presentation",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":core:presentation",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:presentation",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:resources",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:carddraw",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:devmessage",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:devmessage",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:devmessage",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:devmessage",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:donate",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:donate",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:donate",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:donate",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:donate",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:donate",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:donate",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:flipacoin",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:flipacoin",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:flipacoin",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:flipacoin",
+      "to": ":feature:chesstimer:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:lotterynumbers",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:magic8ball",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:pickfromlist",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:randomletter",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:randomletter",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:randomnumberpicker",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:randomnumberpicker",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:randomnumberpicker",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:randomnumberpicker",
+      "to": ":feature:chesstimer:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:rewards",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:rewards",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:rewards",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:rewards",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:rewards",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:rewards",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:rewards",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:rockpaperscissors",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinnerwheel",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinnerwheel",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:truthordare",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:truthordare",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:truthordare",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:truthordare",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:truthordare",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:truthordare",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:truthordare",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:androidApp",
+      "to": ":apps:callbreak:composeApp",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:callbreak:androidApp",
+      "to": ":core:platformSpecific",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:callbreak:androidApp",
+      "to": ":core:billing",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:callbreak:androidApp",
+      "to": ":core:ads",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:callbreak:androidApp",
+      "to": ":core:adsremoteconfig",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:callbreak:androidApp",
+      "to": ":core:logger",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:callbreak:androidApp",
+      "to": ":core:observability",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:donate",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:rewards",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:devmessage",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":apps:callbreak:settings:themeandcolors",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":apps:callbreak:settings:about",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:feature:gamesetup",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:feature:addplayer",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:feature:currentgameplay",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:feature:gamedetail",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:feature:playerprofile",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:feature:history",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":feature:callbreak:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:composeApp",
+      "to": ":core:logger",
+      "configuration": "iosMainImplementation"
+    },
+    {
+      "from": ":apps:chess:androidApp",
+      "to": ":apps:chess:composeApp",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:chess:androidApp",
+      "to": ":core:platformSpecific",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:chess:androidApp",
+      "to": ":core:billing",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:chess:androidApp",
+      "to": ":core:ads",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:chess:androidApp",
+      "to": ":core:adsremoteconfig",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:chess:androidApp",
+      "to": ":core:logger",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:chess:androidApp",
+      "to": ":core:observability",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":feature:donate",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":feature:rewards",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":feature:devmessage",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":apps:chess:settings:themeandcolors",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":apps:chess:settings:about",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":feature:chesstimer:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":feature:chesstimer:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":feature:chesstimer:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:composeApp",
+      "to": ":core:logger",
+      "configuration": "iosMainImplementation"
+    },
+    {
+      "from": ":apps:counter:androidApp",
+      "to": ":apps:counter:composeApp",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:counter:androidApp",
+      "to": ":core:platformSpecific",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:counter:androidApp",
+      "to": ":core:billing",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:counter:androidApp",
+      "to": ":core:ads",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:counter:androidApp",
+      "to": ":core:adsremoteconfig",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:counter:androidApp",
+      "to": ":core:logger",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:counter:androidApp",
+      "to": ":core:observability",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:donate",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:rewards",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:devmessage",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":apps:counter:settings:themeandcolors",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":apps:counter:settings:about",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:counter:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:counter:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:counter:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:counter:feature:countersetup",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:counter:feature:counting",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:counter:feature:history",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":feature:counter:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:composeApp",
+      "to": ":core:logger",
+      "configuration": "iosMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:androidApp",
+      "to": ":apps:spinbottle:composeApp",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:spinbottle:androidApp",
+      "to": ":core:platformSpecific",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:spinbottle:androidApp",
+      "to": ":core:billing",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:spinbottle:androidApp",
+      "to": ":core:ads",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:spinbottle:androidApp",
+      "to": ":core:adsremoteconfig",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:spinbottle:androidApp",
+      "to": ":core:logger",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:spinbottle:androidApp",
+      "to": ":core:observability",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":feature:donate",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":feature:rewards",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":feature:devmessage",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":apps:spinbottle:settings:themeandcolors",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":apps:spinbottle:settings:about",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":feature:spinbottle:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":feature:spinbottle:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":feature:spinbottle:askquestion",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":feature:spinbottle:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":feature:spinbottle:feature:settings",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:composeApp",
+      "to": ":core:logger",
+      "configuration": "iosMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:androidApp",
+      "to": ":apps:truthordare:composeApp",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:truthordare:androidApp",
+      "to": ":core:platformSpecific",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:truthordare:androidApp",
+      "to": ":core:billing",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:truthordare:androidApp",
+      "to": ":core:ads",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:truthordare:androidApp",
+      "to": ":core:adsremoteconfig",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:truthordare:androidApp",
+      "to": ":core:logger",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:truthordare:androidApp",
+      "to": ":core:observability",
+      "configuration": "implementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":feature:donate",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":feature:rewards",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":feature:devmessage",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":apps:truthordare:settings:themeandcolors",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":apps:truthordare:settings:about",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":feature:truthordare",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:composeApp",
+      "to": ":core:logger",
+      "configuration": "iosMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:database",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:database",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:datastore",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:presentation",
+      "to": ":core:presentation",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:callbreak:presentation",
+      "to": ":core:resources",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:callbreak:presentation",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:presentation",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:datastore",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:database",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:database",
+      "to": ":feature:counter:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:datastore",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:datastore",
+      "to": ":feature:counter:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:presentation",
+      "to": ":core:presentation",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:counter:presentation",
+      "to": ":core:resources",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:counter:presentation",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:presentation",
+      "to": ":feature:counter:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:datastore",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:presentation",
+      "to": ":core:presentation",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:scoreCalculator:database",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:datastore",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:presentation",
+      "to": ":core:presentation",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:scoreCalculator:presentation",
+      "to": ":core:resources",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:scoreCalculator:presentation",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:presentation",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:about",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:about",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:about",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:about",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:about",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:about",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:appsettings",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:appsettings",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:appsettings",
+      "to": ":core:ads",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":core:billing",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:settings:themeandcolors",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:askquestion",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:askquestion",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:askquestion",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:askquestion",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:askquestion",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:datastore",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:presentation",
+      "to": ":core:presentation",
+      "configuration": "commonMainApi"
+    },
+    {
+      "from": ":feature:stopwatch:datastore",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:about",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:about",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:about",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:about",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:themeandcolors",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:themeandcolors",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:themeandcolors",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:themeandcolors",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:callbreak:settings:themeandcolors",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:about",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:about",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:about",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:about",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:themeandcolors",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:themeandcolors",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:themeandcolors",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:themeandcolors",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:chess:settings:themeandcolors",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:about",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:about",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:about",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:about",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:themeandcolors",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:themeandcolors",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:themeandcolors",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:themeandcolors",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:counter:settings:themeandcolors",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:about",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:about",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:about",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:about",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:themeandcolors",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:themeandcolors",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:themeandcolors",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:themeandcolors",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:spinbottle:settings:themeandcolors",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:about",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:about",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:about",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:about",
+      "to": ":core:resources",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:themeandcolors",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:themeandcolors",
+      "to": ":core:ui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:themeandcolors",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:themeandcolors",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":apps:truthordare:settings:themeandcolors",
+      "to": ":core:observability",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:addplayer",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:addplayer",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:addplayer",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:addplayer",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:addplayer",
+      "to": ":feature:callbreak:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:currentgameplay",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:currentgameplay",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:currentgameplay",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:currentgameplay",
+      "to": ":feature:callbreak:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:currentgameplay",
+      "to": ":feature:callbreak:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:currentgameplay",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamedetail",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamedetail",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamedetail",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamedetail",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamedetail",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamedetail",
+      "to": ":feature:callbreak:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamesetup",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamesetup",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamesetup",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:gamesetup",
+      "to": ":feature:callbreak:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:history",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:history",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:history",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:history",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:history",
+      "to": ":feature:callbreak:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:home",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:home",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:home",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:home",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:home",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:home",
+      "to": ":feature:callbreak:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:playerprofile",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:playerprofile",
+      "to": ":feature:callbreak:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:playerprofile",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:playerprofile",
+      "to": ":feature:callbreak:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:playerprofile",
+      "to": ":core:permission",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:playerprofile",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:settings",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:settings",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:settings",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:settings",
+      "to": ":feature:callbreak:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:callbreak:feature:settings",
+      "to": ":feature:callbreak:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:feature:home",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:feature:home",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:feature:home",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:feature:home",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:feature:home",
+      "to": ":feature:chesstimer:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:feature:settings",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:feature:settings",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:chesstimer:feature:settings",
+      "to": ":feature:chesstimer:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:countersetup",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:countersetup",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:countersetup",
+      "to": ":feature:counter:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:countersetup",
+      "to": ":feature:counter:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:countersetup",
+      "to": ":feature:counter:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:countersetup",
+      "to": ":feature:counter:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:counting",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:counting",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:counting",
+      "to": ":feature:counter:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:counting",
+      "to": ":feature:counter:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:counting",
+      "to": ":feature:counter:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:counting",
+      "to": ":feature:counter:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:history",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:history",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:history",
+      "to": ":feature:counter:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:history",
+      "to": ":feature:counter:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:history",
+      "to": ":feature:counter:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:history",
+      "to": ":feature:counter:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:home",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:home",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:home",
+      "to": ":feature:counter:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:home",
+      "to": ":feature:counter:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:home",
+      "to": ":feature:counter:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:home",
+      "to": ":feature:counter:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:settings",
+      "to": ":feature:counter:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:settings",
+      "to": ":feature:counter:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:counter:feature:settings",
+      "to": ":feature:counter:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:home",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:home",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:home",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:home",
+      "to": ":feature:diceroller:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:home",
+      "to": ":feature:diceroller:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:settings",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:settings",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:settings",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:settings",
+      "to": ":feature:diceroller:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:diceroller:feature:settings",
+      "to": ":feature:diceroller:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:addplayer",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:addplayer",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:addplayer",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:addplayer",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:currentgameplay",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:currentgameplay",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:currentgameplay",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:currentgameplay",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:currentgameplay",
+      "to": ":feature:scoreCalculator:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:currentgameplay",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:currentgameplay",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:gamedetail",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:gamedetail",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:gamedetail",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:gamedetail",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:gamesetup",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:gamesetup",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:gamesetup",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:gamesetup",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:history",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:history",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:history",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:home",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:home",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:home",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:home",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:home",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:playerprofile",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:playerprofile",
+      "to": ":core:permission",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:playerprofile",
+      "to": ":feature:scoreCalculator:domain",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:playerprofile",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:playerprofile",
+      "to": ":feature:scoreCalculator:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:playerprofile",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:settings",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:settings",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:settings",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:settings",
+      "to": ":feature:scoreCalculator:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:scoreCalculator:feature:settings",
+      "to": ":feature:scoreCalculator:database",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:home",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:home",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:home",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:home",
+      "to": ":feature:spinbottle:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:home",
+      "to": ":feature:spinbottle:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:home",
+      "to": ":feature:spinbottle:askquestion",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:settings",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:settings",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:settings",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:settings",
+      "to": ":feature:spinbottle:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:settings",
+      "to": ":feature:spinbottle:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:spinbottle:feature:settings",
+      "to": ":feature:spinbottle:feature:home",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:history",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:history",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:history",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:history",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:history",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:history",
+      "to": ":feature:stopwatch:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:home",
+      "to": ":core:adsui",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:home",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:home",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:home",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:home",
+      "to": ":core:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:home",
+      "to": ":feature:stopwatch:datastore",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:home",
+      "to": ":feature:stopwatch:feature:history",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:settings",
+      "to": ":core:presentation",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:settings",
+      "to": ":core:platformSpecific",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:settings",
+      "to": ":core:utils",
+      "configuration": "commonMainImplementation"
+    },
+    {
+      "from": ":feature:stopwatch:feature:settings",
+      "to": ":feature:stopwatch:datastore",
+      "configuration": "commonMainImplementation"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+---
+/**
+ * /colophon: how the site is made and how it is checked. The checks are listed from the guard
+ * registry itself, so this page cannot drift from what the build enforces.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Link from '../components/ui/Link.astro';
+import { GUARDS } from '../../guards/registry.ts';
+import { BUILD_COMMIT } from '../lib/build-info.ts';
+
+const FACES = [
+  {
+    name: 'Literata',
+    by: 'TypeTogether',
+    use: 'for reading and headings',
+    url: 'https://fonts.google.com/specimen/Literata',
+  },
+  {
+    name: 'JetBrains Mono',
+    by: 'JetBrains',
+    use: 'for code, versions, dates, and counts',
+    url: 'https://fonts.google.com/specimen/JetBrains+Mono',
+  },
+  {
+    name: 'Anek Latin',
+    by: 'Ek Type',
+    use: 'in Nadira’s pages, as in the app',
+    url: 'https://fonts.google.com/specimen/Anek+Latin',
+  },
+  {
+    name: 'Tiro Devanagari Hindi',
+    by: 'Tiro Typeworks',
+    use: 'for my name on the home page, drawn as an image so it costs no download',
+    url: 'https://fonts.google.com/specimen/Tiro+Devanagari+Hindi',
+  },
+];
+---
+
+<Base
+  title="Colophon · Shiva Thapa"
+  description="How shiva-thapa.com.np is made: a static Astro site, its typefaces and colors, and the checks every build runs before anything ships."
+>
+  <PageHeader title="Colophon" lead="How this site is made, and how it keeps itself honest." />
+
+  <div class="frame stack sections">
+    <section aria-labelledby="built">
+      <SectionHeader number={1} title="Built with" id="built" />
+      <div class="prose measure">
+        <p>
+          A static site made with <Link href="https://astro.build">Astro</Link>: plain HTML and CSS
+          with design tokens, no client framework, and one small inline script for the theme and
+          calendar switches. Every page reads and works without JavaScript.
+        </p>
+        <p>
+          Content is typed: every number on the site is a fact with a source and the day it was
+          checked, and you can follow each one from its evidence note.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="type">
+      <SectionHeader number={2} title="Type and color" id="type" />
+      <ul class="faces" role="list">
+        {FACES.map((face) => (
+          <li>
+            <Link href={face.url}>{face.name}</Link>
+            <span class="by">
+              by {face.by}, {face.use}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div class="prose measure">
+        <p>
+          All four are under the SIL Open Font License; the first three are served from this site,
+          cut down to the characters it uses. The paper is warm, and the one accent is laliguras
+          crimson, the red of the rhododendron, Nepal’s national flower. Nadira’s pages use its own
+          blue.
+        </p>
+        <p>
+          Every date is worked out in both calendars when the site is built, Bikram Sambat by my own
+          <a href="/open-source">Nepali Date Picker</a> library.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="checks">
+      <SectionHeader number={3} title="Checks" id="checks" />
+      <p class="measure checks-intro">
+        Before anything ships, every build runs these checks on the finished pages, and stops if one
+        fails:
+      </p>
+      <dl class="checks">
+        {GUARDS.map((guard) => (
+          <div>
+            <dt class="mono">{guard.name}</dt>
+            <dd>{guard.description}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="small-print">
+      <SectionHeader number={4} title="Small print" id="small-print" />
+      <div class="prose measure">
+        <p>
+          No cookies. The code is MIT-licensed; the writing and images are mine, all rights
+          reserved. This version was built from commit <code>{BUILD_COMMIT}</code>.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  @layer components {
+    .sections {
+      --stack-gap: var(--space-section);
+
+      padding-block-end: var(--space-32);
+    }
+
+    .prose {
+      margin-block-start: var(--space-24);
+    }
+
+    .faces {
+      display: grid;
+      gap: var(--space-12);
+      margin-block-start: var(--space-24);
+    }
+
+    .faces li {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .by {
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+    }
+
+    .checks-intro {
+      margin-block-start: var(--space-24);
+    }
+
+    .checks {
+      display: grid;
+      gap: var(--space-16);
+      margin-block-start: var(--space-24);
+    }
+
+    .checks div {
+      display: grid;
+      gap: var(--space-4);
+      padding-block-end: var(--space-16);
+      border-block-end: var(--rule-width) solid var(--rule);
+    }
+
+    @media (width >= 768px) {
+      .checks div {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        column-gap: var(--grid-gutter);
+      }
+    }
+  }
+</style>

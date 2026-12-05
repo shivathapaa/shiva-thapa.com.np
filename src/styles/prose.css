@@ -16,7 +16,8 @@
     padding-inline-start: var(--space-24);
   }
 
-  .prose li + li {
+  /* A list with role="list" is a component's (a tracklist, a diagram's text): it spaces itself. */
+  .prose :is(ul, ol):not([role='list']) > li + li {
     margin-block-start: var(--space-8);
   }
 

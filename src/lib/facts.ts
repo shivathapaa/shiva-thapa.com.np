@@ -6,7 +6,7 @@ import type { Fact, Source, VerifiedFact } from '../content/schemas.ts';
 import { STORE_NAMES } from './availability.ts';
 import { formatAd } from './dates.ts';
 
-const REGISTRY_NAMES = {
+export const REGISTRY_NAMES = {
   'maven-central': 'Maven Central',
   'gradle-plugin-portal': 'Gradle Plugin Portal',
   npm: 'npm',

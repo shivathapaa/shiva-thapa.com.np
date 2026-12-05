@@ -1,0 +1,32 @@
+---
+/**
+ * /archive: early projects, newest first, each linking to its public repository where it has one.
+ * The music apps are where Nadira began.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import IndexList from '../components/ui/IndexList.astro';
+import IndexRow from '../components/ui/IndexRow.astro';
+import { byRecency, rowOf } from '../lib/projects.ts';
+import { projects, rowContext } from '../lib/site-content.ts';
+
+const [archive, context] = await Promise.all([projects('archive'), rowContext()]);
+const rows = byRecency(archive);
+---
+
+<Base
+  title="Archive · Shiva Thapa"
+  description="Early projects by Shiva Thapa, from a Java music player for Android to desktop music managers and his final-year AI project."
+>
+  <PageHeader
+    title="Archive"
+    lead="Early projects, kept for the record. The music apps are where Nadira began."
+  />
+  <div class="frame">
+    <IndexList label="Early projects" heads={{ kind: 'years', status: 'status' }}>
+      {rows.map((entry, index) => (
+        <IndexRow number={index + 1} {...rowOf(entry, context)} />
+      ))}
+    </IndexList>
+  </div>
+</Base>

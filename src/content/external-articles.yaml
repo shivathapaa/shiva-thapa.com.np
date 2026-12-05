@@ -6,11 +6,13 @@
 # is the copy whose publication date could be read, and `alsoOn` lists the other copy. The
 # dev.to copies name Medium as their canonical. Two older Medium-only posts are not in the feed:
 # their titles are as my previous site links them, and their dates are as I recorded them
-# (Medium refuses automated reads).
+# (Medium refuses automated reads). `projects` names the projects an article is about (ids in
+# src/content/projects/), so their pages can list it.
 showing-too-few-ads-is-recoverable-an-account-strike-is-not:
   title: 'Showing Too Few Ads Is Recoverable. An Account Strike Is Not.'
   description: 'Inside kmp-ads: AdMob for Kotlin Multiplatform and Compose, with no native interop, a pure policy engine and a versioned Swift protocol.'
   publishedAt: 2026-11-25
+  projects: [kmp-ads]
   platform: medium
   url: https://medium.com/@shivathapaa/showing-too-few-ads-is-recoverable-an-account-strike-is-not-231fedfecdc3
 
@@ -18,6 +20,7 @@ one-codebase-six-apps-on-the-play-store:
   title: 'One Codebase, Six Apps on the Play Store: An Architecture Deep Dive'
   description: 'How a Kotlin Multiplatform monorepo ships an entire app portfolio — features as libraries, apps as thin shells — and what that actually costs to run.'
   publishedAt: 2026-11-18
+  projects: [tallyo]
   platform: medium
   url: https://medium.com/@shivathapaa/one-codebase-six-apps-on-the-play-store-an-architecture-deep-dive-bdeb266a73ab
   alsoOn:
@@ -28,6 +31,7 @@ publishing-one-kotlin-multiplatform-library-to-six-places:
   # The feed truncates this title after "pub.dev,"; the full title is the article's own heading.
   title: 'Publishing one Kotlin Multiplatform library to six places: Maven Central, SPM, pub.dev, npm, PyPI, and the web'
   publishedAt: 2026-10-06
+  projects: [nepali-date-picker]
   platform: medium
   url: https://medium.com/@shivathapaa/publishing-one-kotlin-multiplatform-library-to-six-places-maven-central-spm-pub-dev-83533a62599a
   alsoOn:
@@ -38,6 +42,7 @@ your-stack-trace-says-where-it-died:
   title: 'Your Stack Trace Says Where It Died. It Won’t Say Why.'
   description: 'Building one logging, crash, and performance pipeline for a Kotlin Multiplatform app — one that scrubs its own secrets, is forbidden from crashing the app, and behaves the same on Android and iOS.'
   publishedAt: 2026-08-08
+  projects: [kmp-logger]
   platform: medium
   url: https://medium.com/@shivathapaa/your-stack-trace-says-where-it-died-it-wont-say-why-a09d067f2a75
   alsoOn:
@@ -48,6 +53,7 @@ the-7-percent-you-cant-share:
   title: 'The 7% You Can’t Share'
   description: 'A Compose Multiplatform app can share 93% of its code and still meet the platform in two places nothing abstracts away — native vendor SDKs, and the physical device. The finale is about engineering that edge so it fails loudly instead of rotting in silence.'
   publishedAt: 2026-08-04
+  projects: [geokrishi-farm]
   platform: medium
   url: https://medium.com/@shivathapaa/the-7-you-cant-share-e30ed2a7b528
   alsoOn:
@@ -59,6 +65,7 @@ inside-a-93-percent-shared-codebase:
   title: 'Inside a 93% Shared Codebase: The Architecture of a Production Compose Multiplatform App'
   description: '46+ modules, 37+ expect/actual seams, and the dependency graph rendered straight from the build.'
   publishedAt: 2026-07-26
+  projects: [geokrishi-farm]
   platform: medium
   url: https://medium.com/@shivathapaa/inside-a-93-shared-codebase-the-architecture-of-a-production-compose-multiplatform-app-fecf7b58246e
   alsoOn:
@@ -70,6 +77,7 @@ shipping-a-full-rewrite-as-an-ordinary-app-update:
   title: 'Shipping a Full Rewrite as an Ordinary App Update'
   description: 'Credential migration under R8 obfuscation, Keychain state that outlives uninstalls, and deep links from three years ago — the swap nobody blogs about.'
   publishedAt: 2026-07-23
+  projects: [geokrishi-farm]
   platform: medium
   url: https://medium.com/@shivathapaa/shipping-a-full-rewrite-as-an-ordinary-app-update-698a963d5509
   alsoOn:
@@ -81,6 +89,7 @@ we-called-our-app-multiplatform:
   title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
   description: 'The rebuild of a production KMP app to 93% measured shared code — with real numbers from both codebases.'
   publishedAt: 2026-07-19
+  projects: [geokrishi-farm]
   platform: medium
   url: https://medium.com/@shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-01d95643cb3f
   alsoOn:
@@ -92,6 +101,7 @@ i-built-jetbrains-official-liquid-glass-setup:
   title: 'I Built JetBrains’ Official Liquid Glass Setup, Then Deleted It'
   description: 'Compose Multiplatform can’t render iOS 26’s Liquid Glass. The documented fix hands navigation to SwiftUI. Here’s the narrower trade I shipped instead — and what it cost.'
   publishedAt: 2026-07-11
+  projects: [geokrishi-farm]
   platform: medium
   url: https://medium.com/@shivathapaa/i-built-jetbrains-official-liquid-glass-setup-then-deleted-it-6c2f43011939
   alsoOn:
@@ -103,6 +113,7 @@ i-got-tired-of-reverse-engineering-my-own-architecture:
   title: 'I Got Tired of Reverse-Engineering My Own Architecture. So I Built a Tool to See It.'
   description: 'How I built Aalekh — a Gradle plugin that gives Kotlin and Android teams an architectural X-ray of their multi-module projects.'
   publishedAt: 2026-03-21
+  projects: [aalekh]
   platform: medium
   url: https://medium.com/@shivathapaa/i-got-tired-of-reverse-engineering-my-own-architecture-so-i-built-a-tool-to-see-it-4bf7ba2fb1b1
   alsoOn:
@@ -162,6 +173,7 @@ convention-plugins-in-kotlin-multiplatform:
 debugging-kotlin-multiplatform-apps-with-better-observability:
   title: 'Debugging Kotlin Multiplatform Apps with Better Observability'
   publishedAt: 2026-02-07
+  projects: [kmp-logger]
   platform: devto
   url: https://dev.to/shivathapaa/debugging-kotlin-multiplatform-apps-with-better-observability-273
   alsoOn:

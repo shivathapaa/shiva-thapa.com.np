@@ -18,6 +18,8 @@ const person: Person = {
   email: 'hello@shiva-thapa.com.np',
   seeks: 'Individual-contributor roles: remote, or relocation.',
   knowsAbout: ['Kotlin'],
+  skills: { core: ['Kotlin'], working: [], exploring: [] },
+  education: [],
 };
 const links: Link[] = [
   { label: 'GitHub', url: 'https://github.com/shivathapaa', kind: 'profile', footer: 1 },

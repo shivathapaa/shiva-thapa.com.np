@@ -9,25 +9,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ContentError, loadContent, type SiteContent } from './lib/content.ts';
 import { loadPages } from './lib/pages.ts';
-import { externalLinks } from './src/externalLinks.ts';
-import { factIntegrity } from './src/factIntegrity.ts';
-import { forbiddenContent } from './src/forbiddenContent.ts';
-import { headingOutline } from './src/headingOutline.ts';
-import { mediaAlt } from './src/mediaAlt.ts';
-import { nakedMetrics } from './src/nakedMetrics.ts';
-import { storeLinksLiveOnly } from './src/storeLinksLiveOnly.ts';
-import type { Guard } from './types.ts';
-
-/** Every guard, in the order they run. */
-const GUARDS: readonly Guard[] = [
-  factIntegrity,
-  nakedMetrics,
-  storeLinksLiveOnly,
-  forbiddenContent,
-  mediaAlt,
-  headingOutline,
-  externalLinks,
-];
+import { GUARDS } from './registry.ts';
 
 const { values } = parseArgs({
   options: {

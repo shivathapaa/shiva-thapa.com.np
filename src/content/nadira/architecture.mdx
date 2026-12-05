@@ -1,0 +1,133 @@
+---
+title: How Nadira is built
+summary: One Kotlin codebase for phones, watches, cars, and computers, with an architecture its own build enforces.
+---
+
+{/* Described from Nadira's own docs (architecture, quality, iOS, desktop, ecosystem) and its
+    module rule table; the numbers are facts counted in the private repository. */}
+
+export const PLAYBACK = {
+  direction: 'right',
+  nodes: [
+    { id: 'screen', label: 'Feature screen', category: 3 },
+    { id: 'api', label: 'Playback API', category: 2 },
+    { id: 'controller', label: 'PlayerController', category: 2 },
+    { id: 'port', label: 'NadiraPlayer', name: 'NadiraPlayer, the engine port', category: 2 },
+    { id: 'android', label: 'Media3 · Android', name: 'Android engine, on Media3', category: 4 },
+    { id: 'apple', label: 'AVAudioEngine · Apple', name: 'Apple engine, on AVAudioEngine', category: 4 },
+    { id: 'desktop', label: 'FFmpeg · desktop', name: 'Windows and Linux engine, on FFmpeg', category: 4 },
+  ],
+  edges: [
+    { from: 'screen', to: 'api' },
+    { from: 'screen', to: 'controller', violation: true },
+    { from: 'controller', to: 'api' },
+    { from: 'controller', to: 'port' },
+    { from: 'android', to: 'port' },
+    { from: 'apple', to: 'port' },
+    { from: 'desktop', to: 'port' },
+  ],
+};
+
+This is how [Nadira](/nadira) is made. It is one Kotlin Multiplatform codebase: the same screens,
+library, and playback logic on Android, iPhone, iPad, Mac, Windows, and Linux, with Swift only
+where Apple’s platforms need it. I have written all of it, in <Metric fact="nadira-commits" /> commits
+since April 2026.
+
+## Modules by capability, not by layer
+
+Nadira has <Metric fact="nadira-gradle-modules" /> Gradle modules. Each feature, such as Home or
+the library, is a module of its own that holds only presentation: its screens, its view models,
+and its navigation entries. Below the features, the core is cut by what it does: the library,
+tags, artwork, lyrics, playlists, search, backup, and the equalizer each keep their interface,
+their implementation, and their wiring in one module. There is no shared domain or data module,
+because a module named after a layer is where unrelated code piles up.
+
+The split pays off most on iOS. Kotlin/Native has no ABI compile avoidance, so even an edit inside
+a function body recompiles every module that depends on the one edited; small, separate modules
+keep that set small.
+
+## The rules are data
+
+Every module sits in one layer, and a plain-text table lists what each layer may depend on, and
+which capability may use which. A guard task reads every dependency of every module, test code
+included, and fails the build on any edge the table does not allow. A module the table does not
+place fails it too, so the table cannot fall behind the code.
+
+```text title="config/quality/module-rules.txt, in part"
+@feature        -> @playbackapi @browse @capability @presentation @navigation @design @image @infrastructure @models
+@capability     -> @infrastructure @models
+@playbackapi    -> @models
+
+# Capability to capability: only these edges.
+:core:lyrics    -> :core:artwork :core:tagging
+:core:playlist  -> :core:artwork
+```
+
+Features reach playback only through its API module. Only the app shell and the entry points see
+the engine itself.
+
+## One player, three engines
+
+Playback has one brain. `PlayerController`, in shared code, owns the queue, gapless joins,
+crossfades, repeat, and the sleep timer. It takes every command and every event from the engine as
+one input on one channel and handles them in order, so a tap and the end of a track never
+interleave. Below it, each platform plays audio its own way behind one port, `NadiraPlayer`:
+Media3’s ExoPlayer on Android, AVAudioEngine on iPhone, iPad, and Mac, and FFmpeg on Windows and
+Linux. An engine that lacks an effect says so, and the app hides that control.
+
+<Figure
+  number={1}
+  caption="Playback as dependencies. Screens use the player only through its API; the shared controller drives each platform’s engine through one port. The dashed edge is one the module rules forbid: a screen that reached for the controller would fail the build."
+  data="Nadira’s module rules and engine port, 5 Dec 2026"
+>
+  <Diagram
+    id="nadira-playback"
+    spec={PLAYBACK}
+    title="Playback in Nadira"
+    description="A feature screen depends on the playback API, and so does PlayerController, which also depends on NadiraPlayer, the engine port. The Android engine on Media3, the Apple engine on AVAudioEngine, and the Windows and Linux engine on FFmpeg each depend on that port. A dependency from a feature screen to PlayerController breaks a module rule."
+  />
+</Figure>
+
+A car, a watch, or a voice assistant browses the library as lists: categories, then artists,
+albums, genres, and playlists, then their songs. Every one of them reads the same browse tree, so
+the car shows what the phone shows. Picking a song queues the whole list it was picked from, so
+next and previous work in the car as they do on the phone, and the tree’s ids never change,
+because a car keeps the ones it was handed to resume a session.
+
+## Rules the build checks
+
+Rules that live in a wiki drift, so Nadira’s are code: <Metric fact="nadira-architecture-guards" /> guard tasks in its build logic, run in CI on every push to main. Where older code still breaks a rule, a
+guard keeps a baseline of it, and the baseline may only shrink. What they hold:
+
+- **Dependencies:** the module table above; every declared dependency is used, and so is every
+  entry in the version catalog.
+- **The design system:** sizes, colors, corner shapes, and motion come from the theme’s tokens,
+  and lists, sliders, and sheets from its own components. Scrolling lists show a scrollbar, and
+  every dialog, sheet, and menu closes on Escape, which native macOS would not do for it.
+- **Wiring:** every view model builds on one MVI base, screens live only in feature modules, the
+  dependency container is read only at the app’s roots, and no service hides in a
+  `CompositionLocal`.
+- **Failures:** no `!!` in production code, no catch-all in a capability that would swallow a
+  coroutine’s cancellation, and no Kotlin exception may cross into Objective-C.
+- **Privacy:** a log line or an exception’s message may not carry a file path, a song title, an
+  artist, or a search. Usage statistics leave through one adapter, and only the events their
+  dictionary documents.
+- **Words:** every English string is used, translations hold no key English lacks, and counts group
+  their digits as each language does.
+- **Releases:** the iOS app’s version is the one Gradle builds, and the baseline profile still
+  names every screen it should compile ahead of time.
+
+## Tests
+
+Tests check behavior and are chosen by risk; there is no coverage target. Hand-written fakes stand
+in for repositories and for the player, because a mocking library would run on the JVM only. The
+suite has <Metric fact="nadira-tests" /> test functions, and <Metric fact="nadira-screenshot-goldens" /> screenshot goldens hold the components and key screens, in light and dark.
+
+Every database migration is tested from the oldest schema to the newest and across every adjacent
+pair, on Android and again on the SQLite driver the iPhone app ships. The player is tested on
+virtual time against a fake engine, and the Apple and desktop audio graphs by rendering them
+offline. The dependency injection graph is verified whole, without mocks. CI runs the guards,
+Detekt, and the shared and Android tests on every push to main, and builds and tests the Windows
+and Linux app; the iOS checks run before each release.
+
+Nadira itself: [what it does, and where to get it](/nadira).

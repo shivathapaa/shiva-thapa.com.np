@@ -11,3 +11,6 @@ src/assets/fonts/fonts.json
 
 # Deliberately broken content for the schema tests.
 tests/fixtures/broken-content/
+# Prettier's MDX printer turns an inline component at the start of a line into a block and adds a
+# blank line before it, which splits the paragraph ("…it shared" / "848 lines…").
+src/content/**/*.mdx

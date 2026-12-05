@@ -1,0 +1,92 @@
+---
+kind: product
+product: nadira
+title: Nadira
+summary: A music player for the music you own, on Android, iPhone, iPad, Mac, Windows, and Linux.
+start: 2026-04
+platforms: [Android, Wear OS, Android Auto, iPhone, iPad, Mac, Windows, Linux]
+stack: [Kotlin Multiplatform, Compose Multiplatform, Swift]
+facts:
+  - nadira-commits
+  - nadira-gradle-modules
+  - nadira-architecture-guards
+  - nadira-screenshot-goldens
+  - nadira-tests
+---
+
+{/* Features come from Nadira's store listings, whose copy is checked against its code; the
+    Windows and Linux line from its desktop notes. No prices: what the paid tier costs, and on
+    which platforms, is the store's to say. */}
+
+Nadira plays the music you already own: the files on your phone, tablet, or computer, with no
+internet needed. It isn’t a streaming service. There is no catalog to subscribe to and no account
+to create, and your library, playlists, and listening history stay on your device.
+
+## Where it plays
+
+- **Android** phones, tablets, and foldables, with Android Auto in the car, Google Cast to TVs and
+  speakers on your network, and widgets on the home screen.
+- **Wear OS:** control playback, see what’s next, browse your library, and search by voice from
+  your watch.
+- **iPhone and iPad:** add music from the Files app, iCloud Drive, or your computer, and play it
+  through AirPlay, from the Lock Screen, or in Control Center.
+- **Mac** with Apple silicon: choose the folders where your music lives, and Nadira plays the files
+  where they are, without copying them.
+- **Windows and Linux:** your music folders, read in place, with gapless playback, crossfade,
+  ReplayGain, and the equalizer. The system’s own media controls and the media keys work too.
+
+## What it does
+
+On Android, iPhone, iPad, and Mac:
+
+- **Your library:** songs, albums, artists, genres, years, folders, and playlists, searched as you
+  type. Smart Media gives audiobooks, podcasts, lectures, and concerts a place of their own.
+- **Playback:** gapless playback, crossfade, and ReplayGain; a 10-band equalizer with presets, your
+  own presets, and a preamp; a sleep timer, playback speed, and a queue you can reorder.
+- **Lyrics:** synced lyrics that scroll with the song, read from your files or, if you allow it,
+  found online at LRCLIB. You can write, paste, and time your own in LRC format, and save them into
+  the file.
+- **Tags and artwork:** edit titles, artists, albums, and cover art, for one song or many at once,
+  with MusicBrainz lookups when you ask for them.
+- **A tidy library:** Library Doctor finds missing covers and lyrics, duplicates, unreadable files,
+  and mismatched album tags. Playlists come in and go out as M3U, M3U8, PLS, or XSPF, and a backup
+  file holds your settings, playlists, equalizer presets, and listening history.
+- **Insights:** your top songs, artists, and albums, and a heatmap of when you listen, all worked
+  out on your device.
+
+Nadira Premium adds more, such as a music visualizer, smart playlists built from rules, and more
+Now Playing styles.
+
+## Private by design
+
+Nadira has no accounts and no servers of its own. To find covers, artist details, and lyrics, it
+sends song details such as the title, artist, and album to online music services, never the music
+itself, and you can limit that to Wi-Fi or turn it off. On phones and tablets, crash reports help
+fix bugs, and you can turn those off too. Nadira never shows an ad on its own: one plays only if
+you choose to watch it, on the screen where you can support the app. The
+[privacy policy](https://nadira-music.web.app/privacy/) says what each online feature sends.
+
+## How it’s built
+
+Nadira is one Kotlin Multiplatform codebase, with its screens in Compose Multiplatform and a little
+Swift where Apple’s platforms need it. I have written all of it, in <Metric fact="nadira-commits" /> commits since April 2026. Its <Metric fact="nadira-gradle-modules" /> Gradle modules are held in
+place by <Metric fact="nadira-architecture-guards" /> guard tasks that fail the build when the
+architecture drifts.
+
+[How Nadira is built →](/nadira/architecture)
+
+## Where it came from
+
+Nadira grew out of the music software I have built since 2021:
+
+<Lineage />
+
+The early ones are in the [archive](/archive).
+
+## Help
+
+Help, the privacy policy, and the terms of use are on Nadira’s own site:
+
+- [Help and contact](https://nadira-music.web.app/)
+- [Privacy policy](https://nadira-music.web.app/privacy/)
+- [Terms of use](https://nadira-music.web.app/terms/)

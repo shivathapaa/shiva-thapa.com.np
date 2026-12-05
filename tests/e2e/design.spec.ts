@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { SITE_PAGES } from './site-pages.ts';
 
-const PAGES = ['/', '/_design', '/this-page-does-not-exist'];
+const PAGES = [...SITE_PAGES, '/_design', '/this-page-does-not-exist'];
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 async function settle(page: Page) {
@@ -176,7 +177,7 @@ test.describe('small screens', () => {
     await expect(menuButton).toBeFocused();
   });
 
-  for (const path of ['/', '/_design']) {
+  for (const path of [...SITE_PAGES, '/_design']) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path);
       const [scroll, client] = await page.evaluate(() => [

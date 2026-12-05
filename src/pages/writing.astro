@@ -1,0 +1,89 @@
+---
+/**
+ * /writing: everything written, by year, with the series first. Articles published elsewhere link
+ * straight out; their titles and subtitles are quoted as published.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import IndexList from '../components/ui/IndexList.astro';
+import IndexRow from '../components/ui/IndexRow.astro';
+import CalendarDate from '../components/ui/CalendarDate.astro';
+import { getCollection } from 'astro:content';
+import { byYear, seriesParts, WRITING_PLATFORM_NAMES } from '../lib/writing.ts';
+import { writing } from '../lib/site-content.ts';
+
+const [entries, series] = await Promise.all([writing(), getCollection('series')]);
+const years = byYear(entries);
+const allSeries = series.map(({ id, data }) => {
+  const parts = seriesParts(entries, id);
+  const first = parts[0];
+  const last = parts.at(-1);
+  if (!first || !last) throw new Error(`series "${id}" has no parts`);
+  return { id, title: data.title, first, last };
+});
+---
+
+<Base
+  title="Writing · Shiva Thapa"
+  description="Articles by Shiva Thapa on Kotlin Multiplatform, Compose Multiplatform, Android, and the libraries he maintains."
+>
+  <PageHeader
+    title="Writing"
+    lead="Articles on Kotlin Multiplatform, Android, and the tools I build. Each one links to where it was published."
+  />
+
+  <section class="frame" aria-labelledby="series">
+    <SectionHeader number={1} title="Series" id="series" />
+    <IndexList label="Series" heads={{ kind: 'kind', status: 'published' }} stacked>
+      {allSeries.map((item, index) => (
+        <IndexRow
+          number={index + 1}
+          title={item.title}
+          href={`/writing/series/${item.id}`}
+          summary={`Part 1: ${item.first.title}`}
+          kind="series"
+          status=""
+          quoted="a series of published articles"
+        >
+          <span slot="status" class="range">
+            <CalendarDate date={item.first.publishedAt} /> –{' '}
+            <CalendarDate date={item.last.publishedAt} />
+          </span>
+        </IndexRow>
+      ))}
+    </IndexList>
+  </section>
+
+  {years.map(([year, list], index) => (
+    <section class="frame section" aria-labelledby={`year-${year}`}>
+      <SectionHeader number={index + 2} title={String(year)} id={`year-${year}`} />
+      <IndexList label={`Writing from ${year}`} heads={{ kind: 'on', status: 'published' }} stacked>
+        {list.map((entry, row) => (
+          <IndexRow
+            number={row + 1}
+            title={entry.title}
+            href={entry.href}
+            summary={
+              entry.description ??
+              (entry.series ? `${entry.series.title}, part ${entry.series.part}` : '')
+            }
+            kind={entry.platform ? WRITING_PLATFORM_NAMES[entry.platform] : 'here'}
+            status=""
+            quoted="an article title and subtitle, as published"
+          >
+            <CalendarDate slot="status" date={entry.publishedAt} />
+          </IndexRow>
+        ))}
+      </IndexList>
+    </section>
+  ))}
+</Base>
+
+<style>
+  @layer components {
+    .range {
+      white-space: nowrap;
+    }
+  }
+</style>

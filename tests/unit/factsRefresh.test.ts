@@ -7,6 +7,7 @@ import {
   commitCountArgs,
   countIncludedProjects,
   report,
+  sumMatchCounts,
 } from '../../scripts/local/facts-refresh.ts';
 
 const script = path.resolve(import.meta.dirname, '../../scripts/local/facts-refresh.ts');
@@ -48,6 +49,11 @@ describe('facts-refresh pieces', () => {
       ')',
     ].join('\n');
     expect(countIncludedProjects(settings)).toBe(4);
+  });
+
+  it('adds up the matches git grep counts per file', () => {
+    expect(sumMatchCounts('HEAD:a/A.kt:3\nHEAD:b:c/B.kt:12\n')).toBe(15);
+    expect(sumMatchCounts('')).toBe(0);
   });
 
   it('reports ids and numbers only, changes first', () => {
@@ -99,6 +105,10 @@ describe('facts-refresh, run', () => {
       });
     execFileSync('git', ['init', '-q', '-b', 'main', clone]);
     writeFileSync(path.join(clone, 'settings.gradle.kts'), 'include(":app", ":core")\n');
+    writeFileSync(
+      path.join(clone, 'PlayerTest.kt'),
+      '@Test\nfun plays() {}\n\n    @Test fun pauses() {}\n// @Test in a comment\n@TestOnly\n',
+    );
     git('add', '.');
     git('commit', '-q', '-m', 'one');
     git('commit', '-q', '--allow-empty', '-m', 'two');
@@ -112,6 +122,7 @@ describe('facts-refresh, run', () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/nadira-commits\s+\d+ → 2 /);
     expect(result.stdout).toMatch(/nadira-gradle-modules\s+\d+ → 2 /);
+    expect(result.stdout).toMatch(/nadira-tests\s+\d+ → 2 /);
     expect(result.stdout).toMatch(/tallyo-commits\s+"tallyo" is not in repos\.json/);
     expect(result.stdout).not.toContain(scratch);
     expect(result.stdout).not.toContain('Owner');

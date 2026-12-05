@@ -16,3 +16,40 @@ shiva-thapa:
     - Jetpack Compose
     - Android
     - Gradle
+  # Core is daily, in production;
+  # working is used in shipped work; exploring is labeled as such wherever it shows.
+  skills:
+    core:
+      - Kotlin
+      - Kotlin Multiplatform
+      - Compose Multiplatform
+      - Jetpack Compose
+      - Android SDK
+      - Coroutines and Flow
+      - Gradle build logic and convention plugins
+      - Modular architecture and MVI
+      - Koin, Ktor, Room, DataStore, and ObjectBox
+      - Firebase
+      - Releases on Google Play and the App Store
+      - Baseline profiles and macrobenchmarks
+    working:
+      - Swift for platform code, WidgetKit, and App Intents
+      - Media3 and AVAudioEngine
+      - RevenueCat and AdMob
+      - Glance widgets
+      - Kotlin/Native, Kotlin/JS, and Wasm
+      - Publishing to Maven Central, npm, Swift Package Manager, PyPI, and pub.dev
+      - GitHub Actions
+      - Python
+      - Django, React, and TypeScript
+    exploring:
+      - Kotlin on the server with Spring Boot
+      - Applications built on large language models
+      - Cloud services
+  # From my CV.
+  education:
+    - qualification: Bachelor of Engineering in Computer Science and Engineering
+      institution: Bangalore Technological Institute, Visvesvaraya Technological University
+      location: Bengaluru, India
+      start: 2018
+      end: 2022

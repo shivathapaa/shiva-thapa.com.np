@@ -8,10 +8,10 @@
 nadira-commits:
   status: verified
   label: Commits to Nadira
-  value: 3144
+  value: 3171
   unit: count
   display: floor
-  asOf: 2026-12-04
+  asOf: 2026-12-05
   maxAgeDays: 30
   source:
     type: private-repo
@@ -53,6 +53,18 @@ nadira-screenshot-goldens:
     type: private-repo
     label: Nadira repository (private)
     method: Roborazzi golden images tracked at HEAD
+nadira-tests:
+  status: verified
+  label: Test functions in Nadira
+  value: 6259
+  unit: count
+  display: floor
+  asOf: 2026-12-05
+  maxAgeDays: 30
+  source:
+    type: private-repo
+    label: Nadira repository (private)
+    method: lines marking a Kotlin test function (@Test) at HEAD
 
 # Tallyo (private repository).
 tallyo-commits:
@@ -79,6 +91,18 @@ tallyo-gradle-modules:
     type: private-repo
     label: Tallyo repository (private)
     method: projects included by settings.gradle.kts
+tallyo-tests:
+  status: verified
+  label: Test functions in Tallyo
+  value: 410
+  unit: count
+  display: floor
+  asOf: 2026-12-05
+  maxAgeDays: 30
+  source:
+    type: private-repo
+    label: Tallyo repository (private)
+    method: lines marking a Kotlin test function (@Test) at HEAD
 tallyo-apps-on-google-play:
   status: verified
   label: Tallyo apps on Google Play
@@ -91,6 +115,21 @@ tallyo-apps-on-google-play:
     type: store
     store: google-play
     url: https://play.google.com/store/apps/dev?id=5392358162731820481
+
+# Tallyo, as published in my "One Codebase, Six Apps on the Play Store" (read from the
+# dev.to copy on 2026-12-05). The article says "more than 7,000": floor shows that as 7,000+.
+tallyo-counter-ad-leak-classes:
+  status: verified
+  label: Classes the ad and billing SDKs added to Tallyo Counter before its ads moved into the app shell, as published
+  value: 7000
+  unit: count
+  display: floor
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/one-codebase-six-apps-on-the-play-store-an-architecture-deep-dive-3io7
+    title: 'One Codebase, Six Apps on the Play Store: An Architecture Deep Dive'
 
 # GeoKrishi Farm (Pathway). Downloads are the app's, not mine; commit counts are my share.
 geokrishi-farm-google-play-downloads:
@@ -153,6 +192,118 @@ geokrishi-global-commits:
     type: private-repo
     label: GeoKrishi Global repository (Pathway, private)
     method: git rev-list --count --no-merges --branches --remotes --tags
+
+# GeoKrishi Farm 6 and 7, as published in my series "Production Compose Multiplatform"
+# (read from the dev.to copies on 2026-12-05). The values are the articles' own; they describe
+# the app when each article was written, so they do not go stale the way live counts do.
+geokrishi-farm-6-gradle-modules:
+  status: verified
+  label: Gradle modules in GeoKrishi Farm 6, as published
+  value: 1
+  unit: count
+  display: exact
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-19g5
+    title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
+geokrishi-farm-7-gradle-modules:
+  status: verified
+  label: Gradle modules in GeoKrishi Farm 7, as published
+  value: 46
+  unit: count
+  display: exact
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-19g5
+    title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
+geokrishi-farm-6-shared-lines:
+  status: verified
+  label: Lines of Kotlin that GeoKrishi Farm 6 shared with iOS, as published
+  value: 848
+  unit: count
+  display: exact
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-19g5
+    title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
+geokrishi-farm-7-shared-percent:
+  status: verified
+  label: 'Share of GeoKrishi Farm 7’s code in commonMain, as published'
+  value: 93
+  unit: percent
+  display: exact
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-19g5
+    title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
+geokrishi-farm-6-swift-lines:
+  status: verified
+  label: Lines of Swift in GeoKrishi Farm 6, as published
+  value: 64690
+  unit: count
+  display: exact
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-19g5
+    title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
+geokrishi-farm-7-swift-lines:
+  status: verified
+  label: Lines of Swift in GeoKrishi Farm 7, as published
+  value: 993
+  unit: count
+  display: exact
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-19g5
+    title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
+geokrishi-farm-7-expect-seams:
+  status: verified
+  label: Explicit expect/actual seams in GeoKrishi Farm 7, as published
+  value: 37
+  unit: count
+  display: floor
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-19g5
+    title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
+geokrishi-farm-7-cold-start-without-profile:
+  status: verified
+  label: Median cold start to first frame without a baseline profile, reference device, as published
+  value: 1518
+  unit: ms
+  display: exact
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/the-7-you-cant-share-556g
+    title: 'The 7% You Can’t Share'
+geokrishi-farm-7-cold-start-with-profile:
+  status: verified
+  label: Median cold start to first frame with a baseline profile, reference device, as published
+  value: 1108
+  unit: ms
+  display: exact
+  asOf: 2026-12-05
+  maxAgeDays: 730
+  source:
+    type: url
+    url: https://dev.to/shivathapaa/the-7-you-cant-share-556g
+    title: 'The 7% You Can’t Share'
 
 # Open-source libraries (public repositories).
 aalekh-github-stars:

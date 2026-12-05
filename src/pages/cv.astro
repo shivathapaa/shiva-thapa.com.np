@@ -1,0 +1,247 @@
+---
+/**
+ * /cv: the CV as a web page that prints cleanly. Everything comes from content: the person, the
+ * roles, the products and libraries, so it never says more than the rest of the site.
+ */
+import Base from '../layouts/Base.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Link from '../components/ui/Link.astro';
+import { getCollection } from 'astro:content';
+import { formatSpan } from '../lib/dates.ts';
+import { inOrder } from '../lib/projects.ts';
+import { person as loadPerson, projects, rowContext } from '../lib/site-content.ts';
+
+const [person, roles, links, products, libraries, context] = await Promise.all([
+  loadPerson(),
+  getCollection('roles'),
+  getCollection('links'),
+  projects('product'),
+  projects('library'),
+  rowContext(),
+]);
+
+const span = formatSpan;
+
+const experience = [...roles].sort((a, b) => b.data.start.localeCompare(a.data.start));
+const profiles = links
+  .filter(({ data }) => data.kind === 'profile')
+  .sort((a, b) => (a.data.footer ?? Infinity) - (b.data.footer ?? Infinity));
+const productRows = inOrder(products, ['nadira', 'tallyo']);
+const libraryRows = inOrder(libraries, [
+  'aalekh',
+  'kmp-logger',
+  'nepali-date-picker',
+  'kmp-ads',
+  'nepali-calendar-utils',
+]);
+const version = (id: string) => context.libraries.get(id)?.latest.version;
+const SKILLS = [
+  { label: 'Every day', items: person.skills.core },
+  { label: 'In shipped work', items: person.skills.working },
+  { label: 'Exploring', items: person.skills.exploring },
+];
+---
+
+<Base
+  title="CV · Shiva Thapa"
+  description="The CV of Shiva Thapa, Android and Kotlin Multiplatform engineer in Kathmandu: experience, products, open-source libraries, skills, and education."
+>
+  <div class="frame cv">
+    <header class="cv-header">
+      <h1>{person.name}</h1>
+      <p class="role">{person.jobTitle}</p>
+      <ul class="contact" role="list">
+        <li>
+          <Link href={`mailto:${person.email}`}>{person.email}</Link>
+        </li>
+        <li>
+          {person.locality}, {person.country}
+        </li>
+        {profiles.map(({ data }) => (
+          <li>
+            <Link href={data.url}>{data.label}</Link>
+          </li>
+        ))}
+      </ul>
+      <p class="seeking">{person.seeks}</p>
+    </header>
+
+    <section aria-labelledby="experience">
+      <SectionHeader number={1} title="Experience" id="experience" />
+      {experience.map(({ data }) => (
+        <article class="entry">
+          <h3>{data.title}</h3>
+          <p class="where">
+            {data.organization.name}
+            {data.location && <>, {data.location}</>}
+            <span class="mono when">{span(data.start, data.end)}</span>
+          </p>
+          {data.highlights.length > 0 && (
+            <ul class="highlights">
+              {data.highlights.map((highlight) => (
+                <li>{highlight}</li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </section>
+
+    <section aria-labelledby="products">
+      <SectionHeader number={2} title="Products" id="products" />
+      {productRows.map(({ data }) => (
+        <article class="entry">
+          <h3>{data.title}</h3>
+          <p class="where">
+            My own app<span class="mono when">{span(data.start)}</span>
+          </p>
+          <p>{data.summary}</p>
+        </article>
+      ))}
+    </section>
+
+    <section aria-labelledby="open-source">
+      <SectionHeader number={3} title="Open source" id="open-source" />
+      {libraryRows.map(({ data }) => (
+        <article class="entry">
+          <h3>
+            {data.title}
+            <span class="mono when">
+              {data.kind === 'library' ? version(data.library) : undefined}
+            </span>
+          </h3>
+          <p>{data.summary}</p>
+        </article>
+      ))}
+    </section>
+
+    <section aria-labelledby="skills">
+      <SectionHeader number={4} title="Skills" id="skills" />
+      <dl class="skills">
+        {SKILLS.filter(({ items }) => items.length > 0).map(({ label, items }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{items.join(' · ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="education">
+      <SectionHeader number={5} title="Education" id="education" />
+      {person.education.map((degree) => (
+        <article class="entry">
+          <h3>{degree.qualification}</h3>
+          <p class="where">
+            {degree.institution}
+            {degree.location && <>, {degree.location}</>}
+            <span class="mono when">{span(degree.start, degree.end)}</span>
+          </p>
+        </article>
+      ))}
+    </section>
+  </div>
+</Base>
+
+<style>
+  @layer components {
+    .cv {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-48);
+      padding-block: var(--space-48);
+      max-inline-size: calc(var(--measure) + 2 * var(--grid-margin));
+    }
+
+    .cv-header {
+      display: grid;
+      gap: var(--space-12);
+    }
+
+    .role {
+      font-size: var(--step-1);
+    }
+
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-24);
+      color: var(--ink-2);
+    }
+
+    .contact a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+
+    .seeking {
+      color: var(--ink-2);
+    }
+
+    .entry {
+      display: grid;
+      gap: var(--space-8);
+      padding-block: var(--space-16);
+      border-block-end: var(--rule-width) solid var(--rule);
+    }
+
+    .entry h3 {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-8);
+      font-size: var(--step-1);
+    }
+
+    .where {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-8);
+      color: var(--ink-2);
+    }
+
+    .when {
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    .highlights {
+      padding-inline-start: var(--space-24);
+    }
+
+    .highlights li + li {
+      margin-block-start: var(--space-4);
+    }
+
+    .skills {
+      display: grid;
+      gap: var(--space-16);
+      margin-block-start: var(--space-16);
+    }
+
+    .skills dt {
+      font-variant-caps: all-small-caps;
+      letter-spacing: var(--tracking-caps);
+      color: var(--ink-3);
+    }
+
+    @media print {
+      :global(.site-header),
+      :global(.site-footer),
+      :global(.skip-link) {
+        display: none;
+      }
+
+      .cv {
+        gap: var(--space-24);
+        padding-block: 0;
+      }
+
+      .entry {
+        break-inside: avoid;
+      }
+    }
+  }
+</style>

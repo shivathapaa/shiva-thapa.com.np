@@ -1,0 +1,49 @@
+---
+kind: library
+library: aalekh
+title: Aalekh
+summary: A Gradle plugin that extracts, visualizes, and enforces the architecture of multi-module projects.
+start: 2026-03
+facts:
+  - aalekh-github-stars
+---
+
+Aalekh reads a build from inside Gradle, so it sees the dependencies you declared instead of
+guessing at them. One task writes an interactive report you can open offline: every module, the
+layers they fall into, and findings in plain language, each with the measurements behind it. It
+needs no configuration to start, and no service outside your build.
+
+## Rules that fail the build
+
+Rules are opt-in on top of that: layers, feature isolation, which modules may reach which, rules
+per Kotlin Multiplatform source set, and checks of your own. `aalekhCheck` joins Gradle's `check`
+task and fails the build when a change breaks one. A baseline lets a project with a history fail
+only on new violations, and quality gates let measures such as cycles and instability only get
+better.
+
+<ModuleGraph
+  view="nowinandroid-main"
+  number={1}
+  caption="Now in Android’s modules as Aalekh extracts them. Dependencies point down, from the app to its features to the core. Each feature’s api and impl modules share a box; test, lint, and catalog modules are left out."
+  title="The module graph of Now in Android"
+  description="The app depends on six features and on core modules. The features depend on core modules such as data, domain, ui, and designsystem, and data depends on database, datastore, and network. Nothing in the core depends on a feature."
+/>
+
+The [interactive report](https://shivathapaa.github.io/Aalekh/assets/report_samples/nowinandroid.html)
+behind this figure has the layers, the rules, and every module.
+
+## What it reports
+
+For continuous integration it writes JUnit XML, SARIF, GitLab Code Quality, CSV, and JSON. For
+review, it writes Markdown documentation and Mermaid or Graphviz text you can diff. The metrics
+include Martin’s instability, Lakos’s cumulative component dependency, betweenness, and the blast
+radius of a change; from git history, which modules change together, and where the hotspots are.
+
+## Where I use it
+
+On Tallyo, the monorepo behind my score-keeping and party-game apps, Aalekh keeps every dependency
+pointing one way: app shells depend on features, and features on the core, never the other way
+round. [Tallyo’s own report](https://shivathapaa.github.io/Aalekh/assets/report_samples/tallyo.html)
+is one of the samples.
+
+Aalekh has <Metric fact="aalekh-github-stars" /> stars on GitHub.

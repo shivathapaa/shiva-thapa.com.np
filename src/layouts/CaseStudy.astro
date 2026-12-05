@@ -1,0 +1,112 @@
+---
+/**
+ * A case study: the title and its one-line outcome, a rail with the facts at a glance
+ * (sticky from 1024 px, a two-column list above the text below that), the story with its notes
+ * in the margin, then what I have written about it. Base.astro appends the evidence.
+ */
+import type { Availability } from '../content/schemas.ts';
+import Base from './Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import MetaRail from '../components/ui/MetaRail.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import IndexList from '../components/ui/IndexList.astro';
+import IndexRow from '../components/ui/IndexRow.astro';
+import CalendarDate from '../components/ui/CalendarDate.astro';
+import StoreLinks from '../components/mdx/StoreLinks.astro';
+import { WRITING_PLATFORM_NAMES, type WritingEntry } from '../lib/writing.ts';
+
+interface Props {
+  title: string;
+  /** The one-sentence outcome under the title, and the page's description. */
+  summary: string;
+  rail: readonly { label: string; value: string | readonly string[]; data?: boolean }[];
+  /** Public store listings; the rail lists where to get the app. */
+  availability?: readonly Availability[];
+  related?: readonly WritingEntry[];
+  /** A note under the rail, such as how a role is evidenced. */
+  railNote?: string | undefined;
+  /** A product's room (Base.astro). */
+  room?: 'nadira' | 'tallyo' | undefined;
+}
+
+const { title, summary, rail, availability = [], related = [], railNote, room } = Astro.props;
+---
+
+<Base title={`${title} · Shiva Thapa`} description={summary} room={room}>
+  <PageHeader title={title} lead={summary} />
+  <div class="frame article-layout case-study">
+    <aside class="article-rail" aria-label="At a glance">
+      <div class="rail">
+        <MetaRail items={rail} />
+        {availability.length > 0 && (
+          <StoreLinks availability={availability} label={`Where to get ${title}`} />
+        )}
+        {railNote && <p class="rail-note">{railNote}</p>}
+      </div>
+    </aside>
+    <div class="article-body prose">
+      <slot />
+    </div>
+  </div>
+  {related.length > 0 && (
+    <section class="frame section" aria-labelledby="writing">
+      <SectionHeader number={1} title="Writing about it" id="writing" />
+      <IndexList
+        label={`Writing about ${title}`}
+        heads={{ kind: 'on', status: 'published' }}
+        stacked
+      >
+        {related.map((article, index) => (
+          <IndexRow
+            number={index + 1}
+            title={article.title}
+            href={article.href}
+            summary={article.description ?? ''}
+            kind={article.platform ? WRITING_PLATFORM_NAMES[article.platform] : 'here'}
+            status=""
+            quoted="an article title and subtitle, as published"
+          >
+            <CalendarDate slot="status" date={article.publishedAt} />
+          </IndexRow>
+        ))}
+      </IndexList>
+    </section>
+  )}
+</Base>
+
+<style>
+  @layer components {
+    .case-study {
+      padding-block-end: var(--space-32);
+    }
+
+    .rail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24);
+    }
+
+    /* The rail is narrow: each store row stacks its name, platforms and status. */
+    .rail :global(.store-links .row) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'store'
+        'platforms'
+        'status';
+      justify-items: start;
+    }
+
+    .rail-note {
+      color: var(--ink-3);
+      font-size: var(--step-minus-2);
+      line-height: var(--leading-interface);
+    }
+
+    @media (width >= 1024px) {
+      .rail {
+        position: sticky;
+        inset-block-start: var(--space-24);
+      }
+    }
+  }
+</style>

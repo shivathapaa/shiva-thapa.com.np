@@ -40,7 +40,9 @@ const entries = await Promise.all(
           />
         </p>
         <p class="source">
-          {source.href ? <Link href={source.href}>{source.name}</Link> : source.name}
+          <span data-metric-exempt="the source's own name">
+            {source.href ? <Link href={source.href}>{source.name}</Link> : source.name}
+          </span>
           {source.method && (
             <>
               {' '}

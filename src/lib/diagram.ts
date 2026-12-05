@@ -12,6 +12,8 @@ export interface DiagramSpec {
   readonly nodes: readonly {
     readonly id: string;
     readonly label: string;
+    /** The full name, where the label shortens it (`:core:data` for `data`): the text version uses it. */
+    readonly name?: string;
     readonly category: DiagramCategory;
   }[];
   readonly edges: readonly {

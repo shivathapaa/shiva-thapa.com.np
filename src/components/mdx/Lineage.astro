@@ -1,0 +1,56 @@
+---
+/**
+ * The music software that led to Nadira, as a tracklist: the archive entries in order, then
+ * Nadira, each with the years it ran. On /about and on Nadira's page.
+ */
+import { inOrder, period } from '../../lib/projects.ts';
+import { projects } from '../../lib/site-content.ts';
+
+interface Props {
+  /** The list's name for assistive technology. */
+  label?: string;
+}
+
+const LINEAGE = ['android-music-player', 'gui-for-music-manager', 'music-tag-editor', 'nadira'];
+
+const { label = 'From my first music player to Nadira' } = Astro.props;
+const entries = inOrder(await projects(), LINEAGE);
+---
+
+<ol class="tracklist" role="list" aria-label={label}>
+  {entries.map((entry, index) => (
+    <li>
+      <span class="track mono" aria-hidden="true">
+        {String(index + 1).padStart(2, '0')}
+      </span>
+      <span class="title">{entry.data.title}</span>
+      <span class="years mono">{period(entry.data, entry.data.kind === 'product')}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  @layer components {
+    .tracklist {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      max-inline-size: var(--measure);
+      margin-block-start: var(--space-24);
+      border-block-start: var(--rule-width) solid var(--rule);
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-16);
+      align-items: baseline;
+      padding-block: var(--space-12);
+      border-block-end: var(--rule-width) solid var(--rule);
+    }
+
+    .track,
+    .years {
+      color: var(--ink-3);
+    }
+  }
+</style>

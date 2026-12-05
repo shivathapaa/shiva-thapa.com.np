@@ -1,0 +1,22 @@
+---
+/**
+ * /products/<id>: the page of one of my products, once its MDX has a body. Nadira lives at
+ * /nadira instead (src/pages/nadira.astro).
+ */
+import { getCollection } from 'astro:content';
+import ProductPage from '../../components/layout/ProductPage.astro';
+import { hasPage, projectPath } from '../../lib/projects.ts';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', ({ data }) => data.kind === 'product');
+  return entries
+    .filter(
+      (entry) => hasPage(entry) && projectPath(entry.id, entry.data) === `/products/${entry.id}`,
+    )
+    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+
+<ProductPage entry={entry} />

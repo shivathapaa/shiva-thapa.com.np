@@ -1,13 +1,16 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ContentError, loadContent, parseYaml } from '../../guards/lib/content.ts';
+import { ContentError, frontmatter, loadContent, parseYaml } from '../../guards/lib/content.ts';
 import {
   Availability,
   ExternalArticle,
   Fact,
   Library,
+  NadiraPage,
   PlainDate,
+  PlainYearOrMonth,
   Product,
+  Project,
   Role,
   Source,
 } from '../../src/content/schemas.ts';
@@ -38,6 +41,16 @@ describe('the site content', () => {
     const content = loadContent(root);
     expect(content.facts.size).toBeGreaterThan(0);
     expect(content.person.has('shiva-thapa')).toBe(true);
+    expect(content.projects.get('geokrishi-farm')?.kind).toBe('work');
+    expect(content.projects.get('android-music-player')?.kind).toBe('archive');
+  });
+
+  it('reads the frontmatter of an MDX file, and only that', () => {
+    expect(frontmatter('---\nkind: work\nstart: 2024-07\n---\n\nThe body.\n')).toEqual({
+      kind: 'work',
+      start: '2024-07',
+    });
+    expect(frontmatter('No frontmatter.')).toBeUndefined();
   });
 
   it('reads unquoted dates the way Astro does, and normalises them', () => {
@@ -186,7 +199,7 @@ describe('Library, Role and ExternalArticle', () => {
     const library = {
       name: 'L',
       repository: 'https://github.com/a/l',
-      licence: 'MIT',
+      license: 'MIT',
       latest: { version: '1.0.0', releasedOn: '2026-01-01', verifiedOn: '2026-12-04' },
       channels: [
         { type: 'maven-central', coordinates: 'io.github.a:l' },
@@ -204,7 +217,7 @@ describe('Library, Role and ExternalArticle', () => {
   });
 
   it('ends a role after it starts', () => {
-    const role = { organisation: { name: 'O' }, title: 'T', start: '2024-05', end: '2023-01' };
+    const role = { organization: { name: 'O' }, title: 'T', start: '2024-05', end: '2023-01' };
     expect(issues(Role.safeParse(role))).toContain('a role ends after it starts');
   });
 
@@ -227,5 +240,59 @@ describe('Library, Role and ExternalArticle', () => {
         }),
       ),
     ).toContain('alsoOn lists other platforms only');
+  });
+});
+
+describe('Project', () => {
+  const work = {
+    kind: 'work',
+    title: 'T',
+    summary: 'S',
+    organization: 'Pathway',
+    role: 'R',
+    claim: 'verified',
+    status: 'live',
+    start: '2024-07',
+  };
+
+  it('takes a year or a month, as YAML reads them', () => {
+    expect(PlainYearOrMonth.parse(2021)).toBe('2021');
+    expect(PlainYearOrMonth.parse('2024-05')).toBe('2024-05');
+    expect(PlainYearOrMonth.safeParse('2024-13').success).toBe(false);
+    expect(PlainYearOrMonth.safeParse('May 2024').success).toBe(false);
+  });
+
+  it('ends after it starts, compared at the coarser precision', () => {
+    expect(Project.safeParse({ ...work, start: '2021-11', end: 2021 }).success).toBe(true);
+    expect(issues(Project.safeParse({ ...work, start: '2022-01', end: 2021 }))).toContain(
+      'a project ends after it starts',
+    );
+  });
+
+  it('gives each kind its own fields', () => {
+    expect(
+      issues(Project.safeParse({ ...work, repository: 'https://github.com/a/b' })),
+    ).not.toEqual([]);
+    const archive = {
+      kind: 'archive',
+      title: 'T',
+      summary: 'S',
+      start: 2021,
+      status: 'superseded',
+      repository: 'https://github.com/a/b',
+    };
+    expect(Project.safeParse(archive).success).toBe(true);
+    expect(Project.safeParse({ ...archive, repository: 'http://github.com/a/b' }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe('NadiraPage', () => {
+  it('has a title and a one-line summary, nothing else', () => {
+    const page = { title: 'How Nadira is built', summary: 'One codebase.' };
+    expect(NadiraPage.safeParse(page).success).toBe(true);
+    expect(NadiraPage.safeParse({ ...page, summary: 'Two\nlines.' }).success).toBe(false);
+    expect(NadiraPage.safeParse({ ...page, draft: true }).success).toBe(false);
   });
 });

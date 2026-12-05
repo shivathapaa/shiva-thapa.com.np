@@ -1,6 +1,10 @@
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { loadContent } from '../../guards/lib/content.ts';
 import type { ExternalArticle, Series } from '../../src/content/schemas.ts';
-import { byYear, seriesParts, writingIndex } from '../../src/lib/writing.ts';
+import { projectId } from '../../src/lib/projects.ts';
+import { byYear, seriesParts, writingAbout, writingIndex } from '../../src/lib/writing.ts';
 
 const series = new Map<string, Series>([['kmp', { title: 'KMP in Production' }]]);
 const external = (publishedAt: string, title: string, part?: number): ExternalArticle => ({
@@ -9,6 +13,7 @@ const external = (publishedAt: string, title: string, part?: number): ExternalAr
   platform: 'devto',
   url: `https://dev.to/a/${title.toLowerCase()}`,
   alsoOn: [],
+  projects: title === 'About Aalekh' ? ['aalekh'] : [],
   ...(part === undefined ? {} : { series: { id: 'kmp', part } }),
 });
 
@@ -50,5 +55,34 @@ describe('seriesParts and byYear', () => {
       [2026, 3],
       [2024, 1],
     ]);
+  });
+});
+
+describe('writingAbout', () => {
+  it('lists what was written about a project, newest first', () => {
+    const index = writingIndex(
+      [],
+      [
+        ['old', external('2026-01-01', 'About Aalekh')],
+        ['other', external('2026-02-01', 'Something else')],
+      ],
+      series,
+    );
+    expect(writingAbout(index, 'aalekh').map((entry) => entry.id)).toEqual(['old']);
+    expect(writingAbout(index, 'tallyo')).toEqual([]);
+  });
+
+  it('names only projects that exist', () => {
+    const root = path.resolve(import.meta.dirname, '../..');
+    const ids = new Set(
+      readdirSync(path.join(root, 'src/content/projects'), { recursive: true })
+        .map(String)
+        .filter((file) => file.endsWith('.mdx'))
+        .map((file) => projectId(file.split(path.sep).join('/'))),
+    );
+    for (const [id, article] of loadContent(root).externalArticles) {
+      for (const project of article.projects)
+        expect(ids, `${id} names ${project}`).toContain(project);
+    }
   });
 });

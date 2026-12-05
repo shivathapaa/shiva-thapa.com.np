@@ -2,7 +2,7 @@
 name: KMP-Logger
 repository: https://github.com/shivathapaa/KMP-Logger
 docs: https://shivathapaa.github.io/KMP-Logger
-licence: Apache-2.0
+license: Apache-2.0
 latest:
   version: 2.1.0
   releasedOn: 2026-11-03

@@ -1,0 +1,45 @@
+---
+/**
+ * The page of one of my products, Nadira or Tallyo: a case study whose rail says it is mine,
+ * where to get it (its own channels; a family's apps are listed in its story), and how it is
+ * made. The page's content sits in the product's room, so its palette and display face apply.
+ */
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { MDX_COMPONENTS } from '../mdx/components.ts';
+import { bestStatus, productChannels } from '../../lib/availability.ts';
+import { formatSpan } from '../../lib/dates.ts';
+import { writing } from '../../lib/site-content.ts';
+import { writingAbout } from '../../lib/writing.ts';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+
+const { entry } = Astro.props;
+const project = entry.data;
+if (project.kind !== 'product') throw new Error(`${entry.id} is not a product`);
+const product = (await getEntry('products', project.product))?.data;
+if (!product) throw new Error(`no src/content/products/${project.product}.yaml`);
+const { Content } = await render(entry);
+const related = writingAbout(await writing(), entry.id);
+const STATUS = { live: 'live', beta: 'beta', 'coming-soon': 'coming soon' } as const;
+const rail = [
+  { label: 'Role', value: 'Sole developer' },
+  { label: 'Since', value: formatSpan(project.start, project.end), data: true },
+  ...(project.platforms.length > 0 ? [{ label: 'Platforms', value: project.platforms }] : []),
+  ...(project.stack.length > 0 ? [{ label: 'Stack', value: project.stack }] : []),
+  { label: 'Status', value: STATUS[bestStatus(productChannels(product))] },
+];
+---
+
+<CaseStudy
+  title={project.title}
+  summary={project.summary}
+  rail={rail}
+  availability={product.availability}
+  related={related}
+  room={product.room}
+>
+  <Content components={MDX_COMPONENTS} />
+</CaseStudy>

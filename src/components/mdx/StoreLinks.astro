@@ -6,7 +6,7 @@
  * listing does (storeLinksLiveOnly checks the built pages).
  */
 import type { Availability } from '../../content/schemas.ts';
-import { PLATFORM_NAMES, STORE_NAMES, storeRows } from '../../lib/availability.ts';
+import { PLATFORM_NAMES, STATUS_LABELS, STORE_NAMES, storeRows } from '../../lib/availability.ts';
 import Chip from '../ui/Chip.astro';
 import Link from '../ui/Link.astro';
 
@@ -15,8 +15,6 @@ interface Props {
   /** Names the list for assistive technology: "Where to get Nadira". */
   label: string;
 }
-
-const STATUS = { live: 'available', beta: 'beta', 'coming-soon': 'coming soon' } as const;
 
 const { availability, label } = Astro.props;
 const rows = storeRows(availability);
@@ -33,7 +31,7 @@ const rows = storeRows(availability);
       </span>
       <span class="status">
         <Chip marker={row.status === 'coming-soon' ? 'hollow' : 'filled'}>
-          {STATUS[row.status]}
+          {STATUS_LABELS[row.status]}
         </Chip>
       </span>
     </li>

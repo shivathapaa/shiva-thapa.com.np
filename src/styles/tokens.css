@@ -70,6 +70,9 @@
     --measure: 66ch;
     --measure-caption: 48ch;
     --measure-note: 30ch;
+
+    /* The hero statement: a few words a line at display size. */
+    --measure-statement: 12ch;
     --code-size: 0.9em;
 
     /* Space: a 4 px base, named by pixels at the default 16 px root size. */

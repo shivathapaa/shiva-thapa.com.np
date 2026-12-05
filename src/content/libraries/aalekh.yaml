@@ -4,7 +4,13 @@
 name: Aalekh
 repository: https://github.com/shivathapaa/Aalekh
 docs: https://shivathapaa.github.io/Aalekh
-licence: Apache-2.0
+license: Apache-2.0
+# The README's compatibility table for 0.1.x – 0.7.x, checked 2026-12-05.
+requires:
+  - Gradle 9.0+
+  - Kotlin 2.3+
+  - AGP 9.1+
+  - JDK 11, 17, or 21
 latest:
   version: 0.7.0
   releasedOn: 2026-09-02

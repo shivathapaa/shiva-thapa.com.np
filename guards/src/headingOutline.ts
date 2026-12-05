@@ -77,6 +77,6 @@ export function checkHeadingOutline(page: Page): Finding[] {
 export const headingOutline: Guard = {
   name: 'headingOutline',
   description:
-    'Exactly one <h1>, no skipped heading levels, no empty headings, and main, banner and contentinfo landmarks.',
+    'Exactly one <h1>, no skipped heading levels, no empty headings, and main, banner, and contentinfo landmarks.',
   run: ({ pages }) => pages.flatMap(checkHeadingOutline),
 };

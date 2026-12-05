@@ -1,0 +1,47 @@
+---
+/**
+ * /work/<id>: a case study of work at Pathway. Rendered once its MDX has a body; the rail comes
+ * from the frontmatter, and the role carries its evidence: verified by records, or as I state it.
+ */
+import { getCollection, render } from 'astro:content';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { MDX_COMPONENTS } from '../../components/mdx/components.ts';
+import { formatSpan } from '../../lib/dates.ts';
+import { hasPage, WORK_STATUS } from '../../lib/projects.ts';
+import { writing } from '../../lib/site-content.ts';
+import { writingAbout } from '../../lib/writing.ts';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', ({ data }) => data.kind === 'work');
+  return entries.filter(hasPage).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const project = entry.data;
+if (project.kind !== 'work') throw new Error(`${entry.id} is not work`);
+const { Content } = await render(entry);
+const related = writingAbout(await writing(), entry.id);
+const rail = [
+  { label: 'Role', value: project.role },
+  { label: 'For', value: project.organization },
+  { label: 'When', value: formatSpan(project.start, project.end), data: true },
+  ...(project.platforms.length > 0 ? [{ label: 'Platforms', value: project.platforms }] : []),
+  ...(project.stack.length > 0 ? [{ label: 'Stack', value: project.stack }] : []),
+  { label: 'Status', value: WORK_STATUS[project.status] },
+];
+---
+
+<CaseStudy
+  title={project.title}
+  summary={project.summary}
+  rail={rail}
+  availability={project.availability}
+  related={related}
+  railNote={
+    project.claim === 'owner-attested'
+      ? 'No public record shows this role yet; it is as I state it.'
+      : undefined
+  }
+>
+  <Content components={MDX_COMPONENTS} />
+</CaseStudy>

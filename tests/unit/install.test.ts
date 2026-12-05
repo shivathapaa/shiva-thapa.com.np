@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../guards/lib/content.ts';
-import { installTabs } from '../../src/lib/install.ts';
+import { installTabs, publishedOn } from '../../src/lib/install.ts';
 
 const libraries = loadContent(path.resolve(import.meta.dirname, '../..')).libraries;
 const tabsOf = (id: string) => {
@@ -59,5 +59,19 @@ describe('installTabs', () => {
     expect(tabsOf('nepali-calendar-utils')[0]?.code).toMatch(
       /^pip install nepali-calendar-utils==\d+\.\d+\.\d+$/,
     );
+  });
+});
+
+describe('publishedOn', () => {
+  it('names each registry once, in a fixed order', () => {
+    const content = loadContent(path.resolve(import.meta.dirname, '../..'));
+    expect(publishedOn([...content.libraries.values()])).toEqual([
+      'Maven Central',
+      'Gradle Plugin Portal',
+      'Swift Package Manager',
+      'npm',
+      'pub.dev',
+      'PyPI',
+    ]);
   });
 });

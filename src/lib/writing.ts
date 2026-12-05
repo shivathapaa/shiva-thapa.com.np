@@ -17,6 +17,7 @@ export interface InternalArticle {
   readonly description: string;
   readonly publishedAt: string;
   readonly series?: { readonly id: string; readonly part: number };
+  readonly projects?: readonly string[];
 }
 
 export interface WritingEntry {
@@ -30,6 +31,8 @@ export interface WritingEntry {
   readonly platform?: WritingPlatform;
   readonly alsoOn: readonly { readonly platform: WritingPlatform; readonly url: string }[];
   readonly series?: { readonly id: string; readonly title: string; readonly part: number };
+  /** The projects it is about. */
+  readonly projects: readonly string[];
 }
 
 function seriesOf(
@@ -65,6 +68,7 @@ export function writingIndex(
       publishedAt: article.publishedAt,
       href: `/writing/${article.id}`,
       alsoOn: [],
+      projects: article.projects ?? [],
       ...(part ? { series: part } : {}),
     };
   });
@@ -78,6 +82,7 @@ export function writingIndex(
       href: article.url,
       platform: article.platform,
       alsoOn: article.alsoOn,
+      projects: article.projects,
       ...(part ? { series: part } : {}),
     });
   }
@@ -99,4 +104,9 @@ export function byYear(entries: readonly WritingEntry[]): [number, WritingEntry[
     years.set(year, [...(years.get(year) ?? []), entry]);
   }
   return [...years.entries()].sort(([a], [b]) => b - a);
+}
+
+/** What has been written about a project, newest first. */
+export function writingAbout(entries: readonly WritingEntry[], project: string): WritingEntry[] {
+  return entries.filter((entry) => entry.projects.includes(project));
 }

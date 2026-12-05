@@ -4,6 +4,25 @@
  * Each form follows the library's own README.
  */
 import type { Library, LibraryChannel } from '../content/schemas.ts';
+import { REGISTRY_NAMES } from './facts.ts';
+
+/** Where a library can be installed from, by channel type, in the order lists name them. */
+export const CHANNEL_NAMES: Readonly<Record<LibraryChannel['type'], string>> = {
+  'maven-central': REGISTRY_NAMES['maven-central'],
+  'gradle-plugin-portal': REGISTRY_NAMES['gradle-plugin-portal'],
+  spm: 'Swift Package Manager',
+  npm: REGISTRY_NAMES.npm,
+  'pub-dev': REGISTRY_NAMES['pub-dev'],
+  pypi: REGISTRY_NAMES.pypi,
+};
+
+/** The places a set of libraries is published, each once, in the order of CHANNEL_NAMES. */
+export function publishedOn(libraries: readonly Pick<Library, 'channels'>[]): string[] {
+  const types = new Set(libraries.flatMap((library) => library.channels.map(({ type }) => type)));
+  return Object.entries(CHANNEL_NAMES)
+    .filter(([type]) => types.has(type as LibraryChannel['type']))
+    .map(([, name]) => name);
+}
 
 export interface InstallTab {
   readonly label: string;

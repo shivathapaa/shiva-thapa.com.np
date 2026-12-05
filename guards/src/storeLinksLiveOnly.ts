@@ -1,10 +1,16 @@
-import { isInstallable, isStoreListing, listingKey } from '../../src/lib/availability.ts';
+import {
+  isInstallable,
+  isStoreListing,
+  listingKey,
+  productChannels,
+} from '../../src/lib/availability.ts';
 import type { SiteContent } from '../lib/content.ts';
 import { parse } from '../lib/html.ts';
 import type { Finding, Guard, Page } from '../types.ts';
 
 export interface StoreAllowances {
-  /** Listings a page may link to: live or beta channels, store facts, the developer page. */
+  /** Listings a page may link to: live or beta channels (products and work), store facts, the
+   * developer page. */
   readonly linkable: ReadonlySet<string>;
   /** Listings JSON-LD may offer: live channels only. */
   readonly offerable: ReadonlySet<string>;
@@ -14,15 +20,13 @@ export interface StoreAllowances {
 export function storeAllowances(content: SiteContent): StoreAllowances {
   const linkable = new Set<string>();
   const offerable = new Set<string>();
-  for (const product of content.products.values()) {
-    for (const channel of [
-      ...product.availability,
-      ...product.apps.flatMap((app) => app.availability),
-    ]) {
-      if (!isInstallable(channel)) continue;
-      linkable.add(listingKey(channel.url));
-      if (channel.status === 'live') offerable.add(listingKey(channel.url));
-    }
+  const work = [...content.projects.values()].flatMap((project) =>
+    project.kind === 'work' ? project.availability : [],
+  );
+  for (const channel of [...[...content.products.values()].flatMap(productChannels), ...work]) {
+    if (!isInstallable(channel)) continue;
+    linkable.add(listingKey(channel.url));
+    if (channel.status === 'live') offerable.add(listingKey(channel.url));
   }
   for (const fact of content.facts.values()) {
     if (fact.status === 'verified' && fact.source.type === 'store') {

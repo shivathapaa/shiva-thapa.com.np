@@ -64,3 +64,21 @@ export function formatBs(iso: string, language: 'en' | 'ne' = 'en'): string {
     language === 'ne' ? 'NEPALI' : 'ENGLISH',
   );
 }
+
+const MONTH = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** `2024-07` → "Jul 2024"; a bare year stays as it is. */
+export function formatMonth(value: string): string {
+  if (/^\d{4}$/.test(value)) return value;
+  if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(value)) throw new Error(`not a month: ${value}`);
+  return MONTH.format(new Date(`${value}-01T00:00:00Z`));
+}
+
+/** "Jul 2024 – now", "Nov 2021 – Oct 2023", "2021 – 2022". */
+export function formatSpan(start: string, end?: string): string {
+  return `${formatMonth(start)} – ${end === undefined ? 'now' : formatMonth(end)}`;
+}

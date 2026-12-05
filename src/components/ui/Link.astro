@@ -1,7 +1,8 @@
 ---
 /**
  * A text link. Links that leave the site get a ↗ in the data voice, hidden from assistive
- * technology (the destination is in the link text).
+ * technology (the destination is in the link text). The content is written with no space at
+ * either end, so the underline stops at the last character, never under a trailing space.
  */
 import type { HTMLAttributes } from 'astro/types';
 
@@ -11,20 +12,16 @@ interface Props extends HTMLAttributes<'a'> {
 
 const { href, class: className, ...rest } = Astro.props;
 const external = /^https?:\/\//.test(href) && new URL(href).origin !== Astro.site?.origin;
+// Rendered slot HTML, already escaped by Astro; the arrow is a fixed string.
+const content = (await Astro.slots.render('default')).trim();
+const arrow = external ? '<span class="external" aria-hidden="true">↗</span>' : '';
 ---
 
-<a href={href} class:list={['link', className]} {...rest}>
-  <slot />
-  {external && (
-    <span class="external" aria-hidden="true">
-      ↗
-    </span>
-  )}
-</a>
+<a href={href} class:list={['link', className]} {...rest} set:html={`${content}${arrow}`} />
 
 <style>
   @layer components {
-    .external {
+    .link :global(.external) {
       margin-inline-start: var(--space-4);
       font-family: var(--font-mono);
       font-size: var(--step-minus-2);

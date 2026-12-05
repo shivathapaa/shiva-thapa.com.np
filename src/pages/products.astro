@@ -1,0 +1,87 @@
+---
+/**
+ * /products: the apps I make on my own. Every store link comes from the product's availability,
+ * so only live listings are links (storeLinksLiveOnly).
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import IndexList from '../components/ui/IndexList.astro';
+import IndexRow from '../components/ui/IndexRow.astro';
+import StoreLinks from '../components/mdx/StoreLinks.astro';
+import { hasPage, inOrder, projectPath, rowOf } from '../lib/projects.ts';
+import { projects, rowContext } from '../lib/site-content.ts';
+
+const [products, context] = await Promise.all([projects('product'), rowContext()]);
+const rows = inOrder(products, ['nadira', 'tallyo']);
+const tallyo = context.products.get('tallyo');
+if (!tallyo) throw new Error('no src/content/products/tallyo.yaml');
+// Once Tallyo has a page, each app's name links to its part of it (FamilyApp's heading ids).
+const tallyoEntry = products.find((entry) => entry.id === 'tallyo');
+const tallyoPage =
+  tallyoEntry && hasPage(tallyoEntry) ? projectPath(tallyoEntry.id, tallyoEntry.data) : undefined;
+---
+
+<Base
+  title="Products · Shiva Thapa"
+  description="Apps Shiva Thapa designs, builds, and publishes on his own: Nadira, a music player for the music you own, and the Tallyo family of apps."
+>
+  <PageHeader
+    title="Products"
+    lead="Apps I design, build, and publish on my own, from the first commit to the store listing."
+  />
+  <div class="frame">
+    <IndexList label="Products" heads={{ kind: 'kind', status: 'status' }}>
+      {rows.map((entry, index) => (
+        <IndexRow number={index + 1} {...rowOf(entry, context)} />
+      ))}
+    </IndexList>
+  </div>
+
+  <section class="frame section" aria-labelledby="tallyo-apps">
+    <SectionHeader number={1} title="The Tallyo apps" id="tallyo-apps" />
+    <ul class="apps" role="list">
+      {tallyo.apps.map((app) => (
+        <li>
+          <h3 class="app-name">
+            {tallyoPage ? <a href={`${tallyoPage}#${app.id}`}>{app.name}</a> : app.name}
+          </h3>
+          <StoreLinks availability={app.availability} label={`Where to get ${app.name}`} />
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  @layer components {
+    .apps {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-32);
+      margin-block-start: var(--space-24);
+    }
+
+    .apps li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .app-name {
+      font-size: var(--step-1);
+    }
+
+    @media (width >= 768px) {
+      .apps li {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        column-gap: var(--grid-gutter);
+        align-items: start;
+      }
+
+      .app-name {
+        padding-block-start: var(--space-12);
+      }
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+/**
+ * /nadira/architecture: how Nadira is built, in Nadira's room. The text is
+ * src/content/nadira/architecture.mdx; the platforms come from Nadira's project entry.
+ */
+import { getEntry, render } from 'astro:content';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { MDX_COMPONENTS } from '../../components/mdx/components.ts';
+
+const [page, nadira] = await Promise.all([
+  getEntry('nadiraPages', 'architecture'),
+  getEntry('projects', 'nadira'),
+]);
+if (!page) throw new Error('no src/content/nadira/architecture.mdx');
+if (!nadira) throw new Error('no Nadira in src/content/projects');
+const { Content } = await render(page);
+const rail = [
+  { label: 'Platforms', value: nadira.data.platforms },
+  {
+    label: 'Stack',
+    value: ['Kotlin Multiplatform', 'Compose Multiplatform', 'Swift', 'Koin', 'Room', 'Ktor'],
+  },
+  { label: 'Playback', value: ['Media3', 'AVAudioEngine', 'FFmpeg'] },
+  { label: 'Checks', value: ['Gradle guard tasks', 'Detekt', 'Roborazzi'] },
+];
+---
+
+<CaseStudy title={page.data.title} summary={page.data.summary} rail={rail} room="nadira">
+  <Content components={MDX_COMPONENTS} />
+</CaseStudy>

@@ -1,8 +1,8 @@
 // Re-measures the facts that come from my private repositories and prints how they
 // moved. Local only: it refuses to run in CI. It runs read-only git commands that count
-// (git rev-list --count, git ls-files, git show of settings.gradle.kts), prints fact ids and
-// numbers only, never a path or an author, and writes nothing: new values and their asOf dates
-// are copied into src/content/facts.yaml by hand.
+// (git rev-list --count, git ls-files, git grep -c, git show of settings.gradle.kts), prints fact
+// ids and numbers only, never a path or an author, and writes nothing: new values and their asOf
+// dates are copied into src/content/facts.yaml by hand.
 //
 // Usage: node scripts/local/facts-refresh.ts
 //
@@ -23,13 +23,22 @@ export type Measure =
   /** Projects included by the root settings.gradle.kts at HEAD. */
   | { readonly kind: 'gradle-modules' }
   /** Files tracked at HEAD that match a git pathspec. */
-  | { readonly kind: 'tracked-files'; readonly pathspec: string };
+  | { readonly kind: 'tracked-files'; readonly pathspec: string }
+  /** Lines at HEAD that match an extended regular expression, in files matching a pathspec. */
+  | { readonly kind: 'matching-lines'; readonly pattern: string; readonly pathspec: string };
 
 export interface Recipe {
   /** The repository alias in repos.json. */
   readonly repository: string;
   readonly measure: Measure;
 }
+
+/** kotlin.test and JUnit both mark a test function with @Test on a line of its own. */
+const KOTLIN_TEST_FUNCTIONS: Measure = {
+  kind: 'matching-lines',
+  pattern: '^[[:space:]]*@Test([[:space:](]|$)',
+  pathspec: '*.kt',
+};
 
 /** How each fact from a private repository is counted. Facts not listed are checked by hand. */
 export const RECIPES: Readonly<Record<string, Recipe>> = {
@@ -43,11 +52,13 @@ export const RECIPES: Readonly<Record<string, Recipe>> = {
     // Roborazzi's default output folder, in whichever module holds the screenshot tests.
     measure: { kind: 'tracked-files', pathspec: ':(glob)**/src/test/screenshots/**/*.png' },
   },
+  'nadira-tests': { repository: 'nadira', measure: KOTLIN_TEST_FUNCTIONS },
   'tallyo-commits': {
     repository: 'tallyo',
     measure: { kind: 'commits', refs: 'main', byOwner: true },
   },
   'tallyo-gradle-modules': { repository: 'tallyo', measure: { kind: 'gradle-modules' } },
+  'tallyo-tests': { repository: 'tallyo', measure: KOTLIN_TEST_FUNCTIONS },
   'geokrishi-farm-7-commits-by-owner': {
     repository: 'geokrishi-farm-7',
     measure: { kind: 'commits', refs: 'all-refs', byOwner: true },
@@ -87,6 +98,14 @@ export function countIncludedProjects(settings: string): number {
     count += [...args.matchAll(/"(:[^"]+)"/g)].length;
   }
   return count;
+}
+
+/** The total of `git grep -c` output: one `<tree>:<path>:<count>` line per file. */
+export function sumMatchCounts(output: string): number {
+  return output
+    .split('\n')
+    .filter((line) => line !== '')
+    .reduce((total, line) => total + Number(line.slice(line.lastIndexOf(':') + 1)), 0);
 }
 
 export interface Row {
@@ -133,14 +152,18 @@ function readConfig(): Config {
   return { repositories: config.repositories ?? {}, identities: config.identities ?? [] };
 }
 
-/** Runs git in a clone and returns stdout; a failure names the alias only, never the path. */
+/**
+ * Runs git in a clone and returns stdout; a failure names the alias only, never the path. git grep
+ * exits 1 when nothing matches, which is an empty answer, not a failure.
+ */
 function git(alias: string, directory: string, args: readonly string[]): string {
   try {
     return execFileSync('git', ['-C', directory, ...args], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
-  } catch {
+  } catch (error) {
+    if (args[0] === 'grep' && (error as { status?: number }).status === 1) return '';
     throw new Error(`git ${args[0] ?? ''} failed in "${alias}"`);
   }
 }
@@ -160,6 +183,19 @@ function measure(recipe: Recipe, config: Config): number {
       const files = git(recipe.repository, directory, ['ls-files', '--', what.pathspec]);
       return files === '' ? 0 : files.split('\n').length;
     }
+    case 'matching-lines':
+      return sumMatchCounts(
+        git(recipe.repository, directory, [
+          'grep',
+          '-c',
+          '-E',
+          '-e',
+          what.pattern,
+          'HEAD',
+          '--',
+          what.pathspec,
+        ]),
+      );
   }
 }
 
