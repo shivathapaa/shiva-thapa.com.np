@@ -25,6 +25,7 @@ import Metric from '../components/mdx/Metric.astro';
 import StoreLinks from '../components/mdx/StoreLinks.astro';
 import Install from '../components/mdx/Install.astro';
 import Diagram from '../components/mdx/Diagram.astro';
+import DatePickerDemo from '../components/mdx/DatePickerDemo.astro';
 import CalendarDate from '../components/ui/CalendarDate.astro';
 import { Code } from 'astro-expressive-code/components';
 import { getEntry } from 'astro:content';
@@ -634,6 +635,12 @@ const SAMPLE_GRAPH: DiagramSpec = {
           { label: 'Kotlin', lang: 'kotlin', code: KOTLIN, title: 'Greeting.kt' },
           { label: 'Swift', lang: 'swift', code: SWIFT, title: 'Greeting.swift' },
         ]}
+      />
+
+      <h3 class="part-heading">Demo, loaded on request</h3>
+      <DatePickerDemo
+        number={6}
+        caption="The Nepali Date Picker’s web component, loaded only when a reader asks for it."
       />
     </section>
 

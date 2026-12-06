@@ -29,6 +29,19 @@ for (const path of [...SITE_PAGES, '/_design', '/this-page-does-not-exist']) {
   });
 }
 
+test('the live picker, once loaded, moves nothing either', async ({ page }) => {
+  await page.goto('/open-source/nepali-date-picker');
+  await page.getByRole('button', { name: /^Load the live picker/ }).click();
+  const picker = page.locator('nepali-date-picker');
+  await picker
+    .getByRole('gridcell')
+    .filter({ hasText: /^\s*10\s*$/ })
+    .first()
+    .click();
+  await picker.getByRole('button', { name: 'Next month' }).click();
+  expect(await animations(page)).toEqual([]);
+});
+
 test('nothing animates, even when a reader acts', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'BS (Bikram Sambat)' }).click();

@@ -1,0 +1,125 @@
+---
+/**
+ * The Nepali Date Picker's own web component, running in the page, but only once a reader asks
+ * for it: the button names what it costs, measured as the site is built (src/lib/download-size.ts),
+ * and byteBudgets checks the built download against the button and holds it to a demo's 100 KB. Until then, and without JavaScript, the
+ * figure says what would load and links to the library's full demo. The site's tokens theme the
+ * picker through its --ndp-* custom properties, in both themes and in every room.
+ */
+import Link from '../ui/Link.astro';
+import Button from '../ui/Button.astro';
+import { compressedSize, kilobytesBound } from '../../lib/download-size.ts';
+import Figure from './Figure.astro';
+
+interface Props {
+  number: number;
+  caption: string;
+}
+
+const { number, caption } = Astro.props;
+const kilobytes = kilobytesBound(
+  await compressedSize('@nepali-date-picker/web-component/nepali-date-picker'),
+);
+---
+
+<Figure number={number} caption={caption}>
+  <div class="demo" data-date-picker-demo>
+    <div class="stage" data-stage tabindex="-1">
+      <p>
+        The picker loads here when you ask for it. The library’s own site shows
+        <Link href="https://shivathapaa.github.io/Nepali-Date-Picker/demo/">every variant</Link>.
+      </p>
+    </div>
+    <Button variant="primary" data-requires-js data-load data-download-kb={kilobytes}>
+      Load the live picker{' '}
+      <span data-metric-exempt="a bound on the download, checked at build">
+        (under {kilobytes} KB)
+      </span>
+    </Button>
+    <p class="picked" data-picked aria-live="polite"></p>
+  </div>
+</Figure>
+
+<script>
+  interface Picked {
+    readonly formatted: string;
+    readonly adIso: string;
+  }
+
+  // In the picker's own style ("Thursday, Mangsir 10, 2083"), so the sentence reads as one.
+  const AD = new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-date-picker-demo]')) {
+    const button = demo.querySelector<HTMLButtonElement>('[data-load]');
+    const stage = demo.querySelector<HTMLElement>('[data-stage]');
+    const picked = demo.querySelector<HTMLElement>('[data-picked]');
+    if (!button || !stage || !picked) continue;
+    const load = async () => {
+      button.disabled = true;
+      try {
+        await import('@nepali-date-picker/web-component/nepali-date-picker');
+        await customElements.whenDefined('nepali-date-picker');
+      } catch {
+        button.disabled = false;
+        picked.textContent = 'The picker did not load. Try again.';
+        return;
+      }
+      // One date a cell: with the other calendar's day drawn in the corner, the small numbers on
+      // the selected day fall short of 4.5:1, and the cells' names no longer contain their text.
+      const picker = document.createElement('nepali-date-picker');
+      picker.addEventListener('change', (event) => {
+        const { formatted, adIso } = (event as CustomEvent<Picked>).detail;
+        const ad = AD.format(new Date(`${adIso}T00:00:00Z`));
+        picked.textContent = `${formatted} BS is ${ad} AD.`;
+      });
+      stage.replaceChildren(picker);
+      button.remove();
+      // The button is gone: keep the reader's place on the picker that replaced it.
+      stage.focus();
+    };
+    button.addEventListener('click', load);
+  }
+</script>
+
+<style>
+  @layer components {
+    .demo {
+      --ndp-accent: var(--accent);
+      --ndp-today-ring: var(--accent);
+      --ndp-on-accent: var(--on-accent);
+      --ndp-bg: var(--paper);
+      --ndp-text: var(--ink);
+      --ndp-muted: var(--ink-3);
+      --ndp-hover: var(--paper-2);
+      --ndp-in-range: var(--accent-wash);
+      --ndp-border: var(--rule-strong);
+      --ndp-font: var(--font-text);
+      --ndp-radius: var(--radius-control);
+
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+      gap: var(--space-16);
+      padding: var(--space-24);
+      background: var(--paper-2);
+    }
+
+    .stage {
+      max-inline-size: 100%;
+    }
+
+    .stage:focus-visible {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+
+    .picked:empty {
+      display: none;
+    }
+  }
+</style>

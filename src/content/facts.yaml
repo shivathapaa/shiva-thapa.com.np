@@ -343,6 +343,118 @@ nepali-date-picker-github-stars:
     url: https://github.com/shivathapaa/Nepali-Date-Picker
     method: stargazers_count from the GitHub API
 
+# Counts read at a library's release tag, from a shallow clone with nothing built or run. They
+# hold for that release; re-count them when a newer one is shown.
+nepali-date-picker-tests:
+  status: verified
+  label: Kotlin test functions in Nepali Date Picker 3.3.0
+  value: 1071
+  unit: count
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 90
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/Nepali-Date-Picker/tree/3.3.0
+    method: lines marking a Kotlin test function (@Test) at the 3.3.0 tag, less one commented out
+nepali-date-picker-core-xcframework-megabytes:
+  status: verified
+  label: Download size of the engine’s XCFramework for Swift Package Manager, 3.3.0
+  value: 5.9
+  unit: megabytes
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 90
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/Nepali-Date-Picker-SPM/releases/tag/3.3.0
+    method: nepali_date_picker_core.xcframework.zip is 6,171,677 bytes; a megabyte here is 1,048,576 bytes, as GitHub counts them
+nepali-date-picker-ui-xcframework-megabytes:
+  status: verified
+  label: Download size of the pickers’ XCFramework for Swift Package Manager, 3.3.0
+  value: 83.9
+  unit: megabytes
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 90
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/Nepali-Date-Picker-SPM/releases/tag/3.3.0
+    method: nepali_date_picker.xcframework.zip is 88,000,520 bytes; a megabyte here is 1,048,576 bytes, as GitHub counts them
+# The original artifact stopped at 2.6.2 when 3.0 split it in two, so this count is closed.
+nepali-date-picker-legacy-versions:
+  status: verified
+  label: Versions of the original nepali-date-picker artifact on Maven Central, pre-releases included
+  value: 41
+  unit: count
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 365
+  source:
+    type: registry
+    registry: maven-central
+    url: https://repo1.maven.org/maven2/io/github/shivathapaa/nepali-date-picker/maven-metadata.xml
+nepali-calendar-utils-tests:
+  status: verified
+  label: Tests unittest runs in nepali_calendar_utils 3.1.0
+  value: 489
+  unit: count
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 90
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/nepali_calendar_utils/tree/3.1.0
+    method: test methods unittest collects at the 3.1.0 tag, read from the test files without running them
+kmp-logger-tests:
+  status: verified
+  label: Kotlin test functions in KMP-Logger 2.1.0
+  value: 182
+  unit: count
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 90
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/KMP-Logger/tree/2.1.0
+    method: lines marking a Kotlin test function (@Test) at the 2.1.0 tag, binary-looking files included (git grep -a)
+kmp-ads-tests:
+  status: verified
+  label: Kotlin test functions in KMP-Ads 2.0.1
+  value: 74
+  unit: count
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 90
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/KMP-Ads/tree/2.0.1
+    method: lines marking a Kotlin test function (@Test) at the 2.0.1 tag
+kmp-ads-suppression-reasons:
+  status: verified
+  label: Reasons KMP-Ads 2.0.1 can give for not showing an ad
+  value: 17
+  unit: count
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 90
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/KMP-Ads/blob/2.0.1/ads-core/src/commonMain/kotlin/io/github/shivathapaa/kmpads/policy/AdPolicyEngine.kt
+    method: cases of SuppressionReason at the 2.0.1 tag
+kmp-ads-ios-touch-settle-time:
+  status: verified
+  label: How long an ad on iOS must be still before it takes a touch, KMP-Ads 2.0.1
+  value: 150
+  unit: ms
+  display: exact
+  asOf: 2026-12-06
+  maxAgeDays: 90
+  source:
+    type: public-repo
+    url: https://github.com/shivathapaa/KMP-Ads/blob/2.0.1/ads-compose/src/iosMain/kotlin/io/github/shivathapaa/kmpads/compose/AdTouchGate.ios.kt
+    method: AdSettleTime at the 2.0.1 tag
+
 # Claims without evidence. They stay here so nobody re-adds them unchecked.
 geokrishi-farm-downloads-above-badge:
   status: pending-evidence

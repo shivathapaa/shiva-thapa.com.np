@@ -4,4 +4,99 @@ library: nepali-date-picker
 title: Nepali Date Picker
 summary: Bikram Sambat dates for Kotlin Multiplatform, from the conversion engine to a Material 3 date picker and an events calendar.
 start: 2024-08
+facts:
+  - nepali-date-picker-tests
+  - nepali-date-picker-core-xcframework-megabytes
+  - nepali-date-picker-ui-xcframework-megabytes
+  - nepali-calendar-utils-tests
+  - nepali-date-picker-legacy-versions
 ---
+
+Nepal dates its documents, school terms, and holidays in Bikram Sambat. Its months change length
+from year to year, so converting a date means looking it up in a table rather than computing it,
+and every app that shows a Nepali date needs those tables and a picker that understands them. This
+library keeps the tables in one engine, with no UI, and builds the rest on it: date and range
+pickers that work like Material 3’s own, and since 3.3.0, a month calendar with events.
+
+<DatePickerDemo
+  number={1}
+  caption="The library’s web component, running in this page. Nothing of it downloads until you ask for it."
+/>
+
+## One engine
+
+`nepali-date-picker-core` converts dates both ways, compares them, does date arithmetic, and
+formats them in English or Nepali, with Latin or Devanagari digits. It has no UI. On the platforms
+Compose runs on, its only tie to Compose is the runtime’s stability annotations; elsewhere it has
+none, so it also builds for targets the pickers cannot reach: Windows, Linux on x64 and ARM, tvOS,
+watchOS, and WebAssembly outside the browser.
+
+## Pickers that work like Material 3’s
+
+`nepali-date-picker-ui` mirrors Material 3’s `DatePicker` in naming, parameter order, and state
+handling, so an app that already uses that one needs almost nothing new. Beside the date picker
+are a range picker, a dialog, a docked field for forms, a wheel, and text fields that accept Latin
+or Devanagari digits. Marking a day and refusing it are separate rules, so a school can color
+Saturday and still let a teacher record attendance on it.
+
+## A calendar, with events you supply
+
+3.3.0 made the picker a calendar as well. `NepaliCalendar` pages through months,
+`NepaliDaySummary` writes out one day, and `NepaliMonthEventList` lists a month’s events. No event
+data ships with the library, on purpose: which days are closed differs from one employer or school
+to the next, so an app supplies its own through `NepaliEventProvider`. A policy built from those
+events states a week once and answers the rest from it: which days are closed, which a picker may
+offer, and working-day arithmetic such as the next working day. The same calendar and events are
+there from Kotlin, Swift, Android Views, Flutter, and the web.
+
+## Six places, kept in step
+
+The engine ships to six places, each in the form its users expect:
+
+- **Maven Central:** the engine, the pickers, and optional serialization, for Kotlin
+  Multiplatform.
+- **Swift Package Manager:** a generated repository. The release workflow writes its
+  `Package.swift` with each XCFramework’s URL and checksum, so the manifest cannot drift from the
+  binaries. The engine alone is a <Metric fact="nepali-date-picker-core-xcframework-megabytes" /> download and runs on iOS and macOS; the pickers bring Compose with them, at <Metric fact="nepali-date-picker-ui-xcframework-megabytes" />. Swift callers get
+  view-controller factories that take an options object, because in Swift a new parameter with a
+  default value breaks existing callers.
+- **npm:** the engine for JavaScript, and the `<nepali-date-picker>` web component above,
+  published from GitHub Actions with provenance.
+- **pub.dev:** a Flutter plugin that bridges the same binaries through Pigeon instead of porting
+  the engine to Dart.
+- **PyPI:** nepali_calendar_utils, a port to Python, below.
+- **The web:** a Compose demo, the web component’s showcase, and the API reference.
+
+Checks in CI keep them from quietly disagreeing: the Swift API is compared with a snapshot, the
+npm packages are tested as a user installs them, and the Flutter bridge is generated again from
+its schema and must come out the same.
+
+## In Python: nepali_calendar_utils
+
+nepali_calendar_utils is the engine ported to pure Python: conversion, month details, formatting,
+date arithmetic, ISO 8601 date-times, selectable-date rules, and an events interface with
+working-day arithmetic. It needs Python 3.11 or newer and nothing else. Nepal time is a fixed
++05:45 offset, so it does not even need a time zone database.
+
+A port has to agree with the original on its own. Both test suites pin the same digests over the
+same anchor dates, and I compare its month tables with the Kotlin ones whenever calendar logic
+changes. Its <Metric fact="nepali-calendar-utils-tests" /> tests run on Linux, macOS, and Windows,
+under Python 3.11, 3.12, and 3.13, before a release reaches PyPI.
+
+<Install library="nepali-calendar-utils" />
+
+Its [documentation](https://shivathapaa.github.io/nepali_calendar_utils) and
+[source](https://github.com/shivathapaa/nepali_calendar_utils) are on GitHub.
+
+## Tested where it runs
+
+At 3.3.0 the Kotlin code has <Metric fact="nepali-date-picker-tests" /> test functions. CI runs
+them on macOS, Linux, and Windows: on the iOS simulator and macOS, the JVM and Android, JavaScript
+and WebAssembly on Node, Linux, and Windows. A Gradle test task whose sources stop being wired in
+still reports success, so CI counts the tests each system ran and fails below a floor.
+
+## Before 3.0
+
+The library began in 2024 as one Compose artifact, `nepali-date-picker`, which reached 2.6.2 over <Metric fact="nepali-date-picker-legacy-versions" />
+versions, pre-releases included. 3.0 split it into the engine and the pickers, and the original
+stopped there.

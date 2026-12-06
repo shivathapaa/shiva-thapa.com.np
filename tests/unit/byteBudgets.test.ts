@@ -33,7 +33,7 @@ describe('pageWeights', () => {
        <script type="application/ld+json">${noise(9000)}</script>`,
     );
     const files = {
-      '/_astro/a.js': 'import{b}from"./b.js";import("./c.js");b()',
+      '/_astro/a.js': 'import{b}from"./b.js";await o(()=>import(`./c.js`),[]);b()',
       '/_astro/b.js': 'export const b=()=>1',
       '/_astro/c.js': 'export default 2',
     };
@@ -41,6 +41,28 @@ describe('pageWeights', () => {
     expect(weights.script).toBeGreaterThan(60);
     expect(weights.script).toBeLessThan(250);
     expect(weights.missing).toEqual([]);
+    // c.js waits for a request: measured apart, and not part of the first visit.
+    expect(weights.onRequest.map(({ module }) => module)).toEqual(['/_astro/c.js']);
+  });
+
+  it('measures each module loaded on request apart, without what the page already loaded', () => {
+    const built = page(
+      '<button type="button">Load</button>',
+      '/writing',
+      '<script type="module">import{s}from"/_astro/shared.js";document.querySelector("button").onclick=()=>import("/_astro/demo.js")</script>',
+    );
+    const files = {
+      '/_astro/shared.js': `export const s=1;/*${noise(3000, 'shared')}*/`,
+      '/_astro/demo.js': `import{s}from"./shared.js";import"./lit.js";export default s`,
+      '/_astro/lit.js': `/*${noise(6000, 'lit')}*/`,
+    };
+    const weights = pageWeights(built, reader(files));
+    const [demo] = weights.onRequest;
+    expect(demo?.module).toBe('/_astro/demo.js');
+    // demo.js and lit.js; shared.js came with the page.
+    expect(demo?.bytes).toBeGreaterThan(4000);
+    expect(demo?.bytes).toBeLessThan(5500);
+    expect(weights.firstVisit).toBeLessThan(weights.html + 2700);
   });
 
   it('adds linked and inline CSS, preloads, and every declared font to the first visit', () => {
@@ -110,6 +132,33 @@ describe('checkBudgets', () => {
       expect.stringMatching(/^the preloaded fonts: .* over the 70\.0 KB budget$/),
       expect.stringMatching(/^a first visit: .* over the 300\.0 KB budget$/),
     ]);
+  });
+
+  it('holds a module loaded on request to 100 KB, apart from the page', () => {
+    const page_ =
+      '<script type="module">addEventListener("click",()=>import("/_astro/demo.js"))</script>';
+    expect(check('<p>Demo</p>', page_, { '/_astro/demo.js': noise(90_000) })).toEqual([]);
+    expect(check('<p>Demo</p>', page_, { '/_astro/demo.js': noise(150_000) })).toEqual([
+      expect.stringMatching(
+        /^\/_astro\/demo\.js, loaded on request: .* over the 100\.0 KB budget$/,
+      ),
+    ]);
+  });
+
+  it('holds the page to the download size a button states', () => {
+    const page_ =
+      '<script type="module">addEventListener("click",()=>import(`/_astro/demo.js`))</script>';
+    const demo = { '/_astro/demo.js': noise(30_000) };
+    expect(check('<button type="button" data-download-kb="30">Load</button>', page_, demo)).toEqual(
+      [],
+    );
+    expect(check('<button type="button" data-download-kb="10">Load</button>', page_, demo)).toEqual(
+      [
+        expect.stringMatching(
+          /^a button says its download is under 10 KB, but the page loads .* KB on request$/,
+        ),
+      ],
+    );
   });
 
   it('fails a page that refers to a file the build lacks', () => {

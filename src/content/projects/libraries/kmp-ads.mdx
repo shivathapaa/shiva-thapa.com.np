@@ -4,4 +4,56 @@ library: kmp-ads
 title: KMP-Ads
 summary: Ads for Kotlin Multiplatform apps, with consent, frequency rules, and Compose ad slots, served by AdMob on Android and iOS.
 start: 2026-08
+facts:
+  - kmp-ads-suppression-reasons
+  - kmp-ads-ios-touch-settle-time
+  - kmp-ads-tests
 ---
+
+An app declares its ad placements and the policies they follow; KMP-Ads decides whether each
+placement may show, and says why when it may not. It keeps the frequency caps, warm-up, cooldowns,
+and consent, remembers what it needs to between launches, and draws ads in Compose Multiplatform
+slots, served by Google AdMob on Android and iOS in every format AdMob offers, from banners to
+app-open ads.
+
+## Every missing ad has a reason
+
+Each decision is `Allow`, or `Suppress` with one of <Metric fact="kmp-ads-suppression-reasons" />
+reasons, from a missing ad unit to a daily cap that has been reached. The rules run in a fixed
+order: whether saved state has loaded, the kill switch, wiring, consent, signals, warm-up,
+cooldown, and frequency. The first rule that objects decides. The engine is pure: the caller
+passes in the time and the day, so it does no I/O and reads no clock, and a policy that names a
+signal nobody registered fails closed. An app can add rules of its own; the built-in ones always
+run first.
+
+## Consent before any request
+
+No ad is requested until consent resolves. On Android that is Google’s User Messaging Platform; on
+iOS, the same flow through the app’s Swift adapter. The consent state is a `StateFlow` an app can
+watch, and gathering consent is safe to call on every foreground: since 2.0.0, a gather that
+failed, for example offline on a fresh install, is retried by the next call.
+
+## iOS without native interop
+
+The library links no ad SDK on iOS. The app adds Google Mobile Ads with Swift Package Manager and
+implements one Swift protocol, `KMPAdsHost`, which the library calls. A build check fails on any
+cinterop, linker option, CocoaPods, or native library in the project. The protocol is versioned:
+on a mismatch the library turns ads off and reports why, and any change to it is a major release.
+
+## Safeguards for the account
+
+AdMob judges invalid traffic per account, and a disabled account takes down every app on it, so a
+mistake here costs more than a missed impression. Debug builds use Google’s demo ad units, and live
+ids are checked at startup. Banners reserve their height before the ad loads, so the layout does
+not jump under a finger. On iOS, an ad accepts no touch until it has been still for <Metric fact="kmp-ads-ios-touch-settle-time" />, so a tap that stops a scrolling list stays a tap on
+the list, not a click on the ad. And if the day goes backwards, as a local-time day does on a
+flight west across midnight, the daily cap stays closed instead of resetting.
+
+The [policy guide](https://github.com/shivathapaa/KMP-Ads/blob/2.0.1/docs/policy.md) lists the
+placement rules the library enforces and the ones it leaves to an app’s layout.
+
+## Where I use it
+
+[Tallyo](/products/tallyo)’s apps show their ads through KMP-Ads. At 2.0.1 it has <Metric fact="kmp-ads-tests" /> test
+functions; CI builds and tests it on macOS, checks what it exports to Objective-C, and builds the
+iOS sample with Xcode.

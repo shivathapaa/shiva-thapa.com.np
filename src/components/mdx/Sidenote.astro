@@ -24,18 +24,24 @@ const label = kind === 'evidence' ? 'Evidence' : 'Note';
 // widen the gap between the text and its number. `label` and the token are plain words.
 ---
 
-<a
-  class="reference"
-  id={`${id}-reference`}
-  href={`#${id}`}
-  set:html={`<span class="visually-hidden">${label} </span>${number}`}
-/>
-<span class="sidenote" id={id} role="note" data-kind={kind}>
-  <span class="sidenote-number" aria-hidden="true">
-    {number}
-  </span>
-  <slot />
-</span>
+{
+  // One expression, so no space comes between the marker and its note. The note is folded or in
+  // the margin, so a space there would stand before whatever follows: "83.9 MB² ." for "83.9 MB².".
+  [
+    <a
+      class="reference"
+      id={`${id}-reference`}
+      href={`#${id}`}
+      set:html={`<span class="visually-hidden">${label} </span>${number}`}
+    />,
+    <span class="sidenote" id={id} role="note" data-kind={kind}>
+      <span class="sidenote-number" aria-hidden="true">
+        {number}
+      </span>
+      <slot />
+    </span>,
+  ]
+}
 
 <style>
   @layer components {

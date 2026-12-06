@@ -4,4 +4,46 @@ library: kmp-logger
 title: KMP-Logger
 summary: Structured logging for Kotlin Multiplatform, on Android, iOS, macOS, the JVM, JavaScript, Wasm, Linux, and Windows.
 start: 2026-01
+facts:
+  - kmp-logger-tests
 ---
+
+Most loggers treat a log as a line of text. KMP-Logger treats it as an event: a level, a tag, a
+message, attributes, an exception, the context it happened in, the thread, and the time. A
+formatter turns the event into text or JSON, and sinks send it on: to Logcat on Android, `NSLog`
+on Apple platforms, the console in JavaScript, standard output elsewhere, or anywhere you write a
+sink for.
+
+## Two ways in
+
+`Log.d("…")` is there for a quick look while debugging. For production code,
+`LoggerFactory.get("Network")` returns a `Logger` for that tag, and one configuration sets the
+level for the whole app, with overrides for the tags that need more or less. A `Logger` takes its
+messages as lambdas, so a message at a level that is filtered out is never built; fatal is the
+exception, because it always throws. Attributes are key–value pairs, not text to parse later.
+
+## Formatters and sinks
+
+Four formatters ship with it: Default, Compact, Pretty, and JSON for log aggregators. The JSON
+formatter escapes control characters and quotes NaN and infinities, so every line it writes is
+valid JSON. The sinks are the platform’s own, the console, a remote sink that hands each formatted
+event to a function you give it, and a test sink for asserting on logs in unit tests.
+
+## Context that stays where it belongs
+
+Context, such as a request id, is set once, and every event inside that scope carries it.
+`Logger.withContext` binds it to the logger as a field, which holds on every platform and under any
+dispatcher. The optional `logger-coroutines` module carries it in the coroutine context instead,
+so it survives suspension and thread hops and is never seen by another coroutine.
+
+2.0.0 removed a feature to keep that promise. Earlier versions also copied coroutine context into a
+thread-wide holder on Kotlin/Native, JavaScript, and Wasm, where one coroutine could then log with
+another’s context. A wrong context is worse than none, because it is what you filter on while
+debugging, so the copying now happens only on the JVM and Android, where it can be done correctly.
+
+## Tested
+
+At 2.1.0 the library has <Metric fact="kmp-logger-tests" /> test functions, which CI runs on
+macOS, Linux, and Windows. The [live demo](https://shivathapaa.github.io/KMP-Logger/) runs the
+library in the browser, compiled to WebAssembly, and the
+[API reference](https://shivathapaa.github.io/KMP-Logger/api/) documents every type.

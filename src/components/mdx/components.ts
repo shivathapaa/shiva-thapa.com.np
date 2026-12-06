@@ -6,6 +6,7 @@
 import Link from '../ui/Link.astro';
 import Callout from './Callout.astro';
 import CodeTabs from './CodeTabs.astro';
+import DatePickerDemo from './DatePickerDemo.astro';
 import Diagram from './Diagram.astro';
 import FamilyApp from './FamilyApp.astro';
 import Figure from './Figure.astro';
@@ -19,6 +20,7 @@ import StoreLinks from './StoreLinks.astro';
 export const MDX_COMPONENTS = {
   Callout,
   CodeTabs,
+  DatePickerDemo,
   Diagram,
   FamilyApp,
   Figure,

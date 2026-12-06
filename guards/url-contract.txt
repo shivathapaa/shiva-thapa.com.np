@@ -11,6 +11,9 @@
 /nadira/architecture
 /open-source
 /open-source/aalekh
+/open-source/kmp-ads
+/open-source/kmp-logger
+/open-source/nepali-date-picker
 /products
 /products/tallyo
 /work
