@@ -12,17 +12,19 @@ import CalendarDate from '../components/ui/CalendarDate.astro';
 import Link from '../components/ui/Link.astro';
 import Metric from '../components/mdx/Metric.astro';
 import StoreLinks from '../components/mdx/StoreLinks.astro';
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { publishedOn } from '../lib/install.ts';
+import { personJsonLd, websiteJsonLd } from '../lib/jsonld.ts';
 import { inOrder, pageOf, rowOf } from '../lib/projects.ts';
 import { person as loadPerson, projects, rowContext, writing } from '../lib/site-content.ts';
 import { WRITING_PLATFORM_NAMES } from '../lib/writing.ts';
 
-const [person, context, allProjects, entries] = await Promise.all([
+const [person, context, allProjects, entries, links] = await Promise.all([
   loadPerson(),
   rowContext(),
   projects(),
   writing(),
+  getCollection('links'),
 ]);
 
 const selected = inOrder(allProjects, ['nadira', 'geokrishi-farm', 'tallyo', 'aalekh']);
@@ -54,6 +56,13 @@ const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}
 <Base
   title="Shiva Thapa: Android & Kotlin Multiplatform Engineer"
   description="Android and Kotlin Multiplatform engineer in Kathmandu, building apps for farmers and field teams, his own apps, and open-source Kotlin libraries."
+  jsonLd={[
+    websiteJsonLd(person),
+    personJsonLd(
+      person,
+      links.map(({ data }) => data),
+    ),
+  ]}
 >
   <section class="hero frame" aria-labelledby="hero-title">
     <h1 id="hero-title" class="statement">

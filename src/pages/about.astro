@@ -9,9 +9,11 @@ import PageHeader from '../components/ui/PageHeader.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import Link from '../components/ui/Link.astro';
 import Lineage from '../components/mdx/Lineage.astro';
+import { getCollection } from 'astro:content';
+import { profilePageJsonLd } from '../lib/jsonld.ts';
 import { person as loadPerson } from '../lib/site-content.ts';
 
-const person = await loadPerson();
+const [person, links] = await Promise.all([loadPerson(), getCollection('links')]);
 const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}`;
 
 const PRINCIPLES = [
@@ -41,6 +43,13 @@ const PRINCIPLES = [
 <Base
   title="About · Shiva Thapa"
   description="Shiva Thapa is an Android and Kotlin Multiplatform engineer in Kathmandu who builds software that keeps working where the network doesn’t."
+  jsonLd={[
+    profilePageJsonLd(
+      '/about',
+      person,
+      links.map(({ data }) => data),
+    ),
+  ]}
 >
   <PageHeader
     title="About"

@@ -2,6 +2,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import expressiveCode from 'astro-expressive-code';
 import fontManifest from './src/assets/fonts/fonts.json' with { type: 'json' };
+import { siteFiles } from './src/integrations/site-files.ts';
 import { SITE_URL } from './src/lib/urls.ts';
 
 type Subset = keyof typeof fontManifest.unicodeRanges;
@@ -46,8 +47,9 @@ export default defineConfig({
   // scoped-style attributes (`sits behind\n<code>` renders as "behind" glued to the code).
   // Brotli on the wire makes the kept indentation nearly free. tests/e2e/design.spec.ts checks.
   compressHTML: false,
-  // Expressive Code first: it styles the code blocks MDX renders.
-  integrations: [expressiveCode(), mdx()],
+  // Expressive Code first: it styles the code blocks MDX renders. site-files runs after the
+  // build: Open Graph cards, the sitemap and the app icons, made from the finished pages.
+  integrations: [expressiveCode(), mdx(), siteFiles()],
   // Self-hosted static subsets (src/assets/fonts/README.md). Each Latin-extended family has no
   // fallbacks of its own: tokens.css lists it before the matching Latin family, and its
   // unicode-range means its files download only on a page that uses those characters.

@@ -19,3 +19,20 @@ export function isExternalUrl(href: string): boolean {
     return false;
   }
 }
+
+/**
+ * The route a page is served at, from its URL path: `/about.html` → `/about`, `/index.html` →
+ * `/` (with `build.format: 'file'`, Astro's own path for a page may end in .html).
+ */
+export function routeOf(pathname: string): string {
+  const route = pathname
+    .replace(/\.html$/, '')
+    .replace(/(?:^|\/)index$/, '')
+    .replace(/\/+$/, '');
+  return route === '' ? '/' : route;
+}
+
+/** Where a page's Open Graph image is built: `/` → `/og/index.png`, `/work/x` → `/og/work/x.png`. */
+export function ogImagePath(route: string): string {
+  return `/og${route === '/' ? '/index' : route}.png`;
+}

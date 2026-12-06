@@ -9,6 +9,8 @@ import CaseStudy from '../../layouts/CaseStudy.astro';
 import { MDX_COMPONENTS } from '../mdx/components.ts';
 import { bestStatus, productChannels } from '../../lib/availability.ts';
 import { formatSpan } from '../../lib/dates.ts';
+import { appJsonLd } from '../../lib/jsonld.ts';
+import { projectPath } from '../../lib/projects.ts';
 import { writing } from '../../lib/site-content.ts';
 import { writingAbout } from '../../lib/writing.ts';
 
@@ -31,6 +33,22 @@ const rail = [
   ...(project.stack.length > 0 ? [{ label: 'Stack', value: project.stack }] : []),
   { label: 'Status', value: STATUS[bestStatus(productChannels(product))] },
 ];
+// One app, or each app of a family at its anchor on the page.
+const path = projectPath(entry.id, project);
+if (!path) throw new Error(`${entry.id} has no page of its own`);
+const jsonLd =
+  product.apps.length > 0
+    ? product.apps.map((app) =>
+        appJsonLd({ name: app.name, path: `${path}#${app.id}`, availability: app.availability }),
+      )
+    : [
+        appJsonLd({
+          name: product.name,
+          path,
+          description: project.summary,
+          availability: product.availability,
+        }),
+      ];
 ---
 
 <CaseStudy
@@ -40,6 +58,7 @@ const rail = [
   availability={product.availability}
   related={related}
   room={product.room}
+  jsonLd={jsonLd}
 >
   <Content components={MDX_COMPONENTS} />
 </CaseStudy>

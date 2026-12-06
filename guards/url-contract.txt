@@ -1,0 +1,30 @@
+# The URL contract: addresses this site has published, which must keep answering, with their
+# page or file, or through a 301 in public/_redirects. Add a page when it ships; never remove a
+# line. Until the site is live this is the list it launches with.
+/
+/about
+/archive
+/colophon
+/contact
+/cv
+/nadira
+/nadira/architecture
+/open-source
+/open-source/aalekh
+/products
+/products/tallyo
+/work
+/work/geokrishi-farm
+/writing
+/writing/series/kmp-networking-in-production
+/writing/series/production-compose-multiplatform
+
+# Files that other services read: feeds, crawlers, ad networks, security reporters.
+/feed.xml
+/atom.xml
+/feed.json
+/sitemap-index.xml
+/robots.txt
+/app-ads.txt
+/.well-known/security.txt
+/humans.txt

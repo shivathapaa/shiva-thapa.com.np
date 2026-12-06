@@ -94,3 +94,9 @@ export function readableLines(
     .map((line) => line.replace(/\s+/g, ' ').trim())
     .filter((line) => line !== '');
 }
+
+/** Whether search engines may index the page: it has no `<meta name="robots">` with noindex. */
+export function isIndexable(root: HTMLElement): boolean {
+  const robots = root.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '';
+  return !/\bnoindex\b/i.test(robots);
+}

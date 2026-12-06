@@ -15,6 +15,7 @@ import SectionHeader from '../../components/ui/SectionHeader.astro';
 import IndexList from '../../components/ui/IndexList.astro';
 import IndexRow from '../../components/ui/IndexRow.astro';
 import { CHANNEL_NAMES } from '../../lib/install.ts';
+import { sourceCodeJsonLd } from '../../lib/jsonld.ts';
 import { hasPage } from '../../lib/projects.ts';
 import { writing } from '../../lib/site-content.ts';
 import { WRITING_PLATFORM_NAMES, writingAbout } from '../../lib/writing.ts';
@@ -33,7 +34,18 @@ const channels = [...new Set(library.channels.map(({ type }) => CHANNEL_NAMES[ty
 const related = writingAbout(await writing(), entry.id);
 ---
 
-<Base title={`${entry.data.title} · Open source · Shiva Thapa`} description={entry.data.summary}>
+<Base
+  title={`${entry.data.title} · Open source · Shiva Thapa`}
+  description={entry.data.summary}
+  jsonLd={[
+    sourceCodeJsonLd({
+      name: entry.data.title,
+      path: `/open-source/${entry.id}`,
+      description: entry.data.summary,
+      library,
+    }),
+  ]}
+>
   <PageHeader title={entry.data.title} lead={entry.data.summary}>
     <dl class="facts">
       <div>

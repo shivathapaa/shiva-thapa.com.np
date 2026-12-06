@@ -14,6 +14,7 @@ import IndexRow from '../components/ui/IndexRow.astro';
 import CalendarDate from '../components/ui/CalendarDate.astro';
 import StoreLinks from '../components/mdx/StoreLinks.astro';
 import { WRITING_PLATFORM_NAMES, type WritingEntry } from '../lib/writing.ts';
+import type { Crumb } from '../lib/seo.ts';
 
 interface Props {
   title: string;
@@ -27,12 +28,31 @@ interface Props {
   railNote?: string | undefined;
   /** A product's room (Base.astro). */
   room?: 'nadira' | 'tallyo' | undefined;
+  /** Structured data and the pages above this one (Base.astro). */
+  jsonLd?: readonly object[];
+  trail?: readonly Crumb[];
 }
 
-const { title, summary, rail, availability = [], related = [], railNote, room } = Astro.props;
+const {
+  title,
+  summary,
+  rail,
+  availability = [],
+  related = [],
+  railNote,
+  room,
+  jsonLd = [],
+  trail = [],
+} = Astro.props;
 ---
 
-<Base title={`${title} · Shiva Thapa`} description={summary} room={room}>
+<Base
+  title={`${title} · Shiva Thapa`}
+  description={summary}
+  room={room}
+  jsonLd={jsonLd}
+  trail={trail}
+>
   <PageHeader title={title} lead={summary} />
   <div class="frame article-layout case-study">
     <aside class="article-rail" aria-label="At a glance">

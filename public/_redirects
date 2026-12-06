@@ -1,7 +1,7 @@
-# Permanent redirects. They are switched on once their targets exist; the urlContract guard
-# then checks that every target resolves.
-#
-# /products/nadira  /nadira          301
-# /blog/*           /writing/:splat  301
-# /rss.xml          /feed.xml        301
-# /resume           /cv              301
+# Permanent redirects: old and expected addresses to their pages. A renamed or removed
+# URL gets a line here; the urlContract guard checks every target exists and that nothing claims
+# /nadira/*, which is kept for Nadira's own pages.
+/products/nadira  /nadira          301
+/blog/*           /writing/:splat  301
+/rss.xml          /feed.xml        301
+/resume           /cv              301

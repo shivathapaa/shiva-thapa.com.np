@@ -7,27 +7,46 @@
  *
  * The page body is rendered first, then its notes are numbered in reading order and the facts it
  * cites are listed in <Evidence> after it (src/lib/notes.ts says why numbering waits).
+ *
+ * A page search engines may index also gets its canonical URL, Open Graph and Twitter tags, its
+ * structured data plus breadcrumbs (src/lib/jsonld.ts), and an Open Graph image, drawn after the
+ * build from the page's own heading and description (src/og/). seoCompleteness checks them all.
  */
 import { Font } from 'astro:assets';
 import BootScript from '../components/layout/BootScript.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import Evidence from '../components/mdx/Evidence.astro';
+import { breadcrumbJsonLd, serializeJsonLd } from '../lib/jsonld.ts';
 import { numberNotes } from '../lib/notes.ts';
+import { breadcrumbTrail, cardAlt, headingOf, SPECULATION_RULES, type Crumb } from '../lib/seo.ts';
+import { absoluteUrl, ogImagePath, routeOf } from '../lib/urls.ts';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description: string;
-  /** Keeps the page out of search results (the design specimen). */
+  /** Keeps the page out of search results (the design specimen, the 404 page). */
   noindex?: boolean;
   /** A product's room for the page's content: its palette and display face. The header and
    * footer stay the house's. */
   room?: 'nadira' | 'tallyo' | undefined;
+  /** What the page is about, as structured data; Base adds the breadcrumbs. */
+  jsonLd?: readonly object[];
+  /** Pages between the page's section and the page, for its breadcrumbs. */
+  trail?: readonly Crumb[];
 }
 
-const { title, description, noindex = false, room } = Astro.props;
+const { title, description, noindex = false, room, jsonLd = [], trail = [] } = Astro.props;
 const body = numberNotes(await Astro.slots.render('default'));
+const route = routeOf(Astro.url.pathname);
+const heading = headingOf(body.html);
+if (!noindex && heading === '') throw new Error(`${route} has no <h1> to name it by`);
+const canonical = absoluteUrl(route);
+const structured =
+  noindex || route === '/'
+    ? jsonLd
+    : [...jsonLd, breadcrumbJsonLd(breadcrumbTrail(route, heading, trail))];
 ---
 
 <!doctype html>
@@ -43,7 +62,30 @@ const body = numberNotes(await Astro.slots.render('default'));
     </style>
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Shiva Thapa" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={absoluteUrl(ogImagePath(route))} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={cardAlt(heading, description)} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Shiva Thapa" href="/feed.xml" />
+    <link rel="alternate" type="application/atom+xml" title="Shiva Thapa" href="/atom.xml" />
+    <link rel="alternate" type="application/feed+json" title="Shiva Thapa" href="/feed.json" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141311" />
@@ -53,6 +95,10 @@ const body = numberNotes(await Astro.slots.render('default'));
     <Font cssVariable="--font-literata-ext" />
     <Font cssVariable="--font-literata-display-ext" />
     <Font cssVariable="--font-anek-latin" />
+    {structured.map((data) => (
+      <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />
+    ))}
+    <script is:inline type="speculationrules" set:html={SPECULATION_RULES} />
   </head>
   <body>
     <a class="skip-link" href="#main">

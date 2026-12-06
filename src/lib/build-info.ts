@@ -24,4 +24,7 @@ function buildCommit(): string {
 }
 
 export const BUILD_COMMIT = buildCommit();
-export const BUILD_YEAR = new Date().getUTCFullYear();
+/** When the build ran: the footer's year, the Atom feed's date while it has no entries, and the
+ * start of security.txt's validity. */
+export const BUILD_TIME = new Date();
+export const BUILD_YEAR = BUILD_TIME.getUTCFullYear();

@@ -10,7 +10,10 @@ Android and Kotlin Multiplatform engineer.
 - Content is typed YAML validated by Zod schemas (`src/content/schemas.ts`). Every number on
   the site is a fact in `src/content/facts.yaml` with a source and an as-of date.
 - Site guards (`guards/`) check the built HTML before anything ships: facts, numbers without a
-  source, store links, private material, alt text, headings and outbound links.
+  source, store links, private material, alt text, headings, outbound links, spelling, motion,
+  search metadata, stale numbers and published URLs.
+- After the build, `src/integrations/site-files.ts` draws each page's Open Graph card from the
+  page itself and writes the sitemap; they exist in `pnpm build` output, not in `pnpm dev`.
 - `/_design` is the design-system specimen: type, colour (both themes, every product room),
   space, components and motion. Fonts are self-hosted subsets; see
   [src/assets/fonts/README.md](src/assets/fonts/README.md).

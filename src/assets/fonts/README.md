@@ -38,7 +38,9 @@ fallbacks, so swapping fonts in moves nothing. `Base.astro` preloads three files
 (`tests/e2e/design.spec.ts`). Italic, 600, the Latin Extended files and Anek Latin load on use.
 
 `src/og/fonts/` holds TTF instances of Literata Display 500, Literata Text 400 and JetBrains Mono
-400 for the Open Graph images, which cannot read WOFF2. They are never served.
+400 for the Open Graph cards (`src/og/render.ts`). They are never served. The cards also read the
+served Latin Extended files and Anek Latin (for Nadira's room) as WOFF2, which Satori now
+accepts; a character none of these fonts has fails the build.
 
 ## Rebuilding
 

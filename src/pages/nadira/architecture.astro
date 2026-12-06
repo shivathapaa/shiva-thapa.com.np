@@ -25,6 +25,12 @@ const rail = [
 ];
 ---
 
-<CaseStudy title={page.data.title} summary={page.data.summary} rail={rail} room="nadira">
+<CaseStudy
+  title={page.data.title}
+  summary={page.data.summary}
+  rail={rail}
+  room="nadira"
+  trail={[{ name: nadira.data.title, path: '/nadira' }]}
+>
   <Content components={MDX_COMPONENTS} />
 </CaseStudy>
