@@ -10,6 +10,11 @@
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },
+  // Served on its own domain: Cloudflare creates the DNS record and the certificate.
+  "routes": [{ "pattern": "shiva-thapa.com.np", "custom_domain": true }],
+  // No second public copy on workers.dev, of the site or of its versions.
+  "workers_dev": false,
+  "preview_urls": false,
   // Wrangler's anonymous usage metrics stay off.
   "send_metrics": false,
 }
