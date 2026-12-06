@@ -17,7 +17,9 @@
     "lint": "stylelint \"src/**/*.{css,astro}\" --allow-empty-input && prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:visual:docker": "node scripts/visual-docker.ts",
     "guard": "node guards/runner.ts",
+    "links": "lychee --config lychee.toml --offline --root-dir \"$PWD/dist\" \"dist/**/*.html\"",
     "verify": "pnpm run check && pnpm run lint && pnpm run test && pnpm run build && pnpm run guard && pnpm run test:e2e"
   },
   "dependencies": {
@@ -36,6 +38,7 @@
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.4",
     "esbuild": "^0.28.2",
+    "html-validate": "^11.24.0",
     "lefthook": "^2.2.4",
     "postcss-html": "^2.0.1",
     "prettier": "^3.10.1",

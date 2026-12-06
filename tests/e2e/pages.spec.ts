@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { SITE_PAGES } from './site-pages.ts';
 
 test.describe('links', () => {

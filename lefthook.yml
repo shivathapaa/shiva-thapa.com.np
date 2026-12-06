@@ -17,6 +17,15 @@ pre-commit:
         else
           echo "gitleaks is not installed: skipped"
         fi
+    actionlint:
+      # Runs when actionlint is installed (`brew install actionlint`); CI always runs it.
+      glob: '.github/workflows/*.yml'
+      run: |
+        if command -v actionlint >/dev/null 2>&1; then
+          actionlint
+        else
+          echo "actionlint is not installed: skipped"
+        fi
     format:
       glob: '*.{astro,ts,js,mjs,cjs,json,jsonc,md,mdx,css,yml,yaml}'
       run: node_modules/.bin/prettier --check {staged_files}

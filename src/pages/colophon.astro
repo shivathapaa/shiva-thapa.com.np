@@ -100,7 +100,7 @@ const FACES = [
         Before anything ships, every build runs these checks on the finished pages, and stops if one
         fails:
       </p>
-      <dl class="checks">
+      <dl class="checks" data-metric-exempt="the checks state rules and limits, not results">
         {GUARDS.map((guard) => (
           <div>
             <dt class="mono">{guard.name}</dt>
@@ -114,8 +114,10 @@ const FACES = [
       <SectionHeader number={4} title="Small print" id="small-print" />
       <div class="prose measure">
         <p>
-          No cookies. The code is MIT-licensed; the writing and images are mine, all rights
-          reserved. This version was built from commit <code>{BUILD_COMMIT}</code>.
+          No cookies, and nothing loaded from anywhere else: every script, style, font, and image
+          comes from this site, and its content security policy refuses the rest. The code is
+          MIT-licensed; the writing and images are mine, all rights reserved. This version was built
+          from commit <code>{BUILD_COMMIT}</code>.
         </p>
       </div>
     </section>

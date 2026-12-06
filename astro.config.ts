@@ -42,6 +42,10 @@ export default defineConfig({
   trailingSlash: 'never',
   build: {
     format: 'file',
+    // Component styles ship as files, never inline: the CSP allows each inline style by hash in
+    // one header line, and per-page bundles would overflow it (src/lib/csp.ts). Files are cached
+    // across pages, too.
+    inlineStylesheets: 'never',
   },
   // Off: with it on, Astro drops a line-break space before an inline element that carries
   // scoped-style attributes (`sits behind\n<code>` renders as "behind" glued to the code).

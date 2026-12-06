@@ -227,18 +227,18 @@ const SAMPLE_GRAPH: DiagramSpec = {
     <section aria-labelledby="type" class="part">
       <SectionHeader number={1} title="Type" id="type" />
 
-      <div class="scale" role="list" aria-label="Type scale">
+      <ul class="scale" role="list" aria-label="Type scale">
         {TYPE_SCALE.map(({ token, pixels, use, sample }) => (
-          <div class="scale-row" role="listitem">
+          <li class="scale-row">
             <p class="scale-label mono">
               {token} · {pixels} px · {use}
             </p>
             <p class="scale-sample" data-step={token}>
               {sample}
             </p>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
       <h3 class="part-heading">Faces and features</h3>
       <dl class="faces">
@@ -365,7 +365,7 @@ const SAMPLE_GRAPH: DiagramSpec = {
                     A paragraph with <a href="#color">a link</a> and{' '}
                     <mark class="wash">a selection-colored phrase</mark>.
                   </p>
-                  <div class="cluster">
+                  <div class="cluster" data-sample>
                     <Button variant="primary">Primary</Button>
                     <Button>Secondary</Button>
                     <Chip marker="hollow">coming soon</Chip>
@@ -439,7 +439,8 @@ const SAMPLE_GRAPH: DiagramSpec = {
       </SectionHeader>
 
       <h3 class="part-heading">Links, buttons, chips</h3>
-      <div class="cluster">
+      {/* data-sample: these show what a control looks like, and do nothing, script or none. */}
+      <div class="cluster" data-sample>
         <Link href="/">An internal link</Link>
         <Link href="https://github.com/shivathapaa">An external link</Link>
         <Button variant="primary">Primary</Button>

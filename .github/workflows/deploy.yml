@@ -6,6 +6,11 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # A weekly rebuild of main: security.txt expires 180 days after a build and the freshness
+  # guard fails it with 30 days left, so a quiet stretch never lets it lapse. A build whose facts
+  # have gone stale fails here and is not deployed.
+  schedule:
+    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 permissions:

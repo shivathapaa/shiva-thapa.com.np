@@ -1,0 +1,55 @@
+# Weekly: reads the libraries' public registry data (scripts/ci/registry-sync.ts) and opens or
+# updates one pull request with new versions, release dates, star counts and check dates. It is
+# reviewed and merged like any other content change.
+#
+# Pull requests opened with the workflow's token do not start other workflows, so CI does not
+# run on this one by itself: close and reopen it to run CI before merging.
+name: Registry sync
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      # The commit is made in CI: the local Git hooks (lefthook) do not apply here.
+      LEFTHOOK: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read the registries
+        run: node scripts/ci/registry-sync.ts --summary "$RUNNER_TEMP/registry-sync.md"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: pnpm exec prettier --write src/content/libraries src/content/facts.yaml
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: registry-sync
+          delete-branch: true
+          commit-message: 'chore(content): sync library versions and stars'
+          title: 'chore(content): sync library versions and stars'
+          body-path: ${{ runner.temp }}/registry-sync.md
+          add-paths: |
+            src/content/libraries/*.yaml
+            src/content/facts.yaml

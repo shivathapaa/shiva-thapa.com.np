@@ -1,0 +1,26 @@
+# Dependency updates, grouped into few pull requests, and never for a release younger than a
+# week: the same caution as pnpm's own three-day release age (pnpm-workspace.yaml), and more.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      site:
+        dependency-type: production
+      tooling:
+        dependency-type: development
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

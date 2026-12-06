@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = 8787;
 
+/** The specs each run by a project of their own, with the reader's setting that names them. */
+const MODE_SPECS = ['**/reduced-motion.spec.ts', '**/no-javascript.spec.ts'];
+
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
@@ -17,19 +20,34 @@ export default defineConfig({
     toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled', caret: 'hide' },
   },
   projects: [
-    { name: 'chromium', testDir: 'tests/e2e', use: { ...devices['Desktop Chrome'] } },
-    // Visual baselines are taken on macOS for now (tests/visual/__screenshots__/darwin) and
-    // checked by every local `pnpm verify`. Fonts render differently on Linux, so CI skips them.
-    ...(process.env.CI
-      ? []
-      : [
-          {
-            name: 'visual',
-            testDir: 'tests/visual',
-            // Baselines are the still design: scroll-driven reveals would freeze half drawn.
-            use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' as const },
-          },
-        ]),
+    {
+      name: 'chromium',
+      testDir: 'tests/e2e',
+      testIgnore: MODE_SPECS,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'reduced-motion',
+      testDir: 'tests/e2e',
+      testMatch: '**/reduced-motion.spec.ts',
+      use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
+    },
+    {
+      name: 'no-javascript',
+      testDir: 'tests/e2e',
+      testMatch: '**/no-javascript.spec.ts',
+      use: { ...devices['Desktop Chrome'], javaScriptEnabled: false },
+    },
+    {
+      // Baselines per platform (tests/visual/__screenshots__/<platform>): darwin from a
+      // Mac, checked by every local run; linux from the Playwright Docker image
+      // (`pnpm test:visual:docker`), which is where CI checks them, since fonts render
+      // differently on each.
+      name: 'visual',
+      testDir: 'tests/visual',
+      // Baselines are the still design: scroll-driven reveals would freeze half drawn.
+      use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
+    },
   ],
   webServer: {
     // Serves the built dist/ through the same Worker runtime as production, so

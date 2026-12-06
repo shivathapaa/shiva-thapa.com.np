@@ -1,6 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { SITE_PAGES } from './site-pages.ts';
 
 const PAGES = [...SITE_PAGES, '/_design', '/this-page-does-not-exist'];
@@ -16,6 +17,24 @@ async function axeViolations(page: Page) {
   return violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join(', ')}`);
 }
 
+/** Script elements a browser would run; JSON-LD stays, as data. */
+const EXECUTED_SCRIPT = /<script\b(?![^>]*\btype="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g;
+
+/**
+ * Serves the site's pages to `page` with their scripts removed: the page a reader without
+ * JavaScript gets. axe needs scripts itself, so it cannot run with JavaScript off. This is that
+ * page exactly because everything that needs a script hangs off `:root[data-js]`, which only the
+ * boot script sets; the site has no <noscript> and no `scripting` media query.
+ */
+async function withoutScripts(page: Page) {
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.continue();
+    const response = await route.fetch();
+    const body = (await response.text()).replace(EXECUTED_SCRIPT, '');
+    return route.fulfill({ response, body });
+  });
+}
+
 test.describe('accessibility', () => {
   for (const path of PAGES) {
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -26,6 +45,14 @@ test.describe('accessibility', () => {
         expect(await axeViolations(page)).toEqual([]);
       });
     }
+
+    test(`${path} has no axe violations without JavaScript`, async ({ page }) => {
+      await withoutScripts(page);
+      await page.goto(path);
+      await settle(page);
+      expect(await page.locator('html').getAttribute('data-js')).toBeNull();
+      expect(await axeViolations(page)).toEqual([]);
+    });
   }
 
   test('/_design has no axe violations at 360 px', async ({ page }) => {
@@ -200,21 +227,6 @@ test.describe('small screens', () => {
     await expect(note).toBeHidden();
     await page.getByRole('link', { name: 'Note 1' }).click();
     await expect(note).toBeVisible();
-  });
-});
-
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false, viewport: { width: 360, height: 760 } });
-
-  test('the menu still opens, without the theme and calendar switches', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Menu' }).click();
-    const sheet = page.getByRole('dialog', { name: 'Menu' });
-    await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole('link', { name: 'Writing' })).toBeVisible();
-    for (const name of ['Theme', 'Calendar']) {
-      await expect(sheet.getByRole('group', { name, includeHidden: true })).toBeHidden();
-    }
   });
 });
 

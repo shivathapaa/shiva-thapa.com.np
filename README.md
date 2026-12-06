@@ -11,9 +11,12 @@ Android and Kotlin Multiplatform engineer.
   the site is a fact in `src/content/facts.yaml` with a source and an as-of date.
 - Site guards (`guards/`) check the built HTML before anything ships: facts, numbers without a
   source, store links, private material, alt text, headings, outbound links, spelling, motion,
-  search metadata, stale numbers and published URLs.
+  search metadata, stale numbers, published URLs, the content security policy, page weight and
+  valid HTML.
 - After the build, `src/integrations/site-files.ts` draws each page's Open Graph card from the
-  page itself and writes the sitemap; they exist in `pnpm build` output, not in `pnpm dev`.
+  page itself, writes the sitemap, and writes the content security policy into `_headers` with
+  the hash of every inline script and style; they exist in `pnpm build` output, not in
+  `pnpm dev`.
 - `/_design` is the design-system specimen: type, colour (both themes, every product room),
   space, components and motion. Fonts are self-hosted subsets; see
   [src/assets/fonts/README.md](src/assets/fonts/README.md).
@@ -26,8 +29,11 @@ Versions are pinned in one place each and never repeated in docs:
   for local work.
 - pnpm: the `packageManager` version in `package.json`. Without a global install, run
   `npx pnpm@<that version> install`.
-- Optional: [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`). The
-  pre-commit hook uses it when it is installed.
+- Optional: [gitleaks](https://github.com/gitleaks/gitleaks) and
+  [actionlint](https://github.com/rhysd/actionlint) (`brew install gitleaks actionlint`); the
+  pre-commit hook uses them when they are installed. [lychee](https://lychee.cli.rs) for
+  `pnpm links` (`brew install lychee`). CI runs all three.
+- For the Linux visual baselines: Docker (Colima or Docker Desktop).
 - Only to rebuild the fonts: [uv](https://docs.astral.sh/uv/). The build script pins its own
   Python dependencies.
 
@@ -45,10 +51,16 @@ Versions are pinned in one place each and never repeated in docs:
 | `pnpm guard`    | Runs the site guards against `dist/`.                               |
 | `pnpm test:e2e` | Runs the browser tests (Playwright) against `pnpm preview`.         |
 | `pnpm verify`   | All of the above, in order. Run it before every commit you push.    |
+| `pnpm links`    | Checks the links inside the site, offline (needs lychee).           |
 
-Visual baselines live in `tests/visual/__screenshots__/`. After a deliberate design change,
-update them with `pnpm exec playwright test --project=visual --update-snapshots`. They are taken
-on macOS for now, so CI skips them.
+`pnpm test:e2e` runs four Playwright projects: `chromium` (everything), `reduced-motion` and
+`no-javascript` (every page with that setting), and `visual`. Every e2e test fails if the
+browser refuses anything under the content security policy.
+
+Visual baselines live in `tests/visual/__screenshots__/<platform>/`, since fonts render
+differently on each. After a deliberate design change, update both sets: the macOS one with
+`pnpm exec playwright test --project=visual --update-snapshots`, and the Linux one, which CI
+checks, with `pnpm test:visual:docker --update-snapshots` (Playwright's own Docker image).
 
 ## Privacy and publishing
 

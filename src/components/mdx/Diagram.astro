@@ -48,16 +48,17 @@ const labels = new Map(spec.nodes.map((node) => [node.id, node.name ?? node.labe
 // Wider than a phone can show legibly: below 1024 px it keeps its size and scrolls sideways
 // (a diagram needs both dimensions, WCAG 1.4.10); the text version below needs no scrolling.
 const wide = layout.width > WIDE;
+// A wide canvas is a named region a keyboard can scroll: a <section> with a label is one natively.
+const Canvas = wide ? 'section' : 'div';
 const outgoing = spec.nodes
   .map((node) => ({ node, edges: spec.edges.filter((edge) => edge.from === node.id) }))
   .filter(({ edges }) => edges.length > 0);
 ---
 
 <div class="diagram-block">
-  <div
+  <Canvas
     class:list={['canvas', { wide }]}
     tabindex={wide ? 0 : undefined}
-    role={wide ? 'region' : undefined}
     aria-label={wide ? `${title}, scrolls sideways` : undefined}
   >
     <svg
@@ -152,7 +153,7 @@ const outgoing = spec.nodes
         </g>
       ))}
     </svg>
-  </div>
+  </Canvas>
   <details>
     <summary>The diagram as text</summary>
     <ul role="list">

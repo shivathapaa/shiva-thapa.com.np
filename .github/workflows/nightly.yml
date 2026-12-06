@@ -1,0 +1,52 @@
+# Every night: the links to other sites, the freshness of facts and versions, and the app-ads.txt
+# that AdMob reads on the product sites. It changes and deploys nothing; when a check fails,
+# GitHub tells whoever last changed this schedule.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Facts and library versions are fresh
+        run: node guards/runner.ts --only freshness
+      - name: Links to other sites still answer
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml --root-dir ${{ github.workspace }}/dist 'dist/**/*.html'
+          jobSummary: true
+      - name: The product sites serve the same app-ads.txt
+        # Store listings point AdMob at the product sites; their lines must match this site's.
+        run: |
+          lines() { tr -d '\r' | grep -v '^[[:space:]]*#' | sed '/^[[:space:]]*$/d' | sort; }
+          expected=$(lines < public/app-ads.txt)
+          status=0
+          for host in nadira-music.web.app tallyo-tallyo.web.app; do
+            actual=$(curl --fail --silent --show-error --location --max-time 20 "https://$host/app-ads.txt" | lines)
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::https://$host/app-ads.txt differs from public/app-ads.txt"
+              diff <(echo "$expected") <(echo "$actual") || true
+              status=1
+            fi
+          done
+          exit "$status"

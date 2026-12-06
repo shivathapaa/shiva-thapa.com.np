@@ -1,6 +1,6 @@
-# Versions checked 2026-12-04 against GitHub releases and the Gradle Plugin Portal. The settings
-# plugin is the one to install; the project plugin is deprecated, and the Maven Central artifacts
-# are the plugin's own parts.
+# Versions are checked (verifiedOn) against GitHub releases and the Gradle Plugin Portal. The
+# settings plugin is the one to install; the project plugin is deprecated, and the Maven Central
+# artifacts are the plugin's own parts.
 name: Aalekh
 repository: https://github.com/shivathapaa/Aalekh
 docs: https://shivathapaa.github.io/Aalekh

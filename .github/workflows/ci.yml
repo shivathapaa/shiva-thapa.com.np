@@ -18,7 +18,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
     steps:
@@ -41,11 +41,57 @@ jobs:
           # requests from Dependabot and forks get no secrets: the digests are then skipped with
           # a warning, and every other guard still runs.
           DENYLIST_PEPPER: ${{ secrets.DENYLIST_PEPPER }}
+      - name: Links inside the site lead somewhere
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml --offline --root-dir ${{ github.workspace }}/dist 'dist/**/*.html'
+          jobSummary: true
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run test:e2e
+      # The visual project runs in its own job, in the Playwright image.
+      - run: pnpm exec playwright test --project=chromium --project=reduced-motion --project=no-javascript
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  visual:
+    # Screenshots render differently on every platform. The baselines in
+    # tests/visual/__screenshots__/linux are taken in Playwright's own image on arm64 (on a
+    # Mac, through scripts/visual-docker.ts), so they are checked in that image on an
+    # arm64 runner.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: node scripts/visual-docker.ts
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-differences
+          path: test-results/
+          retention-days: 7
+
+  workflows:
+    # The workflow files themselves: syntax, expressions, runner labels, and the shell in each step.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
+        with:
+          args: -color

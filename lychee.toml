@@ -1,0 +1,22 @@
+# Link checks with lychee. Pull requests check the links inside the site, offline against dist/
+# (ci.yml: --offline --root-dir); every night, the links to other sites as well (nightly.yml).
+
+# Pages are built as files, so /about is dist/about.html.
+fallback_extensions = ["html"]
+# A link to #section must find that id on its page.
+include_fragments = "full"
+
+no_progress = true
+max_concurrency = 8
+max_retries = 3
+timeout = 20
+
+exclude = [
+  # The site's own absolute URLs (canonical, Open Graph): their paths are checked offline, and the
+  # live site answers only once it is deployed.
+  '^https://shiva-thapa\.com\.np',
+  # These refuse scripted requests whatever the page (LinkedIn answers 999, Medium 403); the
+  # articles' dev.to copies are checked instead.
+  '^https://(?:[\w-]+\.)?linkedin\.com',
+  '^https://(?:[\w-]+\.)?medium\.com',
+]

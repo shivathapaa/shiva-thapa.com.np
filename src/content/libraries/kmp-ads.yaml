@@ -1,4 +1,4 @@
-# Versions checked 2026-12-04 against GitHub releases and Maven Central. The notes name the
+# Versions are checked (verifiedOn) against GitHub releases and Maven Central. The notes name the
 # source set each artifact belongs to, as the project's README sets it up.
 name: KMP-Ads
 repository: https://github.com/shivathapaa/KMP-Ads

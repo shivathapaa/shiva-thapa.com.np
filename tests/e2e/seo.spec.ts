@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { SITE_PAGES } from './site-pages.ts';
 
 const SITE = 'https://shiva-thapa.com.np';

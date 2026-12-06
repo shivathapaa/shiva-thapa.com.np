@@ -4,16 +4,20 @@
  * - an Open Graph card for every page search engines may index, at /og/<route>.png, showing the
  *   page's own heading and description (src/og/);
  * - the sitemap and its index, listing those same pages by their canonical URLs;
- * - the app icon and favicon.ico, drawn from public/favicon.svg.
+ * - the app icon and favicon.ico, drawn from public/favicon.svg;
+ * - the Content Security Policy in _headers, allowing by hash the inline scripts and styles the
+ *   pages hold (src/lib/csp.ts).
  *
- * Reading the built pages keeps one source for each title: nothing here repeats a page's words.
- * They exist only in `astro build` output, not in `astro dev`. seoCompleteness checks them.
+ * Reading the built pages keeps one source for each title: nothing here repeats a page's words,
+ * or lists a page's scripts. They exist only in `astro build` output, not in `astro dev`.
+ * seoCompleteness and contentSecurity check them.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { parse } from 'node-html-parser';
+import { contentSecurityPolicy, inlineCode, withPolicy } from '../lib/csp.ts';
 import { cardOf } from '../og/card.ts';
 import { icoFromPng, loadCardAssets, renderCard, renderIcon } from '../og/render.ts';
 import { SITEMAP_INDEX_PATH, SITEMAP_PATH, sitemapIndexXml, sitemapXml } from '../lib/sitemap.ts';
@@ -59,7 +63,8 @@ export function siteFiles(): AstroIntegration {
         const outDir = fileURLToPath(dir);
         const assets = await loadCardAssets(root);
         const canonicals: string[] = [];
-        for (const page of await builtPages(outDir)) {
+        const pages = await builtPages(outDir);
+        for (const page of pages) {
           const card = cardOf(page.html);
           if (!card) continue;
           await write(outDir, ogImagePath(page.route), await renderCard(card, assets));
@@ -80,7 +85,14 @@ export function siteFiles(): AstroIntegration {
           renderIcon(favicon, 180, { background: paper, margin: 0.18 }),
         );
         await write(outDir, '/favicon.ico', icoFromPng(renderIcon(favicon, 32), 32));
-        logger.info(`${canonicals.length} Open Graph cards, the sitemap and the app icons`);
+
+        // Every page, the 404 page and /_design included: one policy covers every response.
+        const headersFile = path.join(outDir, '_headers');
+        const policy = contentSecurityPolicy(pages.map((page) => inlineCode(page.html)));
+        await writeFile(headersFile, withPolicy(await readFile(headersFile, 'utf8'), policy));
+        logger.info(
+          `${canonicals.length} Open Graph cards, the sitemap, the app icons and the content security policy`,
+        );
       },
     },
   };

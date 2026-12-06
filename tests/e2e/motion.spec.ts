@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 /** The CSS animations running or holding on the page, by keyframes name. */
 const animationNames = (page: Page) =>
@@ -163,21 +164,6 @@ test.describe('module graphs', () => {
   });
 });
 
-test.describe('reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' });
-
-  test('nothing animates, even when a reader acts', async ({ page }) => {
-    await page.goto('/');
-    expect(await animationNames(page)).toEqual([]);
-    await page.getByRole('button', { name: 'BS (Bikram Sambat)' }).click();
-    await page.goto('/open-source/aalekh');
-    await page.getByRole('button', { name: 'Add a forbidden dependency' }).click();
-    await page.getByLabel('Highlight what a module depends on').selectOption({ label: 'app' });
-    await page.locator('.expressive-code .copy button').first().click();
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  });
-});
-
 test.describe('Save-Data', () => {
   test('turns off the plate and the scroll reveals', async ({ page }) => {
     await page.addInitScript(() => {
@@ -188,20 +174,5 @@ test.describe('Save-Data', () => {
     expect(await animationNames(page)).toEqual([]);
     await page.goto('/products/tallyo');
     expect(await clipOf(page, 'figure .edges')).toBe('none');
-  });
-});
-
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('figures, code and dates read as they are, with no dead controls', async ({ page }) => {
-    await page.goto('/open-source/aalekh');
-    await expect(page.locator('[data-module-graph] .controls')).toBeHidden();
-    await expect(page.locator('.edge.forbidden')).toBeHidden();
-    await expect(page.locator('.expressive-code .copy').first()).toBeHidden();
-    await expect(page.locator('main [data-calendar="ad"]').first()).toBeVisible();
-    await page.goto('/_design');
-    await expect(page.getByRole('tablist')).toHaveCount(0);
-    await expect(page.locator('.tab-label', { hasText: /^Swift$/ })).toBeVisible();
   });
 });

@@ -1,4 +1,4 @@
-# Versions checked 2026-12-04 against GitHub releases and Maven Central.
+# Versions are checked (verifiedOn) against GitHub releases and Maven Central.
 name: KMP-Logger
 repository: https://github.com/shivathapaa/KMP-Logger
 docs: https://shivathapaa.github.io/KMP-Logger
