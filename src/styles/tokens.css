@@ -192,4 +192,49 @@
     --focus: var(--accent);
     --brand-gradient: linear-gradient(90deg, #f26b3a, #e13463, #c41a92, #6c1aa1);
   }
+
+  /* Fallback faces for Linux and ChromeOS. The Astro Fonts API sizes each family's fallback to
+     Times New Roman, Courier New or Arial, which Linux lacks, so text there first painted in an
+     unadjusted system font and jumped when the web fonts arrived. Liberation (Linux) and Tinos,
+     Cousine and Arimo (ChromeOS) share those fonts' metrics, so these faces repeat the generated
+     overrides; astro.config.ts lists each one after Astro's own. After a font rebuild, copy the
+     new values from the built "fallback:" faces: the font-swap test in tests/e2e/design.spec.ts,
+     run on Linux in CI, fails when they drift. */
+  @font-face {
+    font-family: 'Literata Linux Fallback';
+    src:
+      local('Liberation Serif'), local('LiberationSerif'), local('Tinos'), local('Tinos-Regular');
+    size-adjust: 118.1538%;
+    ascent-override: 99.6159%;
+    descent-override: 26.0677%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'Literata Display Linux Fallback';
+    src:
+      local('Liberation Serif'), local('LiberationSerif'), local('Tinos'), local('Tinos-Regular');
+    size-adjust: 117.9077%;
+    ascent-override: 99.8239%;
+    descent-override: 26.1221%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'JetBrains Mono Linux Fallback';
+    src:
+      local('Liberation Mono'), local('LiberationMono'), local('Cousine'), local('Cousine-Regular');
+    size-adjust: 99.9837%;
+    ascent-override: 102.0166%;
+    descent-override: 30.0049%;
+  }
+
+  @font-face {
+    font-family: 'Anek Latin Linux Fallback';
+    src: local('Liberation Sans'), local('LiberationSans'), local('Arimo'), local('Arimo-Regular');
+    size-adjust: 94.9976%;
+    ascent-override: 94.7392%;
+    descent-override: 21.0532%;
+    line-gap-override: 0%;
+  }
 }

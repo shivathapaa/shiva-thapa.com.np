@@ -57,12 +57,15 @@ export default defineConfig({
   // Self-hosted static subsets (src/assets/fonts/README.md). Each Latin-extended family has no
   // fallbacks of its own: tokens.css lists it before the matching Latin family, and its
   // unicode-range means its files download only on a page that uses those characters.
+  // A Latin family's fallbacks end in a generic family, from which Astro draws a face sized to
+  // Times New Roman, Courier New or Arial. Linux has none of those, so each "Linux Fallback"
+  // family (tokens.css) comes before the generic and does the same with their Liberation twins.
   fonts: [
     {
       provider: fontProviders.local(),
       name: 'Literata',
       cssVariable: '--font-literata',
-      fallbacks: ['serif'],
+      fallbacks: ['Literata Linux Fallback', 'serif'],
       options: { variants: variants(TEXT_FACES, 'latin') },
     },
     {
@@ -76,7 +79,7 @@ export default defineConfig({
       provider: fontProviders.local(),
       name: 'Literata Display',
       cssVariable: '--font-literata-display',
-      fallbacks: ['serif'],
+      fallbacks: ['Literata Display Linux Fallback', 'serif'],
       options: { variants: variants(DISPLAY_FACES, 'latin') },
     },
     {
@@ -90,14 +93,14 @@ export default defineConfig({
       provider: fontProviders.local(),
       name: 'JetBrains Mono',
       cssVariable: '--font-jetbrains-mono',
-      fallbacks: ['monospace'],
+      fallbacks: ['JetBrains Mono Linux Fallback', 'monospace'],
       options: { variants: variants(['jetbrains-mono-400'], 'latin') },
     },
     {
       provider: fontProviders.local(),
       name: 'Anek Latin',
       cssVariable: '--font-anek-latin',
-      fallbacks: ['sans-serif'],
+      fallbacks: ['Anek Latin Linux Fallback', 'sans-serif'],
       options: { variants: variants(['anek-latin-500'], 'latin') },
     },
   ],
