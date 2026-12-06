@@ -13,6 +13,11 @@ updates:
         dependency-type: production
       tooling:
         dependency-type: development
+    ignore:
+      # astro check refuses a TypeScript major it does not support yet, which fails every check
+      # run. Take TypeScript majors by hand, once astro check supports them.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
