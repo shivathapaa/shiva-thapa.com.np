@@ -273,6 +273,13 @@ describe('Project', () => {
     expect(
       issues(Project.safeParse({ ...work, repository: 'https://github.com/a/b' })),
     ).not.toEqual([]);
+    expect(Project.parse(work)).toMatchObject({ fieldTechnology: false });
+    expect(Project.parse({ ...work, fieldTechnology: true })).toMatchObject({
+      fieldTechnology: true,
+    });
+    expect(Project.safeParse({ ...work, fieldTechnology: 'yes' }).success).toBe(false);
+    expect(Project.safeParse({ ...work, sharedPage: 'field-apps' }).success).toBe(true);
+    expect(Project.safeParse({ ...work, sharedPage: 'elsewhere' }).success).toBe(false);
     const archive = {
       kind: 'archive',
       title: 'T',
@@ -285,6 +292,7 @@ describe('Project', () => {
     expect(Project.safeParse({ ...archive, repository: 'http://github.com/a/b' }).success).toBe(
       false,
     );
+    expect(Project.safeParse({ ...archive, fieldTechnology: true }).success).toBe(false);
   });
 });
 

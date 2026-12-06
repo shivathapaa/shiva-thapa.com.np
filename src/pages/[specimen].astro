@@ -457,7 +457,7 @@ const SAMPLE_GRAPH: DiagramSpec = {
       <Rule strong />
 
       <h3 class="part-heading">Index</h3>
-      <IndexList label="Specimen rows" heads={{ kind: 'kind', status: 'status' }}>
+      <IndexList label="Specimen rows" heads={{ kind: 'kind', status: 'status' }} filter="Products">
         <IndexRow
           number={1}
           title="Nadira"
@@ -465,6 +465,7 @@ const SAMPLE_GRAPH: DiagramSpec = {
           summary="Offline music player"
           kind="product"
           status="coming soon"
+          matchesFilter
         />
         <IndexRow
           number={2}
@@ -481,6 +482,7 @@ const SAMPLE_GRAPH: DiagramSpec = {
           summary="A family of apps from one monorepo"
           kind="product"
           status="live"
+          matchesFilter
         />
         <IndexRow
           number={4}

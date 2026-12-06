@@ -2,18 +2,21 @@
 /**
  * /work/<id>: a case study of work at Pathway. Rendered once its MDX has a body; the rail comes
  * from the frontmatter, and the role carries its evidence: verified by records, or as I state it.
+ * Work on a shared page (`sharedPage`) is a section there instead (/work/field-apps).
  */
 import { getCollection, render } from 'astro:content';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import { MDX_COMPONENTS } from '../../components/mdx/components.ts';
 import { formatSpan } from '../../lib/dates.ts';
-import { hasPage, WORK_STATUS } from '../../lib/projects.ts';
+import { hasPage, projectPath, WORK_STATUS } from '../../lib/projects.ts';
 import { writing } from '../../lib/site-content.ts';
 import { writingAbout } from '../../lib/writing.ts';
 
 export async function getStaticPaths() {
   const entries = await getCollection('projects', ({ data }) => data.kind === 'work');
-  return entries.filter(hasPage).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return entries
+    .filter((entry) => hasPage(entry) && projectPath(entry.id, entry.data) === `/work/${entry.id}`)
+    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;

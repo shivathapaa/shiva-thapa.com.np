@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { SITE_PAGES } from './site-pages.ts';
 
@@ -55,4 +56,76 @@ test('a row without a page of its own is plain text, not a link', async ({ page 
   await page.goto('/archive');
   const row = page.locator('li', { hasText: 'Waste detection and recognition' });
   await expect(row.getByRole('link')).toHaveCount(0);
+});
+
+test('the smaller field apps share a page, and their rows lead to their sections', async ({
+  page,
+}) => {
+  await page.goto('/work');
+  const sections = [
+    ['GeoKrishi PGS', 'geokrishi-pgs'],
+    ['Livelihood-restoration survey', 'lrp-data-collection'],
+    ['The Green Intelligence', 'green-intelligence'],
+  ] as const;
+  for (const [title, id] of sections) {
+    await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute(
+      'href',
+      `/work/field-apps#${id}`,
+    );
+  }
+  await page.getByRole('link', { name: 'Livelihood-restoration survey', exact: true }).click();
+  await expect(page).toHaveURL(/\/work\/field-apps#lrp-data-collection$/);
+  const heading = page.getByRole('heading', { level: 2, name: 'Livelihood-restoration survey' });
+  await expect(heading).toBeInViewport();
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(
+    sections.map(([title]) => title),
+  );
+});
+
+test.describe('the Field technology filter on /work', () => {
+  const visibleRows = (page: Page) =>
+    page
+      .getByRole('list', { name: 'Work' })
+      .locator(':scope > li')
+      .evaluateAll((rows) =>
+        rows
+          .filter((row) => row.checkVisibility())
+          .map((row) => row.textContent?.replaceAll(/\s+/g, ' ').trim().slice(0, 24)),
+      );
+
+  test('keeps the apps made for the field, with their numbers', async ({ page }) => {
+    await page.goto('/work');
+    const group = page.getByRole('group', { name: 'Show' });
+    await expect(group.getByRole('radio', { name: 'All' })).toBeChecked();
+    expect(await visibleRows(page)).toHaveLength(5);
+
+    await group.getByText('Field technology').click();
+    await expect(group.getByRole('radio', { name: 'Field technology' })).toBeChecked();
+    expect(await visibleRows(page)).toEqual([
+      '01 GeoKrishi Farm Led th',
+      '02 GeoKrishi PGS A Parti',
+      '03 Livelihood-restoratio',
+      '05 The Green Intelligenc',
+    ]);
+    await expect(page.getByRole('listitem').filter({ hasText: 'Trip Turbo' })).toBeHidden();
+    await expect(page.getByRole('list', { name: 'Work' }).getByRole('listitem')).toHaveCount(4);
+  });
+
+  test('is one stop on the keyboard, and arrows change it', async ({ page }) => {
+    await page.goto('/work');
+    const all = page.getByRole('radio', { name: 'All' });
+    await all.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('radio', { name: 'Field technology' })).toBeFocused();
+    await expect(page.getByRole('radio', { name: 'Field technology' })).toBeChecked();
+    expect(await visibleRows(page)).toHaveLength(4);
+    // The ring is drawn round the choice, not left off.
+    const ring = await page
+      .locator('.option', { hasText: 'Field technology' })
+      .evaluate((option) => getComputedStyle(option).outlineStyle);
+    expect(ring).toBe('solid');
+    await page.keyboard.press('ArrowLeft');
+    await expect(all).toBeChecked();
+    expect(await visibleRows(page)).toHaveLength(5);
+  });
 });

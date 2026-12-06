@@ -80,6 +80,7 @@ const content = {
         role: 'R',
         claim: 'verified',
         status: 'live',
+        fieldTechnology: false,
         availability: [
           {
             platform: 'ios',

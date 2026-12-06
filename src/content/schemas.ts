@@ -492,6 +492,12 @@ export const Project = z
       /** `owner-attested` where no record proves the role; the page says so. */
       claim: z.enum(['verified', 'owner-attested']),
       status: z.enum(['live', 'releasing-soon', 'pilot', 'unreleased']),
+      /** Made for people at work outside an office (farmers, survey teams, inspectors), often
+       * without a network: /work's "Field technology" filter keeps these. */
+      fieldTechnology: z.boolean().default(false),
+      /** A page this work shares with other work, as one section of it: `field-apps` puts its
+       * story on /work/field-apps. Without it, an entry with a body gets a page of its own. */
+      sharedPage: z.enum(['field-apps']).optional(),
       /** The app's public store listings, if it has any (the employer's, not mine). */
       availability: z
         .array(Availability)

@@ -27,13 +27,17 @@ const image = `mcr.microsoft.com/playwright:v${playwright}-noble`;
 const test = ['pnpm', 'exec', 'playwright', 'test', '--project=visual', ...process.argv.slice(2)];
 const linux = process.platform === 'linux';
 const pnpm = `npx --yes ${packageManager}`;
+// The command runs through bash -c: each argument is quoted, so `-g "specimen part: index"`
+// stays one pattern instead of three words.
+const quoted = (argument: string) => `'${argument.replaceAll("'", `'\\''`)}'`;
+const run = `${pnpm} ${test.slice(1).map(quoted).join(' ')}`;
 
 const script = linux
-  ? `${pnpm} ${test.slice(1).join(' ')}`
+  ? run
   : [
       `${pnpm} install --frozen-lockfile --ignore-scripts --store-dir /pnpm-store`,
       `${pnpm} rebuild esbuild workerd`,
-      `${pnpm} ${test.slice(1).join(' ')}`,
+      run,
     ].join(' && ');
 
 const args = [

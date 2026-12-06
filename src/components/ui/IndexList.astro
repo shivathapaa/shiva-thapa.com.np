@@ -4,17 +4,41 @@
  * line up across rows (each row is a subgrid). Rows are <IndexRow>. The optional column heads are
  * for the eye; every row states its own kind and status. `stacked` keeps each summary under its
  * title at every width, for titles too long to share a line (articles).
+ *
+ * `filter` names one way to narrow the list besides "All": choosing it keeps only the rows marked
+ * `matchesFilter`. The choice is a pair of radio buttons that CSS answers (`:has()`), so it works
+ * without JavaScript; where `:has()` is not supported the pair is not shown, and the list stays
+ * whole. Rows keep their numbers when the list is narrowed, as a catalogue's do.
  */
 interface Props {
   label: string;
   heads?: { kind: string; status: string };
   stacked?: boolean;
+  /** The narrower choice's name: "Field technology". */
+  filter?: string | undefined;
 }
 
-const { label, heads, stacked = false } = Astro.props;
+const { label, heads, stacked = false, filter } = Astro.props;
+// One radio group per list; a page names its lists differently.
+const group = `${label.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}-filter`;
 ---
 
 <div class="index" data-stacked={stacked ? '' : undefined}>
+  {filter && (
+    <fieldset class="filter">
+      <legend class="filter-legend">Show</legend>
+      <span class="options">
+        <label class="option">
+          <input type="radio" name={group} value="all" checked data-css-only />
+          All
+        </label>
+        <label class="option">
+          <input type="radio" name={group} value="filter" data-css-only data-narrows />
+          {filter}
+        </label>
+      </span>
+    </fieldset>
+  )}
   {heads && (
     <div class="heads" aria-hidden="true">
       <span class="head-kind">{heads.kind}</span>
@@ -55,6 +79,108 @@ const { label, heads, stacked = false } = Astro.props;
 
     .head-status {
       grid-column: status;
+    }
+
+    /* Shown only where the browser can answer it; a choice that did nothing would mislead. */
+    .filter {
+      display: none;
+      grid-column: 1 / -1;
+      min-inline-size: 0;
+      margin: 0 0 var(--space-16);
+      padding: 0;
+      border: 0;
+    }
+
+    @supports selector(:has(*)) {
+      .filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-8) var(--space-12);
+      }
+
+      .index:has([data-narrows]:checked) .rows > :global(:not([data-matches-filter])) {
+        display: none;
+      }
+    }
+
+    /* Floated, the legend is laid out with the choices instead of on the fieldset's border. */
+    .filter-legend {
+      float: inline-start;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      color: var(--ink-3);
+    }
+
+    .options {
+      display: inline-flex;
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-control);
+    }
+
+    .option {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+      padding-inline: var(--space-8);
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+      line-height: var(--leading-interface);
+      cursor: pointer;
+    }
+
+    .option + .option {
+      border-inline-start: var(--rule-width) solid var(--rule-strong);
+    }
+
+    /* The radio is the whole choice's hit area; the label is what shows. */
+    .option input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .option input:focus-visible {
+      outline: none;
+    }
+
+    .option:has(input:focus-visible) {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+
+    .option:has(input:checked) {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    @media (hover: hover) {
+      .option:has(input:not(:checked)):hover {
+        color: var(--ink);
+      }
+    }
+
+    @media (pointer: coarse) {
+      .option {
+        min-block-size: var(--target-touch);
+      }
+    }
+
+    @media (forced-colors: active) {
+      .option:has(input:checked) {
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+
+    @media print {
+      .filter {
+        display: none;
+      }
     }
 
     @media (width >= 768px) {

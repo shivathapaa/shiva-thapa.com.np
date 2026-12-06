@@ -17,6 +17,7 @@
 /products
 /products/tallyo
 /work
+/work/field-apps
 /work/geokrishi-farm
 /writing
 /writing/series/kmp-networking-in-production

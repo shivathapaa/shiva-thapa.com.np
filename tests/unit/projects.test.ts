@@ -4,6 +4,7 @@ import {
   byRecency,
   hasPage,
   inOrder,
+  isFieldTechnology,
   pageOf,
   period,
   projectId,
@@ -22,6 +23,7 @@ const work: Project = {
   role: 'Lead',
   claim: 'verified',
   status: 'live',
+  fieldTechnology: true,
   availability: [],
 };
 const library: Project = {
@@ -89,6 +91,15 @@ describe('projectId and projectPath', () => {
     expect(projectPath('tallyo', { ...product, product: 'tallyo' })).toBe('/products/tallyo');
     expect(projectPath('android-music-player', archive)).toBeUndefined();
   });
+
+  it('puts work on a shared page in a section of it', () => {
+    const shared = { ...work, sharedPage: 'field-apps' as const };
+    expect(projectPath('lrp-data-collection', shared)).toBe('/work/field-apps#lrp-data-collection');
+    expect(pageOf(entry('lrp-data-collection', shared, 'The survey.'))).toBe(
+      '/work/field-apps#lrp-data-collection',
+    );
+    expect(pageOf(entry('lrp-data-collection', shared))).toBeUndefined();
+  });
 });
 
 describe('hasPage', () => {
@@ -102,6 +113,14 @@ describe('hasPage', () => {
 
   it('never gives an archive entry a page', () => {
     expect(hasPage(entry('android-music-player', archive, 'Notes.'))).toBe(false);
+  });
+});
+
+describe('isFieldTechnology', () => {
+  it('keeps work marked as made for the field, and nothing else', () => {
+    expect(isFieldTechnology(work)).toBe(true);
+    expect(isFieldTechnology({ ...work, fieldTechnology: false })).toBe(false);
+    expect(isFieldTechnology(library)).toBe(false);
   });
 });
 

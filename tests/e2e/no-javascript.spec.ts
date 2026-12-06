@@ -40,7 +40,9 @@ for (const path of [...SITE_PAGES, '/_design', '/this-page-does-not-exist']) {
           .filter(
             (control) =>
               control.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
-              !control.matches('button[popovertarget], button[commandfor]') &&
+              // Answered by the browser: a popover, a command, or a radio CSS reads (:has()),
+              // like the work filter (tested below).
+              !control.matches('button[popovertarget], button[commandfor], input[data-css-only]') &&
               // The design specimen's samples show what a control looks like, and do nothing.
               !control.closest('[data-sample]'),
           )
@@ -85,4 +87,15 @@ test('figures, code and dates read as they are, with no dead controls', async ({
   await page.goto('/_design');
   await expect(page.getByRole('tablist')).toHaveCount(0);
   await expect(page.locator('.tab-label', { hasText: /^Swift$/ })).toBeVisible();
+});
+
+test('the work filter narrows the list without a script', async ({ page }) => {
+  await page.goto('/work');
+  const work = page.getByRole('list', { name: 'Work' });
+  await expect(work.getByRole('listitem')).toHaveCount(5);
+  await page.getByRole('group', { name: 'Show' }).getByText('Field technology').click();
+  await expect(work.getByRole('listitem')).toHaveCount(4);
+  await expect(work.getByRole('listitem').filter({ hasText: 'Trip Turbo' })).toHaveCount(0);
+  await page.getByRole('group', { name: 'Show' }).getByText('All', { exact: true }).click();
+  await expect(work.getByRole('listitem')).toHaveCount(5);
 });

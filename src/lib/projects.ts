@@ -17,12 +17,13 @@ export function projectId(entry: string): string {
 
 /**
  * Where a project's page lives, once it has one. Nadira has its own namespace, kept for its
- * architecture, changelog and docs; archive entries never get a page.
+ * architecture, changelog and docs; work on a shared page is a section of it, under its id;
+ * archive entries never get a page.
  */
 export function projectPath(id: string, project: Project): string | undefined {
   switch (project.kind) {
     case 'work':
-      return `/work/${id}`;
+      return project.sharedPage === undefined ? `/work/${id}` : `/work/${project.sharedPage}#${id}`;
     case 'product':
       return id === 'nadira' ? '/nadira' : `/products/${id}`;
     case 'library':
@@ -59,6 +60,11 @@ export const WORK_STATUS: Readonly<Record<Extract<Project, { kind: 'work' }>['st
   pilot: 'pilot',
   unreleased: 'not yet released',
 };
+
+/** Work made for people outside an office, often without a network: /work's filter keeps it. */
+export function isFieldTechnology(project: Project): boolean {
+  return project.kind === 'work' && project.fieldTechnology;
+}
 
 /** "2024 – now", "2021 – 2023", "2026": the years a project ran. */
 export function period(project: Pick<Project, 'start' | 'end'>, ongoing = false): string {

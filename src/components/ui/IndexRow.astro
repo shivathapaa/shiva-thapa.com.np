@@ -4,7 +4,8 @@
  * hit area covers the whole row; on phones the row folds to two lines. `data-morph` lets the
  * title travel into the next page's heading (the boot script names both ends; motion.css runs the
  * view transition). A row whose `href` leaves
- * the site ends in ↗; a row without one (no page yet) is plain text.
+ * the site ends in ↗; a row without one (no page yet) is plain text. `matchesFilter` keeps the
+ * row when the reader narrows its list (<IndexList filter>).
  */
 import { isExternalUrl } from '../../lib/urls.ts';
 
@@ -18,20 +19,24 @@ interface Props {
   /** Says why the title and summary are someone's published words (an article's title and
    * subtitle), which the guards leave as they are (nakedMetrics). */
   quoted?: string | undefined;
+  /** Stays when the list is narrowed to its filter. */
+  matchesFilter?: boolean | undefined;
 }
 
-const { number, title, href, summary, kind, status, quoted } = Astro.props;
+const { number, title, href, summary, kind, status, quoted, matchesFilter = false } = Astro.props;
 const external = href !== undefined && isExternalUrl(href);
+// The title travels into the next page's h1; a link to a section of a page lands below its h1.
+const morphs = href !== undefined && !external && !href.includes('#');
 ---
 
-<li class="row">
+<li class="row" data-matches-filter={matchesFilter ? '' : undefined}>
   <span class="number">{String(number).padStart(2, '0')}</span>
   {href === undefined ? (
     <span class="title" data-metric-exempt={quoted}>
       {title}
     </span>
   ) : (
-    <a class="title" href={href} data-morph={external ? undefined : ''} data-metric-exempt={quoted}>
+    <a class="title" href={href} data-morph={morphs ? '' : undefined} data-metric-exempt={quoted}>
       {title}
     </a>
   )}

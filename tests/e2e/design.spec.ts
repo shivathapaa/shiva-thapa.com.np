@@ -55,6 +55,18 @@ test.describe('accessibility', () => {
     });
   }
 
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`/work has no axe violations with the list narrowed (${colorScheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/work');
+      await page.getByRole('radio', { name: 'Field technology' }).check();
+      await settle(page);
+      expect(await axeViolations(page)).toEqual([]);
+    });
+  }
+
   test('/_design has no axe violations at 360 px', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 760 });
     await page.goto('/_design');

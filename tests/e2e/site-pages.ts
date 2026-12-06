@@ -2,6 +2,7 @@
 export const SITE_PAGES = [
   '/',
   '/work',
+  '/work/field-apps',
   '/work/geokrishi-farm',
   '/products',
   '/products/tallyo',

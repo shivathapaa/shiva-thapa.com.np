@@ -1,13 +1,14 @@
 ---
 /**
  * /work: what I built at Pathway, for the company and its clients. GeoKrishi Farm leads; the rest
- * follow newest first. A row links once its case study exists.
+ * follow newest first. A row links once its case study exists. "Field technology" narrows the list
+ * to the apps made for work outside an office.
  */
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
 import IndexList from '../components/ui/IndexList.astro';
 import IndexRow from '../components/ui/IndexRow.astro';
-import { byRecency, rowOf } from '../lib/projects.ts';
+import { byRecency, isFieldTechnology, rowOf } from '../lib/projects.ts';
 import { projects, rowContext } from '../lib/site-content.ts';
 
 const [work, context] = await Promise.all([projects('work'), rowContext()]);
@@ -24,9 +25,13 @@ const rows = [...lead, ...byRecency(work.filter((entry) => entry.id !== 'geokris
     lead="What I’ve built at Pathway Technologies since 2024: apps for farmers, field teams, and travelers, several of them made to keep working without a network."
   />
   <div class="frame">
-    <IndexList label="Work" heads={{ kind: 'for', status: 'status' }}>
+    <IndexList label="Work" heads={{ kind: 'for', status: 'status' }} filter="Field technology">
       {rows.map((entry, index) => (
-        <IndexRow number={index + 1} {...rowOf(entry, context)} />
+        <IndexRow
+          number={index + 1}
+          {...rowOf(entry, context)}
+          matchesFilter={isFieldTechnology(entry.data)}
+        />
       ))}
     </IndexList>
     <p class="measure note">
