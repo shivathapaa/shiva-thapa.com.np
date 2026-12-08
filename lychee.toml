@@ -19,4 +19,7 @@ exclude = [
   # articles' dev.to copies are checked instead.
   '^https://(?:[\w-]+\.)?linkedin\.com',
   '^https://(?:[\w-]+\.)?medium\.com',
+  # npm's website answers 403 too; the packages themselves are read from the npm registry every
+  # week (registry-sync.yml).
+  '^https://(?:www\.)?npmjs\.com',
 ]
