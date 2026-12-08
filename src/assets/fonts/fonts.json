@@ -1,13 +1,13 @@
 {
   "generatedBy": "scripts/local/fonts/build.py",
   "sources": {
-    "literata": {
-      "url": "https://raw.githubusercontent.com/google/fonts/4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9/ofl/literata/Literata%5Bopsz%2Cwght%5D.ttf",
-      "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
+    "archivo": {
+      "url": "https://raw.githubusercontent.com/google/fonts/6c70c829f09ea345d3590406693220ea35c6553f/ofl/archivo/Archivo%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053"
     },
-    "literata-italic": {
-      "url": "https://raw.githubusercontent.com/google/fonts/4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9/ofl/literata/Literata-Italic%5Bopsz%2Cwght%5D.ttf",
-      "sha256": "d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465"
+    "archivo-italic": {
+      "url": "https://raw.githubusercontent.com/google/fonts/6c70c829f09ea345d3590406693220ea35c6553f/ofl/archivo/Archivo-Italic%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "305d13b4eb80e62f7d517f78d7c045250d977552a420f2dbed906f314e761305"
     },
     "jetbrains-mono": {
       "url": "https://raw.githubusercontent.com/google/fonts/5b2a790a0441798066e4271b1052c4aa2237eeee/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
@@ -17,9 +17,9 @@
       "url": "https://raw.githubusercontent.com/google/fonts/673cc20cec5ac8a46aa08e0f91c0dcd34db48f34/ofl/aneklatin/AnekLatin%5Bwdth%2Cwght%5D.ttf",
       "sha256": "ef7077abf2166add6ab6a64b4a4a4407859bf4f9e5b9058b51ac01ada136b295"
     },
-    "tiro-devanagari-hindi": {
-      "url": "https://raw.githubusercontent.com/google/fonts/5e7909eefbbef4c2b8dcd09c25b4349f01215b88/ofl/tirodevanagarihindi/TiroDevanagariHindi-Regular.ttf",
-      "sha256": "d2abcb4d352f0bfab91632df5d9c8173882073c182e662fa731a5a738e6681d7"
+    "noto-sans-devanagari": {
+      "url": "https://raw.githubusercontent.com/google/fonts/2bc5d431b584d89e646214bf6cfa75494e76ceea/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e"
     }
   },
   "unicodeRanges": {
@@ -58,76 +58,49 @@
   },
   "files": [
     {
-      "file": "literata/literata-text-400.woff2",
-      "face": "literata-text-400",
+      "file": "archivo/archivo-expanded-700.woff2",
+      "face": "archivo-expanded-700",
+      "weight": 700,
+      "style": "normal",
+      "subset": "latin",
+      "glyphs": 278,
+      "bytes": 12664
+    },
+    {
+      "file": "archivo/archivo-400.woff2",
+      "face": "archivo-400",
       "weight": 400,
       "style": "normal",
       "subset": "latin",
-      "glyphs": 417,
-      "bytes": 28152
+      "glyphs": 318,
+      "bytes": 13724
     },
     {
-      "file": "literata/literata-text-400-ext.woff2",
-      "face": "literata-text-400",
+      "file": "archivo/archivo-400-ext.woff2",
+      "face": "archivo-400",
       "weight": 400,
       "style": "normal",
       "subset": "latin-ext",
-      "glyphs": 684,
-      "bytes": 20264
+      "glyphs": 405,
+      "bytes": 13936
     },
     {
-      "file": "literata/literata-text-400-italic.woff2",
-      "face": "literata-text-400-italic",
+      "file": "archivo/archivo-400-italic.woff2",
+      "face": "archivo-400-italic",
       "weight": 400,
       "style": "italic",
       "subset": "latin",
-      "glyphs": 411,
-      "bytes": 28020
+      "glyphs": 318,
+      "bytes": 14884
     },
     {
-      "file": "literata/literata-text-400-italic-ext.woff2",
-      "face": "literata-text-400-italic",
-      "weight": 400,
-      "style": "italic",
-      "subset": "latin-ext",
-      "glyphs": 685,
-      "bytes": 20500
-    },
-    {
-      "file": "literata/literata-text-600.woff2",
-      "face": "literata-text-600",
+      "file": "archivo/archivo-600.woff2",
+      "face": "archivo-600",
       "weight": 600,
       "style": "normal",
       "subset": "latin",
-      "glyphs": 417,
-      "bytes": 29496
-    },
-    {
-      "file": "literata/literata-text-600-ext.woff2",
-      "face": "literata-text-600",
-      "weight": 600,
-      "style": "normal",
-      "subset": "latin-ext",
-      "glyphs": 684,
-      "bytes": 20980
-    },
-    {
-      "file": "literata/literata-display-500.woff2",
-      "face": "literata-display-500",
-      "weight": 500,
-      "style": "normal",
-      "subset": "latin",
-      "glyphs": 284,
-      "bytes": 20192
-    },
-    {
-      "file": "literata/literata-display-500-ext.woff2",
-      "face": "literata-display-500",
-      "weight": 500,
-      "style": "normal",
-      "subset": "latin-ext",
-      "glyphs": 472,
-      "bytes": 15364
+      "glyphs": 318,
+      "bytes": 12844
     },
     {
       "file": "jetbrains-mono/jetbrains-mono-400.woff2",

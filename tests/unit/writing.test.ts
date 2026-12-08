@@ -4,7 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../guards/lib/content.ts';
 import type { ExternalArticle, Series } from '../../src/content/schemas.ts';
 import { projectId } from '../../src/lib/projects.ts';
-import { byYear, seriesParts, writingAbout, writingIndex } from '../../src/lib/writing.ts';
+import {
+  byTheme,
+  byYear,
+  featured,
+  seriesParts,
+  WRITING_THEMES,
+  writingAbout,
+  writingIndex,
+} from '../../src/lib/writing.ts';
 
 const series = new Map<string, Series>([['kmp', { title: 'KMP in Production' }]]);
 const external = (publishedAt: string, title: string, part?: number): ExternalArticle => ({
@@ -14,6 +22,9 @@ const external = (publishedAt: string, title: string, part?: number): ExternalAr
   url: `https://dev.to/a/${title.toLowerCase()}`,
   alsoOn: [],
   projects: title === 'About Aalekh' ? ['aalekh'] : [],
+  theme: title === 'Old' ? 'earlier-android' : 'kotlin-multiplatform-in-production',
+  ...(title === 'Two' ? { featured: 1, summary: 'The second part, first in line.' } : {}),
+  ...(title === 'One' ? { featured: 2 } : {}),
   ...(part === undefined ? {} : { series: { id: 'kmp', part } }),
 });
 
@@ -84,5 +95,30 @@ describe('writingAbout', () => {
       for (const project of article.projects)
         expect(ids, `${id} names ${project}`).toContain(project);
     }
+  });
+});
+
+describe('featured and byTheme', () => {
+  it('puts the featured articles in their places', () => {
+    expect(featured(entries).map((entry) => entry.title)).toEqual(['Two', 'One']);
+    expect(featured(entries)[0]?.summary).toBe('The second part, first in line.');
+  });
+
+  it('groups by theme in the order /writing shows them, leaving out empty themes', () => {
+    expect(
+      byTheme(entries).map((theme) => [theme.id, theme.entries.map((entry) => entry.title)]),
+    ).toEqual([
+      ['kotlin-multiplatform-in-production', ['Two', 'One']],
+      ['earlier-android', ['Old']],
+    ]);
+  });
+
+  it('files every committed article under a theme, and gives each theme articles', () => {
+    const content = loadContent(path.resolve(import.meta.dirname, '../..'));
+    const all = writingIndex([], content.externalArticles, content.series);
+    const grouped = byTheme(all);
+    expect(grouped.map((theme) => theme.id)).toEqual(WRITING_THEMES.map((theme) => theme.id));
+    expect(grouped.flatMap((theme) => theme.entries)).toHaveLength(all.length);
+    expect(featured(all).map((entry) => entry.featured)).toEqual([1, 2, 3, 4, 5]);
   });
 });

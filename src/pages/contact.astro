@@ -1,12 +1,13 @@
 ---
 /**
- * /contact: the address, what I am open to, and my profiles. Help with an app goes to that app's
- * own site, which has its support address.
+ * /contact: an invitation first, the address large, then where I am and what I'm open to, my CV,
+ * my profiles, and help with an app (each app's own site, which has its support address).
  */
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
+import CopyButton from '../components/ui/CopyButton.astro';
 import Link from '../components/ui/Link.astro';
+import PageIntro from '../components/ui/PageIntro.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
 import { getCollection } from 'astro:content';
 import { person as loadPerson, rowContext } from '../lib/site-content.ts';
 
@@ -16,7 +17,7 @@ const [person, links, context] = await Promise.all([
   rowContext(),
 ]);
 const profiles = links
-  .filter(({ data }) => data.kind === 'profile')
+  .filter(({ data }) => data.kind === 'profile' || data.kind === 'store')
   .sort((a, b) => (a.data.footer ?? Infinity) - (b.data.footer ?? Infinity));
 const productSites = [...context.products.entries()].flatMap(([id, product]) =>
   product.site ? [{ id, name: product.name, site: product.site }] : [],
@@ -26,17 +27,25 @@ const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}
 
 <Base
   title="Contact · Shiva Thapa"
-  description="How to reach Shiva Thapa, Android and Kotlin Multiplatform engineer in Kathmandu, open to individual-contributor roles."
+  description="Email Shiva Thapa about engineering roles, product work, or a technical conversation. Based in Kathmandu, Nepal; open to remote work and relocation."
 >
-  <PageHeader title="Contact" lead={`I’m open to ${seeking}`} />
-  <div class="frame stack">
+  <PageIntro
+    title="Contact"
+    kicker="Kathmandu, Nepal · UTC+05:45"
+    lede="For engineering roles, product work, or a technical conversation, email me."
+  >
     <p class="address">
       <Link href={`mailto:${person.email}`}>{person.email}</Link>
+      <CopyButton value={person.email} label="Copy address" />
     </p>
-    <p class="measure">
-      I’m in {person.locality}, {person.country} (<span class="mono">UTC+05:45</span>).
+    <p class="measure body">
+      I’m in {person.locality}, {person.country} (<span class="mono">UTC+05:45</span>), and open to
+      {seeking}
     </p>
-  </div>
+    <p>
+      <a href="/cv">Read my CV →</a>
+    </p>
+  </PageIntro>
 
   <section class="frame section" aria-labelledby="elsewhere">
     <SectionHeader number={1} title="Elsewhere" id="elsewhere" />
@@ -51,14 +60,13 @@ const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}
 
   <section class="frame section" aria-labelledby="app-help">
     <SectionHeader number={2} title="Help with an app" id="app-help" />
-    <p class="measure">
-      For help with one of my apps, write to the support address on its own site, so it reaches the
-      right inbox:
+    <p class="measure body">
+      Questions about Nadira or Tallyo go to each app’s own help page, where I answer them too:
     </p>
     <ul class="links" role="list">
       {productSites.map((product) => (
         <li>
-          <Link href={product.site}>{product.name}</Link>
+          <Link href={product.site}>{product.name} help</Link>
         </li>
       ))}
     </ul>
@@ -67,9 +75,28 @@ const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}
 
 <style>
   @layer components {
+    /* The address, then its Copy button, which wraps below it on a phone. */
     .address {
-      font-size: var(--step-2);
-      line-height: var(--leading-heading);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8) var(--space-16);
+      align-items: center;
+      container-type: inline-size;
+      margin-block: var(--space-16);
+      font-family: var(--font-display);
+      font-weight: var(--weight-display);
+      letter-spacing: var(--tracking-display);
+      line-height: var(--leading-display);
+      overflow-wrap: anywhere;
+    }
+
+    .address :global(a) {
+      font-size: var(--step-address);
+      text-decoration-thickness: var(--underline-width-hover);
+    }
+
+    .body {
+      color: var(--ink-2);
     }
 
     .links {
@@ -79,14 +106,10 @@ const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}
       margin-block-start: var(--space-24);
     }
 
-    .links a {
+    .links :global(a) {
       display: inline-flex;
       align-items: center;
       min-block-size: var(--target-min);
-    }
-
-    .section .measure {
-      margin-block-start: var(--space-24);
     }
   }
 </style>

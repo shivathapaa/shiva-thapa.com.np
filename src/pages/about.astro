@@ -1,20 +1,19 @@
 ---
 /**
- * /about: the story, in order: now, how I got here, the work, the libraries, my own apps, how I
- * work, what I'm exploring and what I'm looking for. The music projects before Nadira come from
- * the archive entries, as a tracklist (Lineage).
+ * /about: the story in five short parts (what I do, my own products, libraries, how I got here,
+ * what I'm looking for), then how I work and what I use, in three honest levels. The portrait slot
+ * shows the name plate until a portrait exists.
  */
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
 import Link from '../components/ui/Link.astro';
-import Lineage from '../components/mdx/Lineage.astro';
+import NamePlate from '../components/ui/NamePlate.astro';
+import PageIntro from '../components/ui/PageIntro.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
 import { getCollection } from 'astro:content';
 import { profilePageJsonLd } from '../lib/jsonld.ts';
 import { person as loadPerson } from '../lib/site-content.ts';
 
 const [person, links] = await Promise.all([loadPerson(), getCollection('links')]);
-const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}`;
 
 const PRINCIPLES = [
   {
@@ -30,19 +29,27 @@ const PRINCIPLES = [
     text: 'Rules that fail the build, not a page in a wiki: module boundaries, dependency direction, layers.',
   },
   {
-    title: 'Solve it twice, then make it a library.',
-    text: 'A fix I need in a second project becomes a tool with tests, docs, and releases.',
+    title: 'Turn a repeated fix into a tool.',
+    text: 'A fix I need in a second project becomes a library with tests, docs, and releases.',
   },
   {
     title: 'Ship, then keep shipping.',
     text: 'Releases, store listings, and the fixes after them are part of the work, not the end of it.',
   },
 ];
+
+const TIMELINE = [
+  ['2018–2022', 'Computer Science and Engineering, Bengaluru'],
+  ['2022–2023', 'Software engineering trainee, Capgemini'],
+  ['2024', 'Pathway Technologies'],
+  ['2025', 'Tallyo'],
+  ['2026', 'Nadira'],
+] as const;
 ---
 
 <Base
   title="About · Shiva Thapa"
-  description="Shiva Thapa is an Android and Kotlin Multiplatform engineer in Kathmandu who builds software that keeps working where the network doesn’t."
+  description="Shiva Thapa is a software engineer in Kathmandu who builds Android and Kotlin Multiplatform apps, products of his own, and open-source tools."
   jsonLd={[
     profilePageJsonLd(
       '/about',
@@ -51,92 +58,104 @@ const PRINCIPLES = [
     ),
   ]}
 >
-  <PageHeader
+  <PageIntro
     title="About"
-    lead="I’m Shiva Thapa, an Android and Kotlin Multiplatform engineer in Kathmandu, Nepal. I build software that keeps working where the network doesn’t."
-  />
+    kicker="Shiva Thapa · Kathmandu, Nepal"
+    lede="I’m Shiva Thapa, a software engineer from Nepal. I work mostly in Kotlin, on Android and Kotlin Multiplatform, building apps that run on more than one platform, serve real people, and solve practical problems."
+  >
+    <figure slot="aside" class="portrait">
+      <NamePlate />
+      <figcaption class="caps">My name, in Devanagari</figcaption>
+    </figure>
+  </PageIntro>
 
-  <div class="frame stack sections">
-    <section aria-labelledby="now">
-      <SectionHeader number={1} title="Now" id="now" />
+  <div class="frame sections">
+    <section aria-labelledby="what-i-do">
+      <SectionHeader number={1} title="What I do" id="what-i-do" />
       <div class="prose measure">
         <p>
-          At Pathway Technologies I build apps for agriculture and field work. I led the Compose
-          Multiplatform rebuild of GeoKrishi Farm, an app for farmers on Android and iOS, and I
-          build offline-first apps for the teams who collect data where the signal drops.
+          My work sits between product engineering and software architecture. At Pathway
+          Technologies, where I’ve worked since May 2024, I build production apps for agriculture
+          and field work. Some are used where the network can’t be trusted, so saving work offline,
+          syncing it safely, working in Nepali, and behaving predictably are requirements, not
+          extras.
         </p>
         <p>
-          On my own, I make <strong>Nadira</strong>, a music player for the music you own, and
-          <strong>Tallyo</strong>, a family of score-keeping and party-game apps. The libraries I
-          maintain grew out of both.
+          I led the Compose Multiplatform rebuild of{' '}
+          <a href="/work/geokrishi-farm">GeoKrishi Farm</a>, which moved a production app for
+          farmers to one shared Android and iOS codebase while keeping native code where the
+          platforms need it. I was the only developer of an offline survey app for field teams, took
+          an organic-certification pilot on from its first version, and built the Market module of
+          The Green Intelligence; they are on
+          <a href="/work/field-apps">the field apps page</a>. I also train some of the people who
+          use these apps.
         </p>
       </div>
     </section>
 
-    <section aria-labelledby="before">
-      <SectionHeader number={2} title="How I got here" id="before" />
+    <section aria-labelledby="products">
+      <SectionHeader number={2} title="My own products" id="products" />
       <div class="prose measure">
         <p>
-          I studied Computer Science and Engineering in Bengaluru. My final-year project was an AI
-          system that detects waste and recognizes its type; I built its web interface and its
-          TensorFlow pipeline, and helped collect and clean the data. After a software engineering
-          traineeship at Capgemini, I joined Pathway in May 2024.
-        </p>
-        <p>Along the way I kept building music software, and it led somewhere:</p>
-      </div>
-      <Lineage />
-      <p class="measure more">
-        The early ones are in the <a href="/archive">archive</a>.
-      </p>
-    </section>
-
-    <section aria-labelledby="pathway">
-      <SectionHeader number={3} title="At Pathway" id="pathway" />
-      <div class="prose measure">
-        <p>
-          I handled the Android releases of GeoKrishi Farm 6, then led its rebuild in Compose
-          Multiplatform as version 7, for Android and iOS together.
-        </p>
-        <p>
-          I was the sole developer of an offline survey app for the field teams of an infrastructure
-          project. I took a Participatory Guarantee System pilot on from its first version, across
-          its Django API, React console, and Android app, and I built the Market module of The Green
-          Intelligence 4.0, for farmers to sell their produce.
-        </p>
-        <p>
-          Beyond the code, I train and support the people in the field who use these apps, and I
-          work alongside the backend, iOS, and product teams.
-        </p>
-        <p>
-          <a href="/work">All my work at Pathway →</a>
+          Outside Pathway, I design, build, and publish apps of my own.
+          <a href="/nadira">Nadira</a> is the largest: a music player for the music you own, built
+          offline-first for phones, tablets, and computers. <a href="/products/tallyo">Tallyo</a> is
+          a family of game-night apps on Google Play, built from one shared Kotlin Multiplatform
+          codebase.
         </p>
       </div>
     </section>
 
     <section aria-labelledby="libraries">
-      <SectionHeader number={4} title="Libraries" id="libraries" />
+      <SectionHeader number={3} title="Libraries" id="libraries" />
       <div class="prose measure">
-        <p>Each one started as a problem I met a second time.</p>
+        <p>
+          I maintain open-source libraries and developer tools. Most began as a problem I met a
+          second time in my own apps, and each grew its own API, documentation, tests, and releases:
+        </p>
         <ul>
           <li>
-            <strong>Aalekh</strong>, because I got tired of reverse-engineering my own architecture.
+            <a href="/open-source/aalekh">Aalekh</a>, because I got tired of reverse-engineering my
+            own architecture;
           </li>
           <li>
-            <strong>KMP-Logger</strong>, because a stack trace says where an app died, but not why.
+            <a href="/open-source/kmp-logger">KMP-Logger</a>, because a stack trace says where an
+            app died, but not why;
           </li>
           <li>
-            <strong>Nepali Date Picker</strong>, which brings Bikram Sambat dates to Kotlin
-            Multiplatform, and from there to Swift, Flutter, JavaScript, and Python.
+            <a href="/open-source/nepali-date-picker">Nepali Date Picker</a>, which brings Bikram
+            Sambat dates to Kotlin Multiplatform, and from there to Swift, Flutter, JavaScript, and
+            Python;
           </li>
           <li>
-            <strong>KMP-Ads</strong>, because showing too few ads is recoverable, and an account
-            strike is not.
+            <a href="/open-source/kmp-ads">KMP-Ads</a>, because showing too few ads is recoverable,
+            and an account strike is not.
           </li>
         </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="before">
+      <SectionHeader number={4} title="How I got here" id="before" />
+      <div class="prose measure">
         <p>
-          <a href="/open-source">The libraries →</a>
+          I studied Computer Science and Engineering in Bengaluru, from 2018 to 2022. My final-year
+          project was an AI system that detects waste and recognizes its type; with a friend, I
+          built its web interface and its Python and TensorFlow backend, and worked on collecting
+          and cleaning the data and training the model. After a software engineering traineeship at
+          Capgemini, I joined Pathway in May 2024. Along the way I kept building music software, and
+          it led to Nadira: <a href="/nadira#where-it-came-from">where Nadira came from</a>, and
+          <a href="/archive">the early projects</a>.
         </p>
       </div>
+      <ol class="timeline" role="list">
+        {TIMELINE.map(([when, what]) => (
+          <li>
+            <span class="mono when">{when}</span>
+            <span>{what}</span>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <section aria-labelledby="principles">
@@ -155,16 +174,34 @@ const PRINCIPLES = [
       <SectionHeader number={6} title="What I use" id="skills" />
       <dl class="skills">
         <div>
-          <dt>Every day</dt>
-          <dd>{person.skills.core.join(' · ')}</dd>
+          <dt class="caps">Core</dt>
+          <dd>
+            <ul role="list">
+              {person.skills.core.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </dd>
         </div>
         <div>
-          <dt>In shipped work</dt>
-          <dd>{person.skills.working.join(' · ')}</dd>
+          <dt class="caps">In shipped work</dt>
+          <dd>
+            <ul role="list">
+              {person.skills.working.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </dd>
         </div>
         <div>
-          <dt>Exploring</dt>
-          <dd>{person.skills.exploring.join(' · ')}</dd>
+          <dt class="caps">Exploring</dt>
+          <dd>
+            <ul role="list">
+              {person.skills.exploring.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </dd>
         </div>
       </dl>
     </section>
@@ -173,11 +210,15 @@ const PRINCIPLES = [
       <SectionHeader number={7} title="What I’m looking for" id="next" />
       <div class="prose measure">
         <p>
-          I’m open to {seeking} I’d also like to hear from teams building technology for agriculture
-          and development, such as field data systems.
+          I’m based in Kathmandu and interested in individual-contributor roles in Kotlin, Android,
+          Kotlin Multiplatform, Compose Multiplatform, and cross-platform product engineering,
+          remote or with relocation. I’m also interested in technology for agriculture and
+          development work: field data, offline systems, and services that have to work outside an
+          office.
         </p>
         <p>
-          <Link href={`mailto:${person.email}`}>{person.email}</Link> · <a href="/cv">CV</a>
+          Email me at <Link href={`mailto:${person.email}`}>{person.email}</Link>, or read
+          <a href="/cv">my CV</a>.
         </p>
       </div>
     </section>
@@ -186,9 +227,29 @@ const PRINCIPLES = [
 
 <style>
   @layer components {
-    .sections {
-      --stack-gap: var(--space-section);
+    .portrait {
+      display: grid;
+      gap: var(--space-12);
+      align-content: center;
+      aspect-ratio: 4 / 5;
+      padding: var(--space-32);
+      border-radius: var(--radius-tile);
+      background-color: var(--plate);
+      color: var(--on-plate);
+      color-scheme: dark;
+    }
 
+    .portrait :global(.plate) {
+      color: var(--on-plate);
+    }
+
+    .portrait figcaption {
+      color: var(--on-plate-2);
+    }
+
+    .sections {
+      display: grid;
+      gap: var(--space-section);
       padding-block-end: var(--space-32);
     }
 
@@ -196,39 +257,61 @@ const PRINCIPLES = [
       margin-block-start: var(--space-24);
     }
 
-    .more {
-      margin-block-start: var(--space-16);
-      color: var(--ink-2);
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-narrow)), 1fr));
+      gap: var(--space-16) var(--grid-gutter);
+      margin-block-start: var(--space-32);
+    }
+
+    .timeline li {
+      display: grid;
+      gap: var(--space-4);
+      padding-block-start: var(--space-12);
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+      font-size: var(--step-minus-1);
+    }
+
+    .when {
+      color: var(--accent);
     }
 
     .principles {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
-      gap: var(--space-24) var(--grid-gutter);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-wide)), 1fr));
+      gap: var(--space-32) var(--grid-gutter);
       margin-block-start: var(--space-24);
     }
 
     .principles h3 {
-      margin-block-end: var(--space-8);
-      font-size: var(--step-0);
+      font-size: var(--step-1);
     }
 
     .principles p {
+      margin-block-start: var(--space-8);
       color: var(--ink-2);
-      font-size: var(--step-minus-1);
     }
 
     .skills {
       display: grid;
-      gap: var(--space-16);
-      max-inline-size: var(--measure);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-wide)), 1fr));
+      gap: var(--space-32) var(--grid-gutter);
       margin-block-start: var(--space-24);
     }
 
     .skills dt {
-      font-variant-caps: all-small-caps;
-      letter-spacing: var(--tracking-caps);
+      margin-block-end: var(--space-12);
       color: var(--ink-3);
+    }
+
+    .skills ul {
+      display: grid;
+      gap: var(--space-8);
+    }
+
+    .skills li {
+      padding-block-start: var(--space-8);
+      border-block-start: var(--rule-width) solid var(--rule);
     }
   }
 </style>

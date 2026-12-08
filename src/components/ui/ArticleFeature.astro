@@ -1,0 +1,98 @@
+---
+/**
+ * A featured article: where it was published and when, the title as published (quoted, so the
+ * receipts guards leave its numbers alone), and what a reader gets from it in my words (which the
+ * guards read). External titles link out with ↗; the whole card is the link's target.
+ */
+import CalendarDate from './CalendarDate.astro';
+import { isExternalUrl } from '../../lib/urls.ts';
+import { WRITING_PLATFORM_NAMES, type WritingEntry } from '../../lib/writing.ts';
+
+interface Props {
+  entry: WritingEntry;
+  /** The title's heading level, so the page's outline never skips one. */
+  level?: 3 | 4;
+  large?: boolean;
+}
+
+const { entry, level = 3, large = false } = Astro.props;
+const Heading = `h${level}` as 'h3' | 'h4';
+const external = isExternalUrl(entry.href);
+const where = entry.platform ? WRITING_PLATFORM_NAMES[entry.platform] : 'Here';
+---
+
+<article class:list={['feature', { large }]}>
+  <p class="caps meta">
+    {where}
+    {entry.series && ` · ${entry.series.title}, part ${entry.series.part}`} ·{' '}
+    <CalendarDate date={entry.publishedAt} />
+  </p>
+  <Heading class="title">
+    <a class="link" href={entry.href} data-metric-exempt="an article title, as published">
+      {entry.title}
+      {external && (
+        <span class="external" aria-hidden="true">
+          ↗
+        </span>
+      )}
+    </a>
+  </Heading>
+  {entry.summary && <p class="summary">{entry.summary}</p>}
+</article>
+
+<style>
+  @layer components {
+    .feature {
+      position: relative;
+      display: grid;
+      gap: var(--space-8);
+      align-content: start;
+      padding-block: var(--space-16);
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+    }
+
+    .meta {
+      color: var(--ink-3);
+    }
+
+    .title {
+      font-size: var(--step-1);
+      line-height: var(--leading-heading);
+    }
+
+    .large .title {
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      font-weight: var(--weight-display);
+      letter-spacing: var(--tracking-display);
+      line-height: var(--leading-display);
+    }
+
+    .link {
+      text-decoration: none;
+    }
+
+    .link::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+
+    @media (hover: hover) {
+      .feature:has(.link:hover) .title {
+        color: var(--accent);
+      }
+    }
+
+    .external {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-1);
+      color: var(--ink-3);
+    }
+
+    .summary {
+      max-inline-size: var(--measure);
+      color: var(--ink-2);
+    }
+  }
+</style>

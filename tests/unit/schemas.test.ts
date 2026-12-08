@@ -1,6 +1,15 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ContentError, frontmatter, loadContent, parseYaml } from '../../guards/lib/content.ts';
+import {
+  checkFeatured,
+  checkProjectNext,
+  ContentError,
+  frontmatter,
+  loadContent,
+  parseYaml,
+  type ContentProblem,
+  type SiteContent,
+} from '../../guards/lib/content.ts';
 import {
   Availability,
   ExternalArticle,
@@ -12,6 +21,7 @@ import {
   Product,
   Project,
   Role,
+  Series,
   Source,
 } from '../../src/content/schemas.ts';
 
@@ -227,6 +237,7 @@ describe('Library, Role and ExternalArticle', () => {
       publishedAt: '2026-01-01',
       platform: 'medium',
       url: 'https://dev.to/a/t',
+      theme: 'architecture',
     };
     expect(issues(ExternalArticle.safeParse(article))).toContain(
       'a medium URL must be on medium.com',
@@ -240,6 +251,102 @@ describe('Library, Role and ExternalArticle', () => {
         }),
       ),
     ).toContain('alsoOn lists other platforms only');
+  });
+});
+
+describe('ExternalArticle, Series: what /writing shows', () => {
+  const article = {
+    title: 'T',
+    publishedAt: '2026-01-01',
+    platform: 'medium',
+    url: 'https://medium.com/@a/t',
+    theme: 'architecture',
+  };
+
+  it('files every article under exactly one known theme', () => {
+    expect(ExternalArticle.safeParse(article).success).toBe(true);
+    const { theme: _, ...themeless } = article;
+    expect(ExternalArticle.safeParse(themeless).success).toBe(false);
+    expect(ExternalArticle.safeParse({ ...article, theme: 'gossip' }).success).toBe(false);
+  });
+
+  it('keeps numbers out of my summaries, which sit beside quoted titles', () => {
+    expect(
+      ExternalArticle.safeParse({ ...article, summary: 'How one repository ships apps.' }).success,
+    ).toBe(true);
+    for (const summary of [
+      'How 6 apps share code.',
+      'How six apps share code.',
+      'Thousands of lines.',
+    ]) {
+      expect(issues(ExternalArticle.safeParse({ ...article, summary }))).toContain(
+        'no numbers here: a number needs a fact and <Metric>',
+      );
+    }
+    expect(Series.safeParse({ title: 'S', description: 'Part three of it.' }).success).toBe(false);
+    expect(Series.safeParse({ title: 'S', description: 'What it covers.' }).success).toBe(true);
+  });
+
+  it('ranks featured articles with whole places, 1 first', () => {
+    expect(ExternalArticle.safeParse({ ...article, featured: 1 }).success).toBe(true);
+    expect(ExternalArticle.safeParse({ ...article, featured: 0 }).success).toBe(false);
+    expect(ExternalArticle.safeParse({ ...article, featured: 1.5 }).success).toBe(false);
+  });
+});
+
+describe('content cross-checks', () => {
+  const empty = new Map();
+  const content = (parts: Partial<SiteContent>): SiteContent => ({
+    person: empty,
+    links: empty,
+    facts: empty,
+    series: empty,
+    externalArticles: empty,
+    roles: empty,
+    products: empty,
+    libraries: empty,
+    projects: empty,
+    ...parts,
+  });
+  const archive = (next: string[]) =>
+    Project.parse({
+      kind: 'archive',
+      title: 'T',
+      summary: 'S',
+      start: 2021,
+      status: 'finished',
+      next,
+    });
+
+  it('offers only pages that exist, and never the page itself', () => {
+    const problems: ContentProblem[] = [];
+    const projects = new Map([
+      ['a', archive(['b'])],
+      ['b', archive(['b', 'gone'])],
+    ]);
+    checkProjectNext(content({ projects }), problems);
+    expect(problems.map((problem) => problem.message)).toEqual([
+      'b.next: a project cannot offer itself',
+      'b.next: no project "gone"',
+    ]);
+  });
+
+  it('gives each featured article its own place', () => {
+    const problems: ContentProblem[] = [];
+    const base = {
+      title: 'T',
+      publishedAt: '2026-01-01',
+      platform: 'medium',
+      theme: 'architecture',
+    };
+    const externalArticles = new Map([
+      ['a', ExternalArticle.parse({ ...base, url: 'https://medium.com/@a/a', featured: 1 })],
+      ['b', ExternalArticle.parse({ ...base, url: 'https://medium.com/@a/b', featured: 1 })],
+    ]);
+    checkFeatured(content({ externalArticles }), problems);
+    expect(problems.map((problem) => problem.message)).toEqual([
+      'b.featured: place 1 is taken by a',
+    ]);
   });
 });
 
@@ -293,6 +400,24 @@ describe('Project', () => {
       false,
     );
     expect(Project.safeParse({ ...archive, fieldTechnology: true }).success).toBe(false);
+  });
+
+  it('takes an opening line, a meta description of search length, a cover key and next pages', () => {
+    const page = {
+      ...work,
+      outcome: 'I led the rebuild.',
+      description: 'A description long enough for a search result, and short enough to fit in one.',
+      cover: 'geokrishi-split',
+      next: ['field-apps-entry'],
+    };
+    expect(Project.parse(page)).toMatchObject({
+      cover: 'geokrishi-split',
+      next: ['field-apps-entry'],
+    });
+    expect(Project.parse(work)).toMatchObject({ next: [] });
+    expect(Project.safeParse({ ...page, description: 'Too short.' }).success).toBe(false);
+    expect(Project.safeParse({ ...page, description: 'x'.repeat(161) }).success).toBe(false);
+    expect(Project.safeParse({ ...page, cover: 'Not A Key' }).success).toBe(false);
   });
 });
 

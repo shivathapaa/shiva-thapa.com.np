@@ -1,9 +1,11 @@
 ---
 /**
  * A diagram laid out at build time (src/lib/diagram.ts): labelled nodes with an ink outline and a
- * band in their category's colour, and the edges between them; a forbidden dependency is dashed
- * crimson. The SVG is an image with a title and a description, and the same graph follows as text
- * in a <details>, so nothing is carried by colour or position alone.
+ * band in their category's colour, and the edges between them; a forbidden dependency (or, in a
+ * flow, the path taken when something goes wrong) is dashed crimson. The SVG is an image with a
+ * title and a description, and the same graph follows as text in a <details>, so nothing is
+ * carried by colour or position alone. A decorative diagram (a tile's cover, beside text that says
+ * the same) is hidden from assistive technology and has no text version.
  */
 import {
   BAND_WIDTH,
@@ -31,9 +33,24 @@ interface Props {
    * a reader asks for it (ModuleGraph's toggle). It stays out of the text version: it is not data.
    */
   forbidden?: { readonly from: string; readonly to: string } | undefined;
+  /** Beside text that says the same: hidden from assistive technology, no text version. */
+  decorative?: boolean;
+  /** How the text version reads an edge: "depends on" (modules), "leads to" (a flow). */
+  relation?: string;
+  /** What the text version says of a dashed edge. */
+  dashedNote?: string;
 }
 
-const { id, spec, title, description, forbidden } = Astro.props;
+const {
+  id,
+  spec,
+  title,
+  description,
+  forbidden,
+  decorative = false,
+  relation = 'depends on',
+  dashedNote = 'breaks an architecture rule',
+} = Astro.props;
 const layout = await layoutDiagram(spec);
 const box = (node: string) => {
   const found = layout.nodes.find((candidate) => candidate.id === node);
@@ -47,7 +64,7 @@ const shown = forbidden && {
 const labels = new Map(spec.nodes.map((node) => [node.id, node.name ?? node.label]));
 // Wider than a phone can show legibly: below 1024 px it keeps its size and scrolls sideways
 // (a diagram needs both dimensions, WCAG 1.4.10); the text version below needs no scrolling.
-const wide = layout.width > WIDE;
+const wide = !decorative && layout.width > WIDE;
 // A wide canvas is a named region a keyboard can scroll: a <section> with a label is one natively.
 const Canvas = wide ? 'section' : 'div';
 const outgoing = spec.nodes
@@ -65,12 +82,13 @@ const outgoing = spec.nodes
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       width={layout.width}
       height={layout.height}
-      role="img"
-      aria-labelledby={`${id}-title ${id}-description`}
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative ? 'true' : undefined}
+      aria-labelledby={decorative ? undefined : `${id}-title ${id}-description`}
       data-direction={spec.direction ?? 'down'}
     >
-      <title id={`${id}-title`}>{title}</title>
-      <desc id={`${id}-description`}>{description}</desc>
+      {!decorative && <title id={`${id}-title`}>{title}</title>}
+      {!decorative && <desc id={`${id}-description`}>{description}</desc>}
       <defs>
         <marker
           id={`${id}-arrow`}
@@ -154,23 +172,25 @@ const outgoing = spec.nodes
       ))}
     </svg>
   </Canvas>
-  <details>
-    <summary>The diagram as text</summary>
-    <ul role="list">
-      {outgoing.map(({ node, edges }) => (
-        <li>
-          <code>{node.name ?? node.label}</code> depends on{' '}
-          {edges.map((edge, index) => (
-            <>
-              {index > 0 && ', '}
-              <code>{labels.get(edge.to)}</code>
-              {edge.violation && ' (breaks an architecture rule)'}
-            </>
-          ))}
-        </li>
-      ))}
-    </ul>
-  </details>
+  {!decorative && (
+    <details>
+      <summary>The diagram as text</summary>
+      <ul role="list">
+        {outgoing.map(({ node, edges }) => (
+          <li>
+            <code>{node.name ?? node.label}</code> {relation}{' '}
+            {edges.map((edge, index) => (
+              <>
+                {index > 0 && ', '}
+                <code>{labels.get(edge.to)}</code>
+                {edge.violation && ` (${dashedNote})`}
+              </>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
 </div>
 
 <style>

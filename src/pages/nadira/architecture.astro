@@ -6,6 +6,8 @@
 import { getEntry, render } from 'astro:content';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import { MDX_COMPONENTS } from '../../components/mdx/components.ts';
+import { nextProjects } from '../../lib/projects.ts';
+import { projects } from '../../lib/site-content.ts';
 
 const [page, nadira] = await Promise.all([
   getEntry('nadiraPages', 'architecture'),
@@ -13,7 +15,11 @@ const [page, nadira] = await Promise.all([
 ]);
 if (!page) throw new Error('no src/content/nadira/architecture.mdx');
 if (!nadira) throw new Error('no Nadira in src/content/projects');
-const { Content } = await render(page);
+const { Content, headings } = await render(page);
+const chapters = headings
+  .filter((heading) => heading.depth === 2)
+  .map((heading) => ({ id: heading.slug, title: heading.text }));
+const next = nextProjects(['aalekh', 'tallyo'], await projects());
 const rail = [
   { label: 'Platforms', value: nadira.data.platforms },
   {
@@ -27,8 +33,22 @@ const rail = [
 
 <CaseStudy
   title={page.data.title}
-  summary={page.data.summary}
+  kicker="Engineering · Nadira"
+  outcome="Nadira is one Kotlin codebase that runs on phones, watches, cars, and computers. Sharing the code is the easy part; the work is keeping its modules from drifting apart, so the build checks the architecture itself, and a wrong dependency fails before it ships."
+  description={page.data.summary}
   rail={rail}
+  cover="nadira-playback"
+  glance={[
+    { fact: 'nadira-gradle-modules', text: 'Gradle modules, cut by capability, not by layer' },
+    {
+      fact: 'nadira-architecture-guards',
+      text: 'guard tasks that fail the build when the architecture drifts',
+    },
+    { fact: 'nadira-tests', text: 'test functions, chosen by risk' },
+  ]}
+  chapters={chapters}
+  next={next}
+  nextLinks={[['Back to Nadira', '/nadira']]}
   room="nadira"
   trail={[{ name: nadira.data.title, path: '/nadira' }]}
 >

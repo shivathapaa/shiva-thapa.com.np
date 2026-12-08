@@ -17,7 +17,10 @@ import type { Finding, Guard, Page } from '../types.ts';
  * - CSS 20 KB and HTML 50 KB;
  * - the preloaded fonts 70 KB;
  * - a first visit 300 KB: the page with everything it links, and every font face its CSS
- *   declares, used or not, so the real first visit is lighter.
+ *   declares, used or not, so the real first visit is lighter. An image counts at its heaviest
+ *   candidate, the one a high-density screen may load: for a `<picture>`, the heaviest in its
+ *   first `<source>` (the format a current browser picks); for an `<img>`, the heaviest of its
+ *   `srcset` and `src`.
  */
 
 const KB = 1024;
@@ -81,6 +84,14 @@ export function importsOf(source: string): {
     // A specifier in import() may be a template literal, as Vite writes them.
     dynamic: found(/\bimport\s*\(\s*["'`]([^"'`]+\.m?js)["'`]\s*\)/g),
   };
+}
+
+/** The URLs a `srcset` attribute lists, without their width or density descriptors. */
+export function srcsetUrls(srcset: string): string[] {
+  return srcset
+    .split(/,\s+/)
+    .map((candidate) => candidate.trim().split(/\s+/)[0] ?? '')
+    .filter((url) => url.length > 0);
 }
 
 /** The font files declared by @font-face rules in `css`. */
@@ -189,8 +200,36 @@ export function pageWeights(page: Page, read: Reader): Weights {
   for (const css of stylesheets) {
     for (const url of fontFiles(css)) load(url, page.route, false);
   }
-  for (const image of root.querySelectorAll('img[src]')) {
-    load(image.getAttribute('src') ?? '', page.route, false);
+  /** Loads the heaviest of `urls` (one image, in several sizes) into the first visit. */
+  const loadHeaviest = (urls: readonly string[]) => {
+    let heaviest: string | undefined;
+    let most = -1;
+    for (const url of urls) {
+      const urlPath = localPath(url, page.route);
+      if (urlPath === undefined) continue;
+      const bytes = read(urlPath)?.length;
+      if (bytes === undefined) missing.push(urlPath);
+      else if (bytes > most) [heaviest, most] = [url, bytes];
+    }
+    if (heaviest !== undefined) load(heaviest, page.route, false);
+  };
+  for (const picture of root.querySelectorAll('picture')) {
+    const source = picture.querySelector('source[srcset]');
+    const image = picture.querySelector('img');
+    if (source) loadHeaviest(srcsetUrls(source.getAttribute('srcset') ?? ''));
+    else if (image) {
+      loadHeaviest([
+        ...srcsetUrls(image.getAttribute('srcset') ?? ''),
+        ...(image.getAttribute('src') ? [image.getAttribute('src') ?? ''] : []),
+      ]);
+    }
+  }
+  for (const image of root.querySelectorAll('img')) {
+    if (image.closest('picture')) continue;
+    loadHeaviest([
+      ...srcsetUrls(image.getAttribute('srcset') ?? ''),
+      ...(image.getAttribute('src') ? [image.getAttribute('src') ?? ''] : []),
+    ]);
   }
   for (const icon of root.querySelectorAll('link[rel~="icon"][href]')) {
     load(icon.getAttribute('href') ?? '', page.route, true);

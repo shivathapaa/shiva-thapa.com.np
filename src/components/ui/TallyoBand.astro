@@ -1,0 +1,206 @@
+---
+/**
+ * Tallyo's band: a section in Tallyo's room under its gradient, with its stance, what the family is
+ * for, and the six apps by their icons, each linking to its part of /products/tallyo. With
+ * `stores`, each app also gets its store links, from its availability, so only live listings are
+ * links (storeLinksLiveOnly).
+ */
+import { Picture } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Link from './Link.astro';
+import { STORE_NAMES } from '../../lib/availability.ts';
+import { screen } from '../../lib/covers.ts';
+
+interface Props {
+  /** The kicker over the heading: "03 · My apps". */
+  kicker: string;
+  /** Unique on the page: the heading's id. */
+  id?: string;
+  /** Show each app's store links. */
+  stores?: boolean;
+}
+
+const { kicker, id = 'tallyo', stores = false } = Astro.props;
+const tallyo = (await getEntry('products', 'tallyo'))?.data;
+if (!tallyo) throw new Error('no src/content/products/tallyo.yaml');
+/** The short names the apps go by on the page, by app id. */
+const SHORT: Readonly<Record<string, string>> = {
+  tallyo: 'Tallyo',
+  'call-break': 'Call Break Scorer',
+  'chess-clock': 'Chess Clock',
+  counter: 'Tallyo Counter',
+  'spin-the-bottle': 'Spin the Bottle',
+  'truth-or-dare': 'Truth or Dare',
+};
+const apps = tallyo.apps.map((app) => ({
+  ...app,
+  short: SHORT[app.id] ?? app.name,
+  icon: screen(`tallyo/icon-${app.id}.webp`),
+}));
+---
+
+<section class="band" data-room="tallyo" aria-labelledby={id}>
+  <div class="gradient" aria-hidden="true"></div>
+  <div class="frame body">
+    <div class="words">
+      <p class="caps kicker">{kicker}</p>
+      <h2 id={id}>Tallyo</h2>
+      <p class="stance">A family of apps for game night, built from one codebase.</p>
+      <p>
+        Keep score for any card or board game, run a chess clock, count anything, or decide who goes
+        first. Each tool has its own listing on Google Play, and every one of them is built from the
+        same Kotlin Multiplatform code.
+      </p>
+      <p class="actions">
+        <a class="button" href="/products/tallyo">
+          See the family
+        </a>
+        <a class="quiet" href="/products/tallyo#how-its-built">
+          How one codebase ships them all →
+        </a>
+      </p>
+    </div>
+    <ul class:list={['apps', { stores }]} role="list">
+      {apps.map((app) => (
+        <li>
+          <a class="app" href={`/products/tallyo#${app.id}`}>
+            <Picture
+              src={app.icon}
+              alt=""
+              widths={[80, 160]}
+              sizes="80px"
+              formats={['avif', 'webp']}
+              fallbackFormat="webp"
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{app.short}</span>
+          </a>
+          {stores && (
+            <ul class="store-list" role="list" aria-label={`Where to get ${app.short}`}>
+              {app.availability.map((channel) => (
+                <li>
+                  {channel.status === 'live' || channel.status === 'beta' ? (
+                    <Link href={channel.url}>{STORE_NAMES[channel.store]}</Link>
+                  ) : (
+                    <span class="soon">{STORE_NAMES[channel.store]}: coming soon</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    .band {
+      padding-block-end: var(--space-64);
+    }
+
+    .gradient {
+      block-size: var(--space-8);
+      margin-block-end: var(--space-64);
+      background-image: var(--brand-gradient);
+    }
+
+    .body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-48) var(--grid-gutter);
+      align-items: center;
+    }
+
+    .words {
+      display: grid;
+      gap: var(--space-16);
+      align-content: start;
+      max-inline-size: var(--measure);
+    }
+
+    .kicker {
+      color: var(--ink-3);
+    }
+
+    h2 {
+      font-size: var(--step-5);
+    }
+
+    .stance {
+      font-size: var(--step-2);
+      line-height: var(--leading-heading);
+      color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-12) var(--space-24);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-touch);
+      padding-inline: var(--space-24);
+      border-radius: var(--radius-chip);
+      background-color: var(--accent);
+      color: var(--on-accent);
+      text-decoration: none;
+    }
+
+    @media (hover: hover) {
+      .button:hover {
+        background-color: var(--accent-strong);
+      }
+    }
+
+    .quiet {
+      text-decoration-color: var(--rule-strong);
+    }
+
+    .apps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-24) var(--grid-gutter);
+    }
+
+    .app {
+      display: grid;
+      gap: var(--space-8);
+      justify-items: center;
+      font-size: var(--step-minus-1);
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .app :global(img) {
+      inline-size: 100%;
+      max-inline-size: var(--space-96);
+      block-size: auto;
+      border-radius: var(--radius-tile);
+    }
+
+    .store-list {
+      display: grid;
+      gap: var(--space-4);
+      margin-block-start: var(--space-8);
+      font-size: var(--step-minus-2);
+      text-align: center;
+    }
+
+    .soon {
+      color: var(--ink-3);
+    }
+
+    @media (width >= 1024px) {
+      .body {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+  }
+</style>

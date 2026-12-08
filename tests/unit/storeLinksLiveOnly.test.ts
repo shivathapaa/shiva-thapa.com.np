@@ -76,6 +76,8 @@ const content = {
         stack: [],
         facts: [],
         draft: false,
+        next: [],
+        glance: [],
         organization: 'Pathway',
         role: 'R',
         claim: 'verified',

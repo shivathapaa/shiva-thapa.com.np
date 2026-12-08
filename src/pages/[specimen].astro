@@ -27,6 +27,11 @@ import Install from '../components/mdx/Install.astro';
 import Diagram from '../components/mdx/Diagram.astro';
 import DatePickerDemo from '../components/mdx/DatePickerDemo.astro';
 import CalendarDate from '../components/ui/CalendarDate.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import HappyPath from '../components/ui/HappyPath.astro';
+import PlatformList from '../components/ui/PlatformList.astro';
+import ProjectTile from '../components/ui/ProjectTile.astro';
+import ProofItem from '../components/ui/ProofItem.astro';
 import { Code } from 'astro-expressive-code/components';
 import { getEntry } from 'astro:content';
 import { formatAd, formatBs } from '../lib/dates.ts';
@@ -39,39 +44,41 @@ export function getStaticPaths() {
   return [{ params: { specimen: '_design' } }];
 }
 
+const nadiraProduct = (await getEntry('products', 'nadira'))?.data;
+
 const TYPE_SCALE = [
-  { token: '--step-6', pixels: '50.8 → 112', use: 'Hero statement', sample: 'Kathmandu' },
-  { token: '--step-5', pixels: '42.3 → 84.2', use: 'Display', sample: 'Pen & Keys' },
-  { token: '--step-4', pixels: '35.3 → 63.1', use: 'Article heading', sample: 'Pen & Keys' },
-  { token: '--step-3', pixels: '29.4 → 47.4', use: 'Section heading', sample: 'Selected work' },
+  { token: '--step-6', pixels: '40 → 96', use: 'Hero statement', sample: 'Kathmandu' },
+  { token: '--step-5', pixels: '36 → 72', use: 'Display', sample: 'Happy Path' },
+  { token: '--step-4', pixels: '32 → 56', use: 'Section heading', sample: 'Production work' },
+  { token: '--step-3', pixels: '28 → 44', use: 'Page heading, h2', sample: 'Field apps' },
   {
     token: '--step-2',
-    pixels: '24.5 → 35.5',
+    pixels: '24 → 34',
     use: 'Subsection heading',
     sample: 'How it is built',
   },
   {
     token: '--step-1',
-    pixels: '20.4 → 26.7',
+    pixels: '20 → 25',
     use: 'Lead, small heading',
-    sample: 'Software that keeps working where the network does not.',
+    sample: 'Software that works beyond the happy path.',
   },
   {
     token: '--step-0',
-    pixels: '17 → 20',
+    pixels: '17 → 19',
     use: 'Body',
     sample: 'If I solve a problem twice, it becomes a library.',
   },
   {
     token: '--step-minus-1',
-    pixels: '14.2 → 15',
+    pixels: '14 → 15',
     use: 'Captions, interface',
     sample: 'Fig. 2 — A caption names its data.',
   },
   {
     token: '--step-minus-2',
-    pixels: '12.5 → 13.5',
-    use: 'Data voice',
+    pixels: '12 → 13',
+    use: 'Data voice, labels',
     sample: 'v0.0.0 · checked 4 Dec 2026',
   },
 ];
@@ -107,8 +114,8 @@ const ROOM_PANELS: { room: Room; name: string; note: string; sample: string }[] 
   {
     room: 'house',
     name: 'House',
-    note: 'Warm paper, ink and laliguras crimson.',
-    sample: 'Pen & Keys',
+    note: 'Graphite neutrals and ink, with laliguras crimson for the edge case.',
+    sample: 'Happy Path',
   },
   {
     room: 'nadira',
@@ -220,8 +227,9 @@ const SAMPLE_GRAPH: DiagramSpec = {
       <p class="caps eyebrow">Specimen · not indexed</p>
       <h1>Design system</h1>
       <p class="lead measure">
-        “Pen &amp; Keys”: Literata for prose and headings, JetBrains Mono for facts and code, warm
-        paper and laliguras crimson, and rooms for the products.
+        “Happy Path”: Archivo for text, Archivo Expanded for display, JetBrains Mono for labels,
+        facts and code; graphite neutrals, with laliguras crimson for the edge case; diagrams on
+        dark plates; and rooms for the products.
       </p>
     </header>
 
@@ -244,42 +252,35 @@ const SAMPLE_GRAPH: DiagramSpec = {
       <h3 class="part-heading">Faces and features</h3>
       <dl class="faces">
         <div>
-          <dt class="mono">Literata Display 500, optical size 72</dt>
-          <dd class="face-display">Software that keeps working</dd>
+          <dt class="mono">Archivo Expanded 700, width 125</dt>
+          <dd class="face-display">Beyond the happy path</dd>
         </div>
         <div>
-          <dt class="mono">Literata Text 400, optical size 16</dt>
+          <dt class="mono">Archivo 400, width 100</dt>
           <dd>The quick brown fox jumps over the lazy dog.</dd>
         </div>
         <div>
-          <dt class="mono">Literata Text italic</dt>
+          <dt class="mono">Archivo italic</dt>
           <dd>
             <em>The quick brown fox jumps over the lazy dog.</em>
           </dd>
         </div>
         <div>
-          <dt class="mono">Literata Text 600</dt>
+          <dt class="mono">Archivo 600</dt>
           <dd>
             <strong>The quick brown fox jumps over the lazy dog.</strong>
           </dd>
         </div>
         <div>
-          <dt class="mono">Small caps (smcp, c2sc)</dt>
+          <dt class="mono">Labels: uppercase in the data voice (Archivo has no small caps)</dt>
           <dd>
-            Shared code in{' '}
-            <abbr class="caps" title="Kotlin Multiplatform">
-              KMP
-            </abbr>
-            , dates in{' '}
-            <abbr class="caps" title="Bikram Sambat">
-              BS
-            </abbr>
+            <span class="caps">Professional work · Pathway</span>
           </dd>
         </div>
         <div>
-          <dt class="mono">Figures: oldstyle, lining, tabular</dt>
+          <dt class="mono">Figures: lining (the default), oldstyle, tabular</dt>
           <dd>
-            <span>1234567890</span> · <span class="lining">1234567890</span> ·
+            <span>1234567890</span> · <span class="oldstyle">1234567890</span> ·
             <span class="tabular">1111 · 8888</span>
           </dd>
         </div>
@@ -296,7 +297,7 @@ const SAMPLE_GRAPH: DiagramSpec = {
       <h3 class="part-heading">Name plate</h3>
       <div class="plate-specimen">
         <NamePlate />
-        <p class="mono plate-caption">Tiro Devanagari Hindi, as outlines · शिव थापा</p>
+        <p class="mono plate-caption">Noto Sans Devanagari Bold, as outlines · शिव थापा</p>
       </div>
     </section>
 
@@ -452,6 +453,49 @@ const SAMPLE_GRAPH: DiagramSpec = {
         <Chip marker="hollow">coming soon</Chip>
       </div>
 
+      <h3 class="part-heading">Tiles, proofs, and covers</h3>
+      <div class="specimen-tiles">
+        <ProjectTile
+          id="sample-feature"
+          size="feature"
+          href="/work/geokrishi-farm"
+          title="GeoKrishi Farm"
+          summary="A feature tile: its cover beside the words from 768 px, the title link stretched over it."
+          kicker="Professional work · Pathway"
+          chips={['Android', 'iOS', 'Live']}
+          cover="geokrishi-split"
+          level={4}
+          action="Read the case study"
+        />
+        <ProjectTile
+          id="sample-standard"
+          href="/open-source/kmp-ads"
+          title="KMP-Ads"
+          summary="A standard tile: the cover, on its dark plate, over the words."
+          kicker="Kotlin Multiplatform library"
+          cover="ad-rules"
+          level={4}
+        />
+        <ProjectTile
+          id="sample-compact"
+          size="compact"
+          title="Trip Turbo"
+          summary="A compact tile: no cover, and no page of its own yet."
+          kicker="Pathway"
+          level={4}
+        />
+      </div>
+      <div class="specimen-proofs">
+        <ProofItem fact="tallyo-apps-on-google-play">
+          apps on Google Play: a fact set large, what it measures, and where it was read
+        </ProofItem>
+        {nadiraProduct && <PlatformList availability={nadiraProduct.availability} />}
+      </div>
+      <Breadcrumbs crumbs={[{ name: 'Work', path: '/work' }]} current="GeoKrishi Farm" />
+      <div class="plate-ground">
+        <HappyPath id="sample-happy-path" />
+      </div>
+
       <h3 class="part-heading">Rules</h3>
       <Rule />
       <Rule strong />
@@ -509,7 +553,7 @@ const SAMPLE_GRAPH: DiagramSpec = {
         <div class="article-body prose">
           <p>
             If I solve a problem twice, it becomes a library. This paragraph is set at step 0 in
-            Literata Text, with oldstyle figures such as 1984 and 2026 sitting among the lowercase.
+            Archivo, with lining figures such as 1984 and 2026 standing level with the capitals.
             <Sidenote>
               A margin note sits level with its marker from 1024 px; below that, tap the marker to
               open it here.
@@ -798,8 +842,26 @@ const SAMPLE_GRAPH: DiagramSpec = {
     .face-display {
       font-family: var(--font-display);
       font-size: var(--step-3);
+      font-weight: var(--weight-display);
       letter-spacing: var(--tracking-display);
       line-height: var(--leading-display);
+    }
+
+    .specimen-tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-wide)), 1fr));
+      gap: var(--grid-gutter);
+    }
+
+    .specimen-tiles > :global(:first-child) {
+      grid-column: 1 / -1;
+    }
+
+    .specimen-proofs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-wide)), 1fr));
+      gap: var(--space-32) var(--grid-gutter);
+      margin-block: var(--space-32);
     }
 
     .face-mono {
@@ -808,8 +870,8 @@ const SAMPLE_GRAPH: DiagramSpec = {
       font-variant-ligatures: no-contextual;
     }
 
-    .lining {
-      font-variant-numeric: lining-nums proportional-nums;
+    .oldstyle {
+      font-variant-numeric: oldstyle-nums proportional-nums;
     }
 
     .tabular {
@@ -855,8 +917,9 @@ const SAMPLE_GRAPH: DiagramSpec = {
     }
 
     .panel-heading {
-      font-size: var(--step-minus-1);
-      font-variant-caps: all-small-caps;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      font-size: var(--step-minus-2);
       font-weight: var(--weight-text);
       letter-spacing: var(--tracking-caps);
       color: var(--ink-3);
@@ -960,8 +1023,10 @@ const SAMPLE_GRAPH: DiagramSpec = {
     }
 
     .pairs th {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      text-transform: uppercase;
       font-weight: var(--weight-text);
-      font-variant-caps: all-small-caps;
       letter-spacing: var(--tracking-caps);
       color: var(--ink-3);
       text-align: start;

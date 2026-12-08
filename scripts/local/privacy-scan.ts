@@ -42,7 +42,8 @@ const files = git(
 )
   .toString('utf8')
   .split('\0')
-  .filter(Boolean);
+  // With --all, a tracked file already deleted from the working tree has nothing left to scan.
+  .filter((file) => file.length > 0 && (!scanAll || existsSync(file)));
 
 /** The staged version of a file, or the working copy with --all. */
 const contentOf = (file: string): Buffer =>

@@ -5,7 +5,17 @@ title: KMP-Logger
 summary: Structured logging for Kotlin Multiplatform, on Android, iOS, macOS, the JVM, JavaScript, Wasm, Linux, and Windows.
 start: 2026-01
 facts:
+  - kmp-logger-github-stars
   - kmp-logger-tests
+outcome: A stack trace says where an app died; it won’t say why. KMP-Logger treats every log as an event with its context, and keeps that context with the coroutine that wrote it, on every Kotlin target.
+description: 'KMP-Logger is structured logging for Kotlin Multiplatform: events with their context, formatters, and sinks, on every Kotlin target.'
+cover: log-event
+next: [kmp-ads, aalekh]
+glance:
+  - fact: kmp-logger-tests
+    text: test functions, run on macOS, Linux, and Windows
+  - fact: kmp-logger-github-stars
+    text: stars on GitHub
 ---
 
 Most loggers treat a log as a line of text. KMP-Logger treats it as an event: a level, a tag, a

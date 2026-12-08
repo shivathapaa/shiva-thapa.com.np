@@ -3,12 +3,20 @@
  * External entries link out and never get a page of their own; series parts are numbered on the
  * entries, so a series reads in order whatever the publication dates.
  */
-import type { ExternalArticle, Series, WritingPlatform } from '../content/schemas.ts';
+import type { ExternalArticle, Series, WritingPlatform, WritingTheme } from '../content/schemas.ts';
 
 export const WRITING_PLATFORM_NAMES: Readonly<Record<WritingPlatform, string>> = {
   medium: 'Medium',
   devto: 'dev.to',
 };
+
+/** The themes /writing groups articles under, in the order it shows them. */
+export const WRITING_THEMES: readonly { readonly id: WritingTheme; readonly title: string }[] = [
+  { id: 'kotlin-multiplatform-in-production', title: 'Kotlin Multiplatform in production' },
+  { id: 'architecture', title: 'Architecture you can enforce' },
+  { id: 'libraries-and-tools', title: 'Libraries and developer tools' },
+  { id: 'earlier-android', title: 'Earlier Android notes' },
+];
 
 /** An article written here, as the index needs it. */
 export interface InternalArticle {
@@ -18,6 +26,9 @@ export interface InternalArticle {
   readonly publishedAt: string;
   readonly series?: { readonly id: string; readonly part: number };
   readonly projects?: readonly string[];
+  readonly summary?: string;
+  readonly featured?: number;
+  readonly theme?: WritingTheme;
 }
 
 export interface WritingEntry {
@@ -33,6 +44,11 @@ export interface WritingEntry {
   readonly series?: { readonly id: string; readonly title: string; readonly part: number };
   /** The projects it is about. */
   readonly projects: readonly string[];
+  /** What a reader gets from it, in my words. */
+  readonly summary?: string;
+  /** Its place among the featured articles, 1 first. */
+  readonly featured?: number;
+  readonly theme?: WritingTheme;
 }
 
 function seriesOf(
@@ -70,6 +86,9 @@ export function writingIndex(
       alsoOn: [],
       projects: article.projects ?? [],
       ...(part ? { series: part } : {}),
+      ...(article.summary === undefined ? {} : { summary: article.summary }),
+      ...(article.featured === undefined ? {} : { featured: article.featured }),
+      ...(article.theme === undefined ? {} : { theme: article.theme }),
     };
   });
   for (const [id, article] of external) {
@@ -84,6 +103,9 @@ export function writingIndex(
       alsoOn: article.alsoOn,
       projects: article.projects,
       ...(part ? { series: part } : {}),
+      ...(article.summary === undefined ? {} : { summary: article.summary }),
+      ...(article.featured === undefined ? {} : { featured: article.featured }),
+      theme: article.theme,
     });
   }
   return entries.sort(compare);
@@ -109,4 +131,21 @@ export function byYear(entries: readonly WritingEntry[]): [number, WritingEntry[
 /** What has been written about a project, newest first. */
 export function writingAbout(entries: readonly WritingEntry[], project: string): WritingEntry[] {
   return entries.filter((entry) => entry.projects.includes(project));
+}
+
+/** The featured articles in their places, first place first. */
+export function featured(entries: readonly WritingEntry[]): WritingEntry[] {
+  return entries
+    .filter((entry) => entry.featured !== undefined)
+    .sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0));
+}
+
+/** Entries grouped by theme, in the order /writing shows the themes, newest first in each. */
+export function byTheme(
+  entries: readonly WritingEntry[],
+): { readonly id: WritingTheme; readonly title: string; readonly entries: WritingEntry[] }[] {
+  return WRITING_THEMES.map((theme) => ({
+    ...theme,
+    entries: [...entries].sort(compare).filter((entry) => entry.theme === theme.id),
+  })).filter((theme) => theme.entries.length > 0);
 }

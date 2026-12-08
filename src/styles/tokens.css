@@ -1,6 +1,10 @@
 /*
- * Design tokens for "Pen & Keys". This is the only file where raw colours, lengths,
- * durations and easings appear; everything else refers to these properties (Stylelint enforces it).
+ * Design tokens for "Happy Path". This is the only file where raw colours, lengths, durations
+ * and easings appear; everything else refers to these properties (Stylelint enforces it).
+ *
+ * The idea: the site draws what the copy claims. Ink is the happy path; crimson marks where things
+ * leave it (no signal, a retry, a platform seam, a broken rule), and also links, focus and the
+ * current page. It is never decoration.
  *
  * Colours are light-dark(light, dark): the `color-scheme` of the element using a token picks the
  * side, so a theme switch or a `.scheme-dark` wrapper needs no other change. Product rooms
@@ -14,19 +18,37 @@
   :root {
     color-scheme: light dark;
 
-    /* Colour: the house. Crimson only marks things (links, notes, §, focus); it never fills. */
-    --paper: light-dark(#f6f4ef, #141311);
-    --paper-2: light-dark(#ece9e2, #1d1c19);
-    --ink: light-dark(#191816, #edeae3);
-    --ink-2: light-dark(#45423c, #bdb8ad);
-    --ink-3: light-dark(#67625a, #948f85);
-    --rule: light-dark(#d8d3c8, #2d2b27);
-    --rule-strong: light-dark(#8f897e, #6a655c);
+    /* Colour: the house. Cool graphite neutrals; crimson marks the edge case. */
+    --paper: light-dark(#f3f4f1, #0e1013);
+    --surface: light-dark(#fff, #16191d);
+    --paper-2: light-dark(#e8eae6, #1d2126);
+    --ink: light-dark(#0f1114, #eceeea);
+    --ink-2: light-dark(#3b4046, #b8bdc2);
+    --ink-3: light-dark(#5a6067, #8f959b);
+    --rule: light-dark(#d3d6d1, #2a2f35);
+    --rule-strong: light-dark(#80868c, #6d737a);
     --accent: light-dark(#b3122e, #f2717f);
     --accent-strong: light-dark(#8e0e24, #ff9ca6);
-    --accent-wash: light-dark(#f3d9dc, #45191f);
-    --on-accent: light-dark(#fff, #141311);
+    --accent-wash: light-dark(#f7dce0, #4a1a22);
+    --on-accent: light-dark(#fff, #0e1013);
     --focus: var(--accent);
+    --shadow-color: light-dark(rgb(15 17 20 / 12%), rgb(0 0 0 / 0%));
+    --shadow-overlay: 0 1px 2px var(--shadow-color), 0 12px 32px var(--shadow-color);
+
+    /* Figure plates: the dark ground behind a project's diagram, in both schemes. */
+    --plate: #15181c;
+    --on-plate: #e9ece8;
+    --on-plate-2: #aeb4b9;
+    --plate-rule: #3a4047;
+    --plate-accent: #f2717f;
+    --plate-node: #1d2126;
+
+    /* Diagram states, never colour alone: each comes with its sign and a word. */
+    --state-wait: light-dark(#7e5600, #f0b84a);
+    --state-wait-fill: light-dark(#f3c35a, #5c430f);
+    --state-done: light-dark(#1d6a46, #6fcf9e);
+    --plate-wait: #f0b84a;
+    --plate-done: #6fcf9e;
 
     /* Architecture-rule violations stay crimson in every room. */
     --violation: light-dark(#b3122e, #f2717f);
@@ -38,41 +60,49 @@
     --diagram-2: light-dark(#dda319, #b5870a);
     --diagram-3: light-dark(#139c74, #11916b);
     --diagram-4: light-dark(#d772ae, #cf6ca6);
-    --diagram-5: light-dark(#8f897e, #6a655c);
+    --diagram-5: light-dark(#80868c, #6d737a);
 
-    /* Type: Literata for prose and headings, JetBrains Mono for facts, dates, versions and code.
-       The --font-literata* and --font-jetbrains-mono stacks come from the Astro Fonts API; each
-       extended-Latin family sits first and only claims the characters in its unicode-range. */
-    --font-text: var(--font-literata-ext), var(--font-literata);
-    --font-display: var(--font-literata-display-ext), var(--font-literata-display);
+    /* Type: Archivo for text and interface, Archivo Expanded for display, JetBrains Mono for
+       facts, labels, dates, versions and code. The --font-archivo* and --font-jetbrains-mono stacks
+       come from the Astro Fonts API; the extended-Latin family sits first and only claims the
+       characters in its unicode-range. */
+    --font-text: var(--font-archivo-ext), var(--font-archivo);
+    --font-display: var(--font-archivo-ext), var(--font-archivo-expanded);
     --font-mono: var(--font-jetbrains-mono);
     --font-room-display: var(--font-display);
 
-    /* Fluid scale: ratio 1.2 at 360 px rising to 1.333 at 1440 px; body 17 → 20 px. */
-    --step-minus-2: clamp(0.781rem, 0.76rem + 0.093vw, 0.844rem);
-    --step-minus-1: clamp(0.885rem, 0.868rem + 0.078vw, 0.938rem);
-    --step-0: clamp(1.062rem, 1rem + 0.278vw, 1.25rem);
-    --step-1: clamp(1.275rem, 1.145rem + 0.58vw, 1.666rem);
-    --step-2: clamp(1.53rem, 1.3rem + 1.024vw, 2.221rem);
-    --step-3: clamp(1.836rem, 1.461rem + 1.666vw, 2.961rem);
-    --step-4: clamp(2.203rem, 1.622rem + 2.583vw, 3.947rem);
-    --step-5: clamp(2.644rem, 1.771rem + 3.878vw, 5.261rem);
-    --step-6: clamp(3.173rem, 1.893rem + 5.689vw, 7.013rem);
+    /* Fluid scale: ratio 1.2 at 360 px rising to 1.333 at 1440 px; body 17 → 19 px. The two
+       display steps are capped lower than a serif's would be: the expanded width runs wide. */
+    --step-minus-2: clamp(0.75rem, 0.73rem + 0.093vw, 0.8125rem);
+    --step-minus-1: clamp(0.875rem, 0.858rem + 0.078vw, 0.9375rem);
+    --step-0: clamp(1.0625rem, 1.021rem + 0.185vw, 1.1875rem);
+    --step-1: clamp(1.25rem, 1.13rem + 0.535vw, 1.5625rem);
+    --step-2: clamp(1.5rem, 1.29rem + 0.93vw, 2.125rem);
+    --step-3: clamp(1.75rem, 1.43rem + 1.42vw, 2.75rem);
+    --step-4: clamp(2rem, 1.54rem + 2.04vw, 3.5rem);
+    --step-5: clamp(2.25rem, 1.5rem + 3.33vw, 4.5rem);
+    --step-6: clamp(2.5rem, 1.5rem + 5vw, 6rem);
+
+    /* My email address, set large: step 4, or smaller, so the whole address fits its column on
+       one line (it is 15.3 em wide in Archivo Expanded). `cqi` reads the column, so the parent
+       of the element using it is an inline-size container. */
+    --step-address: min(var(--step-4), 6.3cqi);
     --weight-text: 400;
     --weight-strong: 600;
-    --weight-display: 500;
-    --leading-display: 1.05;
-    --leading-heading: 1.2;
+    --weight-display: 700;
+    --leading-display: 1.04;
+    --leading-heading: 1.15;
     --leading-interface: 1.4;
     --leading-body: 1.6;
-    --tracking-display: -0.015em;
-    --tracking-caps: 0.04em;
+    --tracking-display: -0.025em;
+    --tracking-caps: 0.06em;
     --measure: 66ch;
     --measure-caption: 48ch;
     --measure-note: 30ch;
 
-    /* The hero statement: a few words a line at display size. */
-    --measure-statement: 12ch;
+    /* Statements at display size: a few words a line; the home page's runs wider, in three lines. */
+    --measure-statement: 15ch;
+    --measure-hero: 21ch;
     --code-size: 0.9em;
 
     /* Space: a 4 px base, named by pixels at the default 16 px root size. */
@@ -94,11 +124,18 @@
     --grid-margin: 1.25rem;
     --content-max: 75rem;
     --column-min: 12rem;
+    --column-narrow: 10rem;
+    --column-wide: 18rem;
+    --figure-max: 45rem;
 
-    /* Lines, shapes and targets. Square containers, 2 px controls; only device screens round. */
+    /* Lines, shapes and targets. Controls nearly square; tiles and figures 8 px; chips round;
+       device screens keep their real radii. */
     --rule-width: 1px;
     --rule-width-strong: 2px;
+    --stroke-diagram: 1.5px;
     --radius-control: 2px;
+    --radius-tile: 0.5rem;
+    --radius-chip: 999px;
     --radius-round: 50%;
     --radius-phone: 11cqi;
     --radius-tablet: 3cqi;
@@ -113,6 +150,7 @@
     --target-min: 1.5rem;
     --target-touch: 3rem;
     --nudge: 0.25rem;
+    --lift: -0.125rem;
 
     /* Motion: Compose Material 3 easing and durations, so the site moves like the apps. */
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -163,10 +201,13 @@
     }
   }
 
-  /* Nadira's room: its cool paper, Nadira Blue and its display face, Anek Latin. Values from
-     Nadira's own "Signature" palette (surface, surfaceContainer, primary and its containers). */
+  /* Nadira's room: its cool paper, Nadira Blue and its display face, Anek Latin, which only a
+     page that opens the whole room declares (elsewhere the house display face stands in). Values
+     from Nadira's own "Signature" palette (surface, surfaceContainer, primary and its
+     containers); --art-paper is the cream its store art is printed on. */
   [data-room='nadira'] {
     --paper: light-dark(#f8f9fc, #111415);
+    --surface: light-dark(#fff, #171b1d);
     --paper-2: light-dark(#edeef0, #1d2022);
     --accent: light-dark(#005fac, #85b9ff);
     --accent-strong: light-dark(#004883, #d4e3ff);
@@ -174,49 +215,52 @@
     --on-accent: light-dark(#fff, #111415);
     --apricot: light-dark(#6c3a00, #ffdcc1);
     --apricot-wash: light-dark(#ffdcc1, #6c3a00);
+    --art-paper: #f2eee4;
     --focus: var(--accent);
     --button-fill: var(--accent);
     --button-fill-hover: var(--accent-strong);
     --button-text: var(--on-accent);
-    --font-room-display: var(--font-anek-latin);
+    --font-room-display: var(--font-anek-latin, var(--font-display));
   }
 
   /* Tallyo's room: house crimson is off, because the icon gradient passes through crimson. Text
      takes whichever end of the gradient passes in each scheme: purple in light, orange in dark.
-     The gradient itself is decoration only (2.75:1 and 2.03:1 on paper). */
+     The gradient itself is decoration only (2.75:1 and 2.03:1 on paper); text on it always sits
+     on a panel. */
   [data-room='tallyo'] {
     --accent: light-dark(#6c1aa1, #f26b3a);
     --accent-strong: light-dark(#55137f, #ff8a4c);
     --accent-wash: light-dark(#ebddf3, #3e1f12);
-    --on-accent: light-dark(#fff, #141311);
+    --on-accent: light-dark(#fff, #0e1013);
     --focus: var(--accent);
     --brand-gradient: linear-gradient(90deg, #f26b3a, #e13463, #c41a92, #6c1aa1);
   }
 
   /* Fallback faces for Linux and ChromeOS. The Astro Fonts API sizes each family's fallback to
-     Times New Roman, Courier New or Arial, which Linux lacks, so text there first painted in an
-     unadjusted system font and jumped when the web fonts arrived. Liberation (Linux) and Tinos,
-     Cousine and Arimo (ChromeOS) share those fonts' metrics, so these faces repeat the generated
+     Arial, Arial Bold or Courier New, which Linux lacks, so text there first painted in an
+     unadjusted system font and jumped when the web fonts arrived. Liberation (Linux) and Arimo
+     and Cousine (ChromeOS) share those fonts' metrics, so these faces repeat the generated
      overrides; astro.config.ts lists each one after Astro's own. After a font rebuild, copy the
      new values from the built "fallback:" faces: the font-swap test in tests/e2e/design.spec.ts,
      run on Linux in CI, fails when they drift. */
   @font-face {
-    font-family: 'Literata Linux Fallback';
-    src:
-      local('Liberation Serif'), local('LiberationSerif'), local('Tinos'), local('Tinos-Regular');
-    size-adjust: 118.1538%;
-    ascent-override: 99.6159%;
-    descent-override: 26.0677%;
+    font-family: 'Archivo Linux Fallback';
+    src: local('Liberation Sans'), local('LiberationSans'), local('Arimo'), local('Arimo-Regular');
+    size-adjust: 98.6988%;
+    ascent-override: 88.9575%;
+    descent-override: 21.2769%;
     line-gap-override: 0%;
   }
 
   @font-face {
-    font-family: 'Literata Display Linux Fallback';
+    font-family: 'Archivo Expanded Linux Fallback';
     src:
-      local('Liberation Serif'), local('LiberationSerif'), local('Tinos'), local('Tinos-Regular');
-    size-adjust: 117.9077%;
-    ascent-override: 99.8239%;
-    descent-override: 26.1221%;
+      local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold'),
+      local('Arimo-Bold');
+    font-weight: 700;
+    size-adjust: 124.7967%;
+    ascent-override: 70.3544%;
+    descent-override: 16.8274%;
     line-gap-override: 0%;
   }
 

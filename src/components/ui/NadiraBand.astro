@@ -1,0 +1,153 @@
+---
+/**
+ * Nadira's band: a full-bleed section in Nadira's room, with its stance, what it does in a few
+ * words, where it runs (from its availability), the way to its pages, and its own store art. On
+ * Home and /products; the display face stays the house's here (Anek Latin loads only on Nadira's
+ * own pages).
+ */
+import { Picture } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import PlatformList from './PlatformList.astro';
+import { screen } from '../../lib/covers.ts';
+
+interface Props {
+  /** The kicker over the heading: "02 · My product". */
+  kicker: string;
+  /** Unique on the page: the heading's id. */
+  id?: string;
+}
+
+const { kicker, id = 'nadira' } = Astro.props;
+const nadira = (await getEntry('products', 'nadira'))?.data;
+if (!nadira) throw new Error('no src/content/products/nadira.yaml');
+const ART = [
+  {
+    file: 'nadira/android-albums.webp',
+    alt: 'Nadira on two Android phones, its album grid in a light and a dark theme, under the headline “Every album. Day or night.”',
+  },
+  {
+    file: 'nadira/android-lyrics.webp',
+    alt: 'Nadira on an Android phone showing a song’s lyrics, the current line lit, under the headline “Sing every line.”',
+  },
+] as const;
+---
+
+<section class="band" data-room="nadira" aria-labelledby={id}>
+  <div class="frame body">
+    <div class="words">
+      <p class="caps kicker">{kicker}</p>
+      <h2 id={id}>Nadira</h2>
+      <p class="stance">A music player for the music you own.</p>
+      <p>
+        Nadira plays the music files on your phone, tablet, or computer, offline: gapless playback,
+        synced lyrics, tag editing, and an equalizer, with Google Cast and AirPlay when you want a
+        bigger speaker. No account, no catalog, no server of its own.
+      </p>
+      <PlatformList availability={nadira.availability} />
+      <p class="actions">
+        <a class="button" href="/nadira">
+          Meet Nadira
+        </a>
+        <a class="quiet" href="/nadira/architecture">
+          How it’s built →
+        </a>
+      </p>
+    </div>
+    <div class="art">
+      {ART.map(({ file, alt }) => (
+        <Picture
+          src={screen(file)}
+          alt={alt}
+          widths={[270, 540]}
+          sizes="(width >= 1024px) 270px, 45vw"
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          loading="lazy"
+          decoding="async"
+        />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    .band {
+      padding-block: var(--space-64);
+    }
+
+    .body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-48) var(--grid-gutter);
+      align-items: center;
+    }
+
+    .words {
+      display: grid;
+      gap: var(--space-16);
+      align-content: start;
+      max-inline-size: var(--measure);
+    }
+
+    .kicker {
+      color: var(--ink-3);
+    }
+
+    h2 {
+      font-size: var(--step-5);
+    }
+
+    .stance {
+      font-size: var(--step-2);
+      line-height: var(--leading-heading);
+      color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-12) var(--space-24);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-touch);
+      padding-inline: var(--space-24);
+      border-radius: var(--radius-chip);
+      background-color: var(--accent);
+      color: var(--on-accent);
+      text-decoration: none;
+    }
+
+    @media (hover: hover) {
+      .button:hover {
+        background-color: var(--accent-strong);
+      }
+    }
+
+    .quiet {
+      text-decoration-color: var(--rule-strong);
+    }
+
+    .art {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--grid-gutter);
+    }
+
+    .art :global(img) {
+      inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--radius-tile);
+    }
+
+    @media (width >= 1024px) {
+      .body {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+  }
+</style>

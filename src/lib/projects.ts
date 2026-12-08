@@ -61,11 +61,6 @@ export const WORK_STATUS: Readonly<Record<Extract<Project, { kind: 'work' }>['st
   unreleased: 'not yet released',
 };
 
-/** Work made for people outside an office, often without a network: /work's filter keeps it. */
-export function isFieldTechnology(project: Project): boolean {
-  return project.kind === 'work' && project.fieldTechnology;
-}
-
 /** "2024 – now", "2021 – 2023", "2026": the years a project ran. */
 export function period(project: Pick<Project, 'start' | 'end'>, ongoing = false): string {
   const start = project.start.slice(0, 4);
@@ -173,4 +168,47 @@ export function rowOf(entry: ProjectEntry, context: RowContext): ProjectRow {
         status: ARCHIVE_STATUS[project.status],
       };
   }
+}
+
+/** What kind of page a project's is, for a tile's or page's kicker. */
+export function kickerOf(project: Project): string {
+  switch (project.kind) {
+    case 'work':
+      return `Professional work · ${project.organization}`;
+    case 'product':
+      return 'My product';
+    case 'library':
+      return 'Open source';
+    case 'archive':
+      return 'Early project';
+  }
+}
+
+/** A project offered at the end of a page: where it is, and what it is. */
+export interface NextProject {
+  readonly href: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly kicker: string;
+}
+
+/**
+ * The projects `ids` names, in that order, as "Where next" offers them. Each must have a page (or a
+ * section of a shared page): an id without one fails the build, so an offer is never a dead link.
+ */
+export function nextProjects(
+  ids: readonly string[],
+  entries: readonly ProjectEntry[],
+): NextProject[] {
+  return ids.map((id) => {
+    const entry = entries.find((candidate) => candidate.id === id);
+    const href = entry && pageOf(entry);
+    if (!entry || !href) throw new Error(`"next" names ${id}, which has no page`);
+    return {
+      href,
+      title: entry.data.title,
+      summary: entry.data.summary,
+      kicker: kickerOf(entry.data),
+    };
+  });
 }

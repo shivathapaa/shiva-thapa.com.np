@@ -1,0 +1,66 @@
+---
+/**
+ * Copies a short text, such as my email address, to the clipboard. It needs a script, so it stays
+ * hidden until the boot script sets data-js; the address beside it is a mailto: link either way.
+ * The result is said in a status region, so a screen reader hears it as well as a reader sees it.
+ */
+import Button from './Button.astro';
+
+interface Props {
+  /** The text to copy. */
+  value: string;
+  /** The button's words: they say what is copied. */
+  label: string;
+}
+
+const { value, label } = Astro.props;
+---
+
+<span class="copy-control" data-requires-js>
+  <Button data-copy={value}>{label}</Button>
+  <span class="caps status" role="status"></span>
+</span>
+
+<script>
+  // One listener for every copy button on the page. The status clears after a moment, so a second
+  // press is announced again. Without a clipboard (an insecure page, a refusal), it says so.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-copy]') : null;
+    if (!(button instanceof HTMLButtonElement)) return;
+    const status = button.parentElement?.querySelector('[role="status"]');
+    const say = (words: string) => {
+      if (!status) return;
+      status.textContent = words;
+      clearTimeout(timer);
+      timer = setTimeout(() => (status.textContent = ''), 2000);
+    };
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(button.dataset['copy'] ?? ''))
+      .then(
+        () => say('Copied'),
+        () => say('Could not copy: select the address instead'),
+      );
+  });
+</script>
+
+<style>
+  @layer components {
+    /* Set apart from the text it sits in: a display-size address must not size the button. */
+    .copy-control {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-12);
+      align-items: center;
+      font-family: var(--font-text);
+      font-size: var(--step-minus-1);
+      font-weight: var(--weight-text);
+      letter-spacing: normal;
+      line-height: var(--leading-interface);
+    }
+
+    .status {
+      color: var(--ink-3);
+    }
+  }
+</style>

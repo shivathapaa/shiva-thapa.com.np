@@ -7,7 +7,7 @@ license: MPL-2.0
 latest:
   version: 3.3.0
   releasedOn: 2026-09-21
-  verifiedOn: 2026-12-04
+  verifiedOn: 2026-12-08
 channels:
   - type: maven-central
     coordinates: io.github.shivathapaa:nepali-date-picker-ui
@@ -15,6 +15,9 @@ channels:
   - type: maven-central
     coordinates: io.github.shivathapaa:nepali-date-picker-core
     note: The engine alone
+  - type: maven-central
+    coordinates: io.github.shivathapaa:nepali-date-picker-serialization
+    note: Optional kotlinx-serialization serializers for its date and event types (Kotlin only)
   - type: spm
     repository: https://github.com/shivathapaa/Nepali-Date-Picker-SPM.git
     product: nepali-date-picker

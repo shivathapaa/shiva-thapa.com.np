@@ -14,7 +14,7 @@ requires:
 latest:
   version: 0.7.0
   releasedOn: 2026-09-02
-  verifiedOn: 2026-12-04
+  verifiedOn: 2026-12-08
 channels:
   - type: gradle-plugin-portal
     pluginId: io.github.shivathapaa.aalekh

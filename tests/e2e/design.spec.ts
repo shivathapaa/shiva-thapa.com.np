@@ -55,18 +55,6 @@ test.describe('accessibility', () => {
     });
   }
 
-  for (const colorScheme of ['light', 'dark'] as const) {
-    test(`/work has no axe violations with the list narrowed (${colorScheme})`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme });
-      await page.goto('/work');
-      await page.getByRole('radio', { name: 'Field technology' }).check();
-      await settle(page);
-      expect(await axeViolations(page)).toEqual([]);
-    });
-  }
-
   test('/_design has no axe violations at 360 px', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 760 });
     await page.goto('/_design');
@@ -174,6 +162,8 @@ test.describe('page weight', () => {
 test.describe('theme', () => {
   test('a chosen theme applies before first paint on the next page', async ({ page }) => {
     await page.goto('/_design');
+    // The switches live in the header's Display popover.
+    await page.getByRole('button', { name: 'Display' }).click();
     const theme = page.getByRole('group', { name: 'Theme' });
     await theme.getByRole('button', { name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -197,10 +187,12 @@ test.describe('theme', () => {
     expect(
       await page.evaluate(() => (window as unknown as { themeAtBody?: string }).themeAtBody),
     ).toBe('dark');
-    await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(20, 19, 17)');
-    await expect(
-      page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Dark' }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(14, 16, 19)');
+    // The popover is closed on the new page: read the switch by its attributes.
+    await expect(page.locator('[data-pref="theme"][value="dark"]').first()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });
 
@@ -258,7 +250,8 @@ test.describe('facts and dates', () => {
     await expect(page.locator('#note-1')).toHaveAttribute('data-kind', 'note');
     await expect(page.locator('#note-2')).toHaveAttribute('data-kind', 'evidence');
     const evidence = page.getByRole('region', { name: 'Evidence' });
-    await expect(evidence.locator('data[data-fact]')).toHaveCount(3);
+    // Three facts in the article sample, and the proof item's.
+    await expect(evidence.locator('data[data-fact]')).toHaveCount(4);
     await evidence.getByRole('link', { name: 'back to note 2' }).click();
     await expect(page).toHaveURL(/#note-2-reference$/);
   });

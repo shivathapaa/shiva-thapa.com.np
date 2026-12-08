@@ -42,7 +42,7 @@ export function humansTxt(person: Person): string {
     'Language: English (American)',
     'Standards: HTML, CSS, JSON-LD, RSS, Atom, JSON Feed',
     'Software: Astro, Expressive Code, elkjs, Satori, resvg',
-    'Typefaces: Literata, JetBrains Mono, Anek Latin, Tiro Devanagari Hindi',
+    'Typefaces: Archivo, JetBrains Mono, Anek Latin, Noto Sans Devanagari',
     `Colophon: ${SITE_URL}/colophon`,
     '',
   ].join('\n');

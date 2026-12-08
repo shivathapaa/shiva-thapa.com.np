@@ -4,10 +4,28 @@ import Base from '../layouts/Base.astro';
 
 <Base title="Page not found · Shiva Thapa" description="There is no page at this address." noindex>
   <div class="frame not-found">
+    <p class="caps kicker">Off the happy path</p>
     <h1>Page not found</h1>
     <p class="measure">
-      There is no page at this address. <a href="/">Go to the home page</a>.
+      This page doesn’t exist, or it moved. One of these may be what you were after:
     </p>
+    <ul class="ways" role="list">
+      <li>
+        <a href="/work/geokrishi-farm">GeoKrishi Farm, the case study</a>
+      </li>
+      <li>
+        <a href="/nadira">Nadira</a> and <a href="/products/tallyo">the Tallyo apps</a>
+      </li>
+      <li>
+        <a href="/open-source">My libraries</a>
+      </li>
+      <li>
+        <a href="/work/field-apps">The field apps</a>
+      </li>
+      <li>
+        <a href="/">The home page</a>
+      </li>
+    </ul>
   </div>
 </Base>
 
@@ -18,6 +36,15 @@ import Base from '../layouts/Base.astro';
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-16);
       padding-block: var(--space-section);
+    }
+
+    .kicker {
+      color: var(--accent);
+    }
+
+    .ways {
+      display: grid;
+      gap: var(--space-8);
     }
   }
 </style>

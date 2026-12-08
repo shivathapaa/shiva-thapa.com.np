@@ -1,15 +1,16 @@
 ---
 /**
- * /work/<id>: a case study of work at Pathway. Rendered once its MDX has a body; the rail comes
- * from the frontmatter, and the role carries its evidence: verified by records, or as I state it.
- * Work on a shared page (`sharedPage`) is a section there instead (/work/field-apps).
+ * /work/<id>: a case study of work at Pathway. Rendered once its MDX has a body; the opening,
+ * spec sheet, cover, facts at a glance and "Where next" come from the frontmatter, and the role
+ * carries its evidence: verified by records, or as I state it. Work on a shared page
+ * (`sharedPage`) is a section there instead (/work/field-apps).
  */
 import { getCollection, render } from 'astro:content';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import { MDX_COMPONENTS } from '../../components/mdx/components.ts';
 import { formatSpan } from '../../lib/dates.ts';
-import { hasPage, projectPath, WORK_STATUS } from '../../lib/projects.ts';
-import { writing } from '../../lib/site-content.ts';
+import { hasPage, kickerOf, nextProjects, projectPath, WORK_STATUS } from '../../lib/projects.ts';
+import { projects, writing } from '../../lib/site-content.ts';
 import { writingAbout } from '../../lib/writing.ts';
 
 export async function getStaticPaths() {
@@ -22,24 +23,46 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const project = entry.data;
 if (project.kind !== 'work') throw new Error(`${entry.id} is not work`);
-const { Content } = await render(entry);
-const related = writingAbout(await writing(), entry.id);
+const { Content, headings } = await render(entry);
+const [all, written] = await Promise.all([projects(), writing()]);
+const related = writingAbout(written, entry.id);
+const capitalized = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 const rail = [
   { label: 'Role', value: project.role },
-  { label: 'For', value: project.organization },
+  { label: 'At', value: project.organization },
   { label: 'When', value: formatSpan(project.start, project.end), data: true },
   ...(project.platforms.length > 0 ? [{ label: 'Platforms', value: project.platforms }] : []),
-  ...(project.stack.length > 0 ? [{ label: 'Stack', value: project.stack }] : []),
-  { label: 'Status', value: WORK_STATUS[project.status] },
+  ...(project.stack.length > 0 ? [{ label: 'Built with', value: project.stack }] : []),
+  { label: 'Status', value: capitalized(WORK_STATUS[project.status]) },
+];
+const chapters = headings
+  .filter((heading) => heading.depth === 2)
+  .map((heading) => ({ id: heading.slug, title: heading.text }));
+// Past the hand-picked pages: the field apps (from any other work), and the series written
+// about this work, if there is one.
+const series = related.find((article) => article.series)?.series;
+const nextLinks: [string, string][] = [
+  ...(series
+    ? [[`Read the series: ${series.title}`, `/writing/series/${series.id}`] as [string, string]]
+    : []),
+  ['The field apps', '/work/field-apps'],
+  ['All my work', '/work'],
 ];
 ---
 
 <CaseStudy
   title={project.title}
-  summary={project.summary}
+  kicker={kickerOf(project)}
+  outcome={project.outcome ?? project.summary}
+  description={project.description ?? project.summary}
   rail={rail}
   availability={project.availability}
+  cover={project.cover}
+  glance={project.glance}
+  chapters={chapters}
   related={related}
+  next={nextProjects(project.next, all)}
+  nextLinks={nextLinks}
   railNote={
     project.claim === 'owner-attested'
       ? 'No public record shows this role yet; it is as I state it.'

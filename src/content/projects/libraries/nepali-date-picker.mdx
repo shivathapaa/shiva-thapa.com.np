@@ -5,11 +5,21 @@ title: Nepali Date Picker
 summary: Bikram Sambat dates for Kotlin Multiplatform, from the conversion engine to a Material 3 date picker and an events calendar.
 start: 2024-08
 facts:
+  - nepali-date-picker-github-stars
   - nepali-date-picker-tests
   - nepali-date-picker-core-xcframework-megabytes
   - nepali-date-picker-ui-xcframework-megabytes
   - nepali-calendar-utils-tests
   - nepali-date-picker-legacy-versions
+outcome: Bikram Sambat dates for apps. One conversion engine, with Material 3 date pickers and an events calendar built on it, shipped to Kotlin, Swift, Flutter, and JavaScript, with a Python port.
+description: Nepali Date Picker is a Bikram Sambat date engine with Material 3 pickers and an events calendar, for Kotlin, Swift, Flutter, JavaScript, and Python.
+cover: one-engine
+next: [kmp-logger, aalekh]
+glance:
+  - fact: nepali-date-picker-tests
+    text: test functions across the engine and the pickers
+  - fact: nepali-date-picker-github-stars
+    text: stars on GitHub
 ---
 
 Nepal dates its documents, school terms, and holidays in Bikram Sambat. Its months change length
@@ -19,7 +29,7 @@ library keeps the tables in one engine, with no UI, and builds the rest on it: d
 pickers that work like Material 3’s own, and since 3.3.0, a month calendar with events.
 
 <DatePickerDemo
-  number={1}
+  number={2}
   caption="The library’s web component, running in this page. Nothing of it downloads until you ask for it."
 />
 
@@ -38,6 +48,27 @@ handling, so an app that already uses that one needs almost nothing new. Beside 
 are a range picker, a dialog, a docked field for forms, a wheel, and text fields that accept Latin
 or Devanagari digits. Marking a day and refusing it are separate rules, so a school can color
 Saturday and still let a teacher record attendance on it.
+
+<Gallery
+  label="The date picker in the library’s own sample apps, on Android and iPhone"
+  items={[
+    {
+      file: 'nepali-date-picker/android-light.webp',
+      alt: 'The library’s Android sample app in a light theme: a Material 3 date picker on the month of Asoj 2083, with the 15th selected and today, the 3rd, circled.',
+      caption: 'Android, light',
+    },
+    {
+      file: 'nepali-date-picker/android-dark.webp',
+      alt: 'The same picker in the Android sample app’s dark theme, with the selected day in green.',
+      caption: 'Android, dark',
+    },
+    {
+      file: 'nepali-date-picker/ios-swiftui.webp',
+      alt: 'The picker in the library’s SwiftUI sample on an iPhone: the same month, with the 15th selected and the date shown below it.',
+      caption: 'iPhone, SwiftUI',
+    },
+  ]}
+/>
 
 ## A calendar, with events you supply
 

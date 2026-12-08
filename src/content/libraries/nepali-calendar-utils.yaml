@@ -6,7 +6,7 @@ license: MPL-2.0
 latest:
   version: 3.1.0
   releasedOn: 2026-09-19
-  verifiedOn: 2026-12-04
+  verifiedOn: 2026-12-08
 channels:
   - type: pypi
     project: nepali-calendar-utils

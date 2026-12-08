@@ -10,8 +10,8 @@ import { MDX_COMPONENTS } from '../mdx/components.ts';
 import { bestStatus, productChannels } from '../../lib/availability.ts';
 import { formatSpan } from '../../lib/dates.ts';
 import { appJsonLd } from '../../lib/jsonld.ts';
-import { projectPath } from '../../lib/projects.ts';
-import { writing } from '../../lib/site-content.ts';
+import { kickerOf, nextProjects, projectPath } from '../../lib/projects.ts';
+import { projects, writing } from '../../lib/site-content.ts';
 import { writingAbout } from '../../lib/writing.ts';
 
 interface Props {
@@ -23,14 +23,18 @@ const project = entry.data;
 if (project.kind !== 'product') throw new Error(`${entry.id} is not a product`);
 const product = (await getEntry('products', project.product))?.data;
 if (!product) throw new Error(`no src/content/products/${project.product}.yaml`);
-const { Content } = await render(entry);
-const related = writingAbout(await writing(), entry.id);
+const { Content, headings } = await render(entry);
+const [all, written] = await Promise.all([projects(), writing()]);
+const related = writingAbout(written, entry.id);
+const chapters = headings
+  .filter((heading) => heading.depth === 2)
+  .map((heading) => ({ id: heading.slug, title: heading.text }));
 const STATUS = { live: 'live', beta: 'beta', 'coming-soon': 'coming soon' } as const;
 const rail = [
   { label: 'Role', value: 'Sole developer' },
   { label: 'Since', value: formatSpan(project.start, project.end), data: true },
   ...(project.platforms.length > 0 ? [{ label: 'Platforms', value: project.platforms }] : []),
-  ...(project.stack.length > 0 ? [{ label: 'Stack', value: project.stack }] : []),
+  ...(project.stack.length > 0 ? [{ label: 'Built with', value: project.stack }] : []),
   { label: 'Status', value: STATUS[bestStatus(productChannels(product))] },
 ];
 // One app, or each app of a family at its anchor on the page.
@@ -53,10 +57,16 @@ const jsonLd =
 
 <CaseStudy
   title={project.title}
-  summary={project.summary}
+  kicker={kickerOf(project)}
+  outcome={project.outcome ?? project.summary}
+  description={project.description ?? project.summary}
   rail={rail}
   availability={product.availability}
+  cover={project.cover}
+  glance={project.glance}
+  chapters={chapters}
   related={related}
+  next={nextProjects(project.next, all)}
   room={product.room}
   jsonLd={jsonLd}
 >

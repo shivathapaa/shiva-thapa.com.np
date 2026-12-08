@@ -1,87 +1,75 @@
 ---
 /**
- * /products: the apps I make on my own. Every store link comes from the product's availability,
- * so only live listings are links (storeLinksLiveOnly).
+ * /products: the apps I make on my own, each in its room: Nadira with its store art and where it
+ * runs, the Tallyo family by its icons with each app's store links (from availability, so only
+ * live listings are links: storeLinksLiveOnly), then where Nadira began.
  */
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
-import IndexList from '../components/ui/IndexList.astro';
-import IndexRow from '../components/ui/IndexRow.astro';
-import StoreLinks from '../components/mdx/StoreLinks.astro';
-import { hasPage, inOrder, projectPath, rowOf } from '../lib/projects.ts';
-import { projects, rowContext } from '../lib/site-content.ts';
+import NadiraBand from '../components/ui/NadiraBand.astro';
+import PageIntro from '../components/ui/PageIntro.astro';
+import TallyoBand from '../components/ui/TallyoBand.astro';
+import WhereNext from '../components/ui/WhereNext.astro';
 
-const [products, context] = await Promise.all([projects('product'), rowContext()]);
-const rows = inOrder(products, ['nadira', 'tallyo']);
-const tallyo = context.products.get('tallyo');
-if (!tallyo) throw new Error('no src/content/products/tallyo.yaml');
-// Once Tallyo has a page, each app's name links to its part of it (FamilyApp's heading ids).
-const tallyoEntry = products.find((entry) => entry.id === 'tallyo');
-const tallyoPage =
-  tallyoEntry && hasPage(tallyoEntry) ? projectPath(tallyoEntry.id, tallyoEntry.data) : undefined;
+const sixApps = await getEntry('externalArticles', 'one-codebase-six-apps-on-the-play-store');
+if (!sixApps) throw new Error('src/content/external-articles.yaml lacks the six-apps article');
 ---
 
 <Base
   title="Products · Shiva Thapa"
-  description="Apps Shiva Thapa designs, builds, and publishes on his own: Nadira, a music player for the music you own, and the Tallyo family of apps."
+  description="Apps I design, build, publish, and maintain on my own: Nadira, a music player for the music you own, and Tallyo, a family of apps for game night."
 >
-  <PageHeader
+  <PageIntro
     title="Products"
-    lead="Apps I design, build, and publish on my own, from the first commit to the store listing."
-  />
-  <div class="frame">
-    <IndexList label="Products" heads={{ kind: 'kind', status: 'status' }}>
-      {rows.map((entry, index) => (
-        <IndexRow number={index + 1} {...rowOf(entry, context)} />
-      ))}
-    </IndexList>
-  </div>
-
-  <section class="frame section" aria-labelledby="tallyo-apps">
-    <SectionHeader number={1} title="The Tallyo apps" id="tallyo-apps" />
-    <ul class="apps" role="list">
-      {tallyo.apps.map((app) => (
-        <li>
-          <h3 class="app-name">
-            {tallyoPage ? <a href={`${tallyoPage}#${app.id}`}>{app.name}</a> : app.name}
-          </h3>
-          <StoreLinks availability={app.availability} label={`Where to get ${app.name}`} />
-        </li>
-      ))}
-    </ul>
+    kicker="My products"
+    lede="Apps I design, build, publish, and maintain on my own."
+  >
+    <p class="body">
+      Nadira is the largest: a music player for the music you own, on phones, tablets, and
+      computers. Tallyo is a family of apps for game night, built from one shared codebase.
+    </p>
+  </PageIntro>
+  <NadiraBand kicker="Nadira · my product" />
+  <TallyoBand kicker="Tallyo · my apps" stores />
+  <section class="frame began" aria-labelledby="began">
+    <h2 id="began" class="caps">
+      Where it began
+    </h2>
+    <p>
+      Nadira grew from the music software I’ve built since 2021: a player in Java, then desktop
+      tools for tags and collections. <a href="/nadira#where-it-came-from">The whole line</a> is on
+      Nadira’s page; the early projects are in <a href="/archive">the archive</a>.
+    </p>
   </section>
+  <WhereNext
+    items={[]}
+    links={[
+      ['Open source', '/open-source'],
+      ['Read how one codebase ships the Tallyo apps', sixApps.data.url],
+    ]}
+  />
 </Base>
 
 <style>
   @layer components {
-    .apps {
+    .body {
+      max-inline-size: var(--measure);
+      color: var(--ink-2);
+    }
+
+    .began {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-32);
-      margin-block-start: var(--space-24);
+      gap: var(--space-12);
+      margin-block-start: var(--space-64);
+      color: var(--ink-2);
     }
 
-    .apps li {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-8);
+    .began p {
+      max-inline-size: var(--measure);
     }
 
-    .app-name {
-      font-size: var(--step-1);
-    }
-
-    @media (width >= 768px) {
-      .apps li {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-        column-gap: var(--grid-gutter);
-        align-items: start;
-      }
-
-      .app-name {
-        padding-block-start: var(--space-12);
-      }
+    .began h2 {
+      color: var(--ink-3);
     }
   }
 </style>

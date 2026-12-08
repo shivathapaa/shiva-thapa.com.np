@@ -1,19 +1,28 @@
 ---
 kind: work
 title: GeoKrishi Farm
-summary: Led the Compose Multiplatform rebuild of an agriculture app for farmers in Nepal.
+summary: Led the Compose Multiplatform rebuild of a farming app for Nepal, shipped to the same store listings as an ordinary update.
+outcome: I led the Compose Multiplatform rebuild of a production farming app, from two implementations that drifted apart to one shared Kotlin codebase with native edges, and shipped it as an ordinary update.
+description: How I led the rebuild of GeoKrishi Farm, a farming app for Nepal, from two drifting codebases to one shared Kotlin codebase for Android and iOS.
 organization: Pathway
-role: Led the 7.x Compose Multiplatform rebuild; Android release owner for 6.x
+role: Led the version 7 rebuild; handled the Android releases of version 6
 claim: verified
 status: live
 fieldTechnology: true
 start: 2024-07
 platforms: [Android, iOS]
 stack: [Kotlin Multiplatform, Compose Multiplatform, Koin, Ktor, Firebase, Swift]
+cover: geokrishi-split
+next: [tallyo]
+glance:
+  - fact: geokrishi-farm-7-gradle-modules
+    text: Gradle modules in version 7, where version 6 had one
+  - fact: geokrishi-farm-7-shared-percent
+    text: of version 7’s code in shared Kotlin, in commonMain
+  - fact: geokrishi-farm-7-swift-lines
+    text: lines of Swift left in version 7, at the native edges
 facts:
   - geokrishi-farm-google-play-downloads
-  - geokrishi-farm-7-commits-by-owner
-  - geokrishi-farm-7-commits
   - geokrishi-farm-6-shared-lines
   - geokrishi-farm-6-swift-lines
   - geokrishi-farm-6-gradle-modules
@@ -23,9 +32,7 @@ facts:
   - geokrishi-farm-7-expect-seams
   - geokrishi-farm-7-cold-start-without-profile
   - geokrishi-farm-7-cold-start-with-profile
-  - geokrishi-global-commits-by-owner
-  - geokrishi-global-commits
-# The employer's public listings, checked 2026-12-04 (Play: updated 2026-10-13; App Store:
+# The employer's public listings, checked 2026-12-08 (Play: updated 2026-10-13; App Store:
 # 7.3.0 of 2026-10-13).
 availability:
   - platform: android
@@ -38,23 +45,25 @@ availability:
     url: https://apps.apple.com/np/app/id1639308709
 ---
 
-GeoKrishi Farm is Pathway Technologies’ app for farmers in Nepal, with market prices, weather,
-maps, and videos, in Nepali. It has <Metric fact="geokrishi-farm-google-play-downloads" /> downloads
-on Google Play, and it is on the App Store too.
+## The app
 
-## Before
+GeoKrishi Farm is Pathway Technologies’ app for farmers in Nepal: market prices, weather, maps,
+and videos, in Nepali. It has <Metric fact="geokrishi-farm-google-play-downloads" /> downloads on
+Google Play and is on the App Store too.
 
-Version 6 was a Kotlin Multiplatform app in name. When I counted, it shared just <Metric fact="geokrishi-farm-6-shared-lines" /> lines of Kotlin with iOS, and the iPhone app was
-written again in <Metric fact="geokrishi-farm-6-swift-lines" /> lines of Swift: a second
-implementation of every screen, all in a single Gradle module. Nobody owned the architecture, so the Android and iPhone apps
-drifted apart one commit at a time, and no compiler ever said so.
+## The problem
 
-I co-built that version and handled its Android releases.
+Version 6 was a Kotlin Multiplatform app in name only. When I counted, it shared just <Metric fact="geokrishi-farm-6-shared-lines" /> lines of Kotlin with iOS. The iPhone app was a second
+implementation of every screen, in <Metric fact="geokrishi-farm-6-swift-lines" /> lines of Swift,
+and all of it sat in a single Gradle module. Nobody owned the architecture, so the Android and
+iPhone apps drifted apart one commit at a time, and no compiler ever said so.
 
-## What I did
+## My part
 
-I led the rebuild, version 7, in Compose Multiplatform: one app for Android and iOS. I started its
-repository, wrote most of its feature modules and all of its Swift, and made <Metric fact="geokrishi-farm-7-commits-by-owner" /> of its <Metric fact="geokrishi-farm-7-commits" /> commits.
+I co-built version 6 and handled its Android releases. For version 7, I led the rebuild: I started
+its repository and wrote most of its feature modules and all of its Swift. The rebuild covered the
+architecture, the native integrations, carrying users’ sign-ins and links across, the release
+itself, and startup performance, not only the screens.
 
 ## Decisions
 
@@ -79,9 +88,8 @@ a trace.
 
 ### The rewrite as an ordinary update
 
-Version 7 shipped as the next update on the same Google Play and App Store listings
-(`versionCode` 717, after 716). Saved sign-ins carried over although R8 had obfuscated the key
-they sat under, so they are recovered by value, and the destructive steps come last. The iOS
+Version 7 shipped as the next update on the same Google Play and App Store listings.<Sidenote>`versionCode` 717, after 716; the code shrinker is R8.</Sidenote> Saved sign-ins carried over even though the code shrinker had renamed the key they
+were stored under, so they are recovered by value, and the destructive steps come last. The iOS
 Keychain, which survives an uninstall, is cleared on a fresh install before the first screen. One
 resolver keeps every old link and push notification working.
 
@@ -96,20 +104,20 @@ when its baseline profile is missing.
 ## Outcome
 
 - Gradle modules: from <Metric fact="geokrishi-farm-6-gradle-modules" note={false} /> to <Metric fact="geokrishi-farm-7-gradle-modules" />.
-- Code shared between Android and iOS: from <Metric fact="geokrishi-farm-6-shared-lines" note={false} />
-  lines to <Metric fact="geokrishi-farm-7-shared-percent" /> of all the code, in `commonMain`.
+- Code shared between Android and iOS: version 6 shared <Metric fact="geokrishi-farm-6-shared-lines" note={false} /> lines; in version 7, <Metric fact="geokrishi-farm-7-shared-percent" /> of all the code is shared Kotlin, in `commonMain`.
 - Swift: from <Metric fact="geokrishi-farm-6-swift-lines" note={false} /> lines to <Metric fact="geokrishi-farm-7-swift-lines" />.
 - What stays per platform: <Metric fact="geokrishi-farm-7-expect-seams" /> explicit
   `expect`/`actual` seams, and a thin shell for each app.
 - Cold start to the first frame, median on a reference device: from <Metric fact="geokrishi-farm-7-cold-start-without-profile" /> without a baseline profile to <Metric fact="geokrishi-farm-7-cold-start-with-profile" /> with one, the profile generated from
   the real first launch, in Nepali, on a budget phone.
+- For farmers, it was an ordinary update: the same listing, the same sign-in, the same links.
 
 ## Also on GeoKrishi
 
 I lead the Input Market SDK, a storefront that GeoKrishi Farm embeds, and rewrote it as its
-version 2. I also led GeoKrishi Global, a lighter sibling app that is not released yet; of its <Metric fact="geokrishi-global-commits" note={false} /> commits, <Metric fact="geokrishi-global-commits-by-owner" /> are mine.
+version 2. I also led GeoKrishi Global, a lighter sibling app that is not released yet.
 
-## Next
+## What’s next
 
 The startup numbers time the first frame. Next: have the app report when it is fully drawn, and
 measure that.

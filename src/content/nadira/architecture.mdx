@@ -6,28 +6,6 @@ summary: One Kotlin codebase for phones, watches, cars, and computers, with an a
 {/* Described from Nadira's own docs (architecture, quality, iOS, desktop, ecosystem) and its
     module rule table; the numbers are facts counted in the private repository. */}
 
-export const PLAYBACK = {
-  direction: 'right',
-  nodes: [
-    { id: 'screen', label: 'Feature screen', category: 3 },
-    { id: 'api', label: 'Playback API', category: 2 },
-    { id: 'controller', label: 'PlayerController', category: 2 },
-    { id: 'port', label: 'NadiraPlayer', name: 'NadiraPlayer, the engine port', category: 2 },
-    { id: 'android', label: 'Media3 · Android', name: 'Android engine, on Media3', category: 4 },
-    { id: 'apple', label: 'AVAudioEngine · Apple', name: 'Apple engine, on AVAudioEngine', category: 4 },
-    { id: 'desktop', label: 'FFmpeg · desktop', name: 'Windows and Linux engine, on FFmpeg', category: 4 },
-  ],
-  edges: [
-    { from: 'screen', to: 'api' },
-    { from: 'screen', to: 'controller', violation: true },
-    { from: 'controller', to: 'api' },
-    { from: 'controller', to: 'port' },
-    { from: 'android', to: 'port' },
-    { from: 'apple', to: 'port' },
-    { from: 'desktop', to: 'port' },
-  ],
-};
-
 This is how [Nadira](/nadira) is made. It is one Kotlin Multiplatform codebase: the same screens,
 library, and playback logic on Android, iPhone, iPad, Mac, Windows, and Linux, with Swift only
 where Apple’s platforms need it. I have written all of it, in <Metric fact="nadira-commits" /> commits
@@ -73,21 +51,9 @@ crossfades, repeat, and the sleep timer. It takes every command and every event 
 one input on one channel and handles them in order, so a tap and the end of a track never
 interleave. Below it, each platform plays audio its own way behind one port, `NadiraPlayer`:
 Media3’s ExoPlayer on Android, AVAudioEngine on iPhone, iPad, and Mac, and FFmpeg on Windows and
-Linux. An engine that lacks an effect says so, and the app hides that control.
-
-<Figure
-  number={1}
-  caption="Playback as dependencies. Screens use the player only through its API; the shared controller drives each platform’s engine through one port. The dashed edge is one the module rules forbid: a screen that reached for the controller would fail the build."
-  data="Nadira’s module rules and engine port"
-  asOf="2026-12-05"
->
-  <Diagram
-    id="nadira-playback"
-    spec={PLAYBACK}
-    title="Playback in Nadira"
-    description="A feature screen depends on the playback API, and so does PlayerController, which also depends on NadiraPlayer, the engine port. The Android engine on Media3, the Apple engine on AVAudioEngine, and the Windows and Linux engine on FFmpeg each depend on that port. A dependency from a feature screen to PlayerController breaks a module rule."
-  />
-</Figure>
+Linux. An engine that lacks an effect says so, and the app hides that control. Figure 1, at the top
+of this page, draws it: the dashed edge is one the module rules forbid, so a screen that reached
+for the controller would fail the build.
 
 A car, a watch, or a voice assistant browses the library as lists: categories, then artists,
 albums, genres, and playlists, then their songs. Every one of them reads the same browse tree, so

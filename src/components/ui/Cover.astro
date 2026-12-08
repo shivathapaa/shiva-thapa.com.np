@@ -1,0 +1,126 @@
+---
+/**
+ * A project's cover (src/lib/covers.ts): a diagram that explains the work, drawn on a dark plate,
+ * the GeoKrishi Farm before-and-after figure, or a product's store art. On a tile it is decorative,
+ * because the tile's words say the same; as a page's figure it carries its title, description and
+ * text version, and marks itself `data-hero` so a cover clicked on a tile can grow into it.
+ */
+import { Picture } from 'astro:assets';
+import Diagram from '../mdx/Diagram.astro';
+import Split from '../mdx/Split.astro';
+import { coverOf } from '../../lib/covers.ts';
+
+interface Props {
+  /** A key in src/lib/covers.ts. */
+  cover: string;
+  /** Unique on the page: prefixes the ids inside a diagram. */
+  id: string;
+  /** Beside words that say the same (a tile): hidden from assistive technology. */
+  decorative?: boolean;
+  /** The page's own figure: loads at once, and is where a clicked tile's cover lands. */
+  hero?: boolean;
+  /** The image's display widths, for the browser to pick a file (store art only). */
+  sizes?: string;
+  /** Fit a fixed frame, so covers side by side line up (tiles). */
+  fit?: boolean;
+}
+
+const {
+  cover: key,
+  id,
+  decorative = false,
+  hero = false,
+  sizes = '(width >= 1024px) 33vw, 90vw',
+  fit = false,
+} = Astro.props;
+const cover = coverOf(key);
+---
+
+<div
+  class:list={['cover', cover.kind === 'image' ? 'art' : 'plate', { fit }]}
+  data-cover={key}
+  data-hero={hero ? '' : undefined}
+>
+  {cover.kind === 'diagram' && (
+    <Diagram
+      id={id}
+      spec={cover.spec}
+      title={cover.title}
+      description={cover.description}
+      decorative={decorative}
+      {...(cover.relation ? { relation: cover.relation } : {})}
+      {...(cover.dashedNote ? { dashedNote: cover.dashedNote } : {})}
+    />
+  )}
+  {cover.kind === 'split' && <Split id={id} decorative={decorative} />}
+  {cover.kind === 'image' && (
+    <Picture
+      src={cover.image}
+      alt={decorative ? '' : cover.alt}
+      widths={[360, 540, 720]}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      loading={hero ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  )}
+</div>
+
+<style>
+  @layer components {
+    .cover {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: var(--radius-tile);
+    }
+
+    /* A dark island in either theme: tokens resolve to their dark side inside it. */
+    .plate {
+      --paper: var(--plate-node);
+
+      padding: var(--space-24);
+      background-color: var(--plate);
+      color: var(--ink);
+      color-scheme: dark;
+    }
+
+    .art {
+      background-color: var(--art-paper, var(--paper-2));
+    }
+
+    .art :global(img) {
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    /* A page's figure: the drawing keeps a reading size however wide the column. */
+    .plate:not(.fit) :global(svg) {
+      max-inline-size: var(--figure-max);
+    }
+
+    /* A fixed frame: the drawing shrinks to fit it whole, the image fills it. */
+    .fit {
+      aspect-ratio: 3 / 2;
+    }
+
+    .fit.plate :global(svg) {
+      max-block-size: 100%;
+      inline-size: auto;
+    }
+
+    .fit :global(:is(.diagram-block, .canvas)) {
+      display: grid;
+      place-items: center;
+      block-size: 100%;
+      min-block-size: 0;
+    }
+
+    .fit.art :global(img) {
+      block-size: 100%;
+      object-fit: cover;
+      object-position: top;
+    }
+  }
+</style>

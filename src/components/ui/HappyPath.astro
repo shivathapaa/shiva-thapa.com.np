@@ -1,0 +1,191 @@
+---
+/**
+ * The home page's figure: what "beyond the happy path" means, drawn by hand rather than laid out.
+ * The happy path runs straight, in ink: save, saved on the phone, synced. When there is no signal,
+ * the record takes the detour in crimson, dashed: queued, tried again later, and back to synced.
+ * The legend teaches the site's one rule of colour: crimson marks where things leave the happy
+ * path. Words only; the SVG is an image with a title and a description.
+ *
+ * The one thing that plays as a page loads: once a session, the detour draws in after the page
+ * has painted (`data-plate` tells the boot script it has played). Never without JavaScript, for a
+ * reader who asks for less motion, or on Save-Data: the figure is simply all there.
+ */
+interface Props {
+  /** Unique on the page: prefixes the ids inside the SVG. */
+  id: string;
+}
+
+const { id } = Astro.props;
+const title = 'The happy path, and the way around it';
+const description =
+  'Saving puts the record on the phone first, then it syncs. When there is no signal, it takes a detour: it waits in a queue, is tried again later, and then syncs.';
+const main = { y: 96, save: 40, phone: 220, synced: 520 };
+const detour = { y: 212, queued: 300, retry: 440 };
+---
+
+<svg
+  class="happy-path"
+  viewBox="0 0 560 300"
+  width="560"
+  height="300"
+  role="img"
+  aria-labelledby={`${id}-title ${id}-description`}
+  data-plate
+>
+  <title id={`${id}-title`}>{title}</title>
+  <desc id={`${id}-description`}>{description}</desc>
+  <defs>
+    <marker
+      id={`${id}-arrow`}
+      class="arrow"
+      viewBox="0 0 8 8"
+      refX="8"
+      refY="4"
+      markerWidth="8"
+      markerHeight="8"
+      orient="auto"
+    >
+      <path d="M0 0 L8 4 L0 8 z"></path>
+    </marker>
+    <marker
+      id={`${id}-arrow-detour`}
+      class="arrow detour-head"
+      viewBox="0 0 8 8"
+      refX="8"
+      refY="4"
+      markerWidth="8"
+      markerHeight="8"
+      orient="auto"
+    >
+      <path d="M0 0 L8 4 L0 8 z"></path>
+    </marker>
+  </defs>
+  <path
+    class="main"
+    d={`M${main.save} ${main.y} H${main.synced - 12}`}
+    marker-end={`url(#${id}-arrow)`}
+  ></path>
+  <path
+    class="detour"
+    d={`M${main.phone} ${main.y} C${main.phone + 44} ${main.y} ${detour.queued - 44} ${detour.y} ${detour.queued} ${detour.y} H${detour.retry} C${detour.retry + 44} ${detour.y} ${main.synced - 52} ${main.y + 6} ${main.synced - 14} ${main.y + 4}`}
+    marker-end={`url(#${id}-arrow-detour)`}
+  ></path>
+  <g class="stops">
+    <circle class="stop" cx={main.save} cy={main.y} r="7"></circle>
+    <circle class="stop" cx={main.phone} cy={main.y} r="7"></circle>
+    <circle class="stop" cx={main.synced} cy={main.y} r="9"></circle>
+    <circle class="stop off" cx={detour.queued} cy={detour.y} r="7"></circle>
+    <circle class="stop off" cx={detour.retry} cy={detour.y} r="7"></circle>
+  </g>
+  <g class="labels">
+    <text x={main.save - 8} y={main.y - 30}>
+      Save
+    </text>
+    <text x={main.phone} y={main.y - 30} text-anchor="middle">
+      Saved on the phone
+    </text>
+    <text x={main.synced + 8} y={main.y - 30} text-anchor="end">
+      Synced
+    </text>
+    <text class="off" x={main.phone + 34} y={main.y + 64}>
+      no signal
+    </text>
+    <text class="off" x={detour.queued} y={detour.y + 34} text-anchor="middle">
+      Queued
+    </text>
+    <text class="off" x={detour.retry} y={detour.y + 34} text-anchor="middle">
+      Tried again
+    </text>
+  </g>
+  <g class="legend" transform="translate(0 290)">
+    <path class="main" d="M0 -4 H28"></path>
+    <text x="38" y="0">
+      the happy path
+    </text>
+    <path class="detour" d="M186 -4 H214"></path>
+    <text class="off" x="224" y="0">
+      beyond it
+    </text>
+  </g>
+</svg>
+
+<style>
+  @layer components {
+    .happy-path {
+      inline-size: 100%;
+      block-size: auto;
+      overflow: visible;
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-1);
+    }
+
+    .main,
+    .detour {
+      fill: none;
+      stroke-width: 2;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .main {
+      stroke: var(--ink);
+    }
+
+    .detour {
+      stroke: var(--violation);
+      stroke-dasharray: 6 4;
+    }
+
+    .arrow path {
+      fill: var(--ink);
+    }
+
+    .detour-head path {
+      fill: var(--violation);
+    }
+
+    .stop {
+      fill: var(--ink);
+    }
+
+    .stop.off {
+      fill: var(--paper);
+      stroke: var(--violation);
+      stroke-width: 2;
+    }
+
+    text {
+      fill: var(--ink);
+    }
+
+    text.off {
+      fill: var(--violation);
+    }
+
+    .legend text {
+      fill: var(--ink-2);
+      font-size: var(--step-minus-2);
+    }
+
+    .legend text.off {
+      fill: var(--violation);
+    }
+  }
+
+  @layer motion {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(:root[data-js]:not([data-plate], [data-save-data])) .happy-path :is(.detour, .off) {
+        animation: path-reveal var(--duration-5) var(--ease-enter) var(--duration-3) both;
+      }
+
+      @keyframes path-reveal {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+
+        to {
+          clip-path: inset(0);
+        }
+      }
+    }
+  }
+</style>

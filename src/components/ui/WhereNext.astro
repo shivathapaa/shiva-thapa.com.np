@@ -1,0 +1,92 @@
+---
+/**
+ * The end of a page that is never a dead end: the pages its frontmatter's `next` names (resolved
+ * by the page), each as a compact tile, and optional links after them.
+ */
+import ProjectTile from './ProjectTile.astro';
+import { isExternalUrl } from '../../lib/urls.ts';
+
+export interface NextItem {
+  readonly href: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly kicker: string;
+}
+
+interface Props {
+  items: readonly NextItem[];
+  /** Further links under the tiles: [label, href]. */
+  links?: readonly (readonly [string, string])[];
+  /** Unique on the page. */
+  id?: string;
+}
+
+const { items, links = [], id = 'where-next' } = Astro.props;
+---
+
+{(items.length > 0 || links.length > 0) && (
+  <section class="frame where-next" aria-labelledby={id}>
+    <h2 id={id} class="caps heading">
+      Where next
+    </h2>
+    {items.length > 0 && (
+      <div class="items">
+        {items.map((item, index) => (
+          <ProjectTile
+            id={`${id}-${index}`}
+            href={item.href}
+            title={item.title}
+            summary={item.summary}
+            kicker={item.kicker}
+            size="compact"
+          />
+        ))}
+      </div>
+    )}
+    {links.length > 0 && (
+      <ul class="links" role="list">
+        {links.map(([label, href]) => (
+          <li>
+            <a href={href}>
+              {label} {isExternalUrl(href) ? '↗' : '→'}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}
+
+<style>
+  @layer components {
+    .where-next {
+      display: grid;
+      gap: var(--space-16);
+      margin-block-start: var(--space-section);
+      padding-block-start: var(--space-24);
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+    }
+
+    .heading {
+      color: var(--ink-3);
+    }
+
+    .items {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--grid-gutter);
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8) var(--space-24);
+    }
+
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+  }
+</style>

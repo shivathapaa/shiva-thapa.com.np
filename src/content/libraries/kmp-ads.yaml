@@ -6,7 +6,7 @@ license: Apache-2.0
 latest:
   version: 2.0.1
   releasedOn: 2026-11-26
-  verifiedOn: 2026-12-04
+  verifiedOn: 2026-12-08
 channels:
   - type: maven-central
     coordinates: io.github.shivathapaa.kmpads:ads-core

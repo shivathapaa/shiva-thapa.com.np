@@ -78,11 +78,10 @@ export function siteFiles(): AstroIntegration {
         await write(outDir, SITEMAP_INDEX_PATH, sitemapIndexXml());
 
         const favicon = await readFile(new URL('public/favicon.svg', root), 'utf8');
-        const paper = assets.palettes.house.paper;
         await write(
           outDir,
           '/apple-touch-icon.png',
-          renderIcon(favicon, 180, { background: paper, margin: 0.18 }),
+          renderIcon(favicon, 180, { background: assets.iconBackground, margin: 0.18 }),
         );
         await write(outDir, '/favicon.ico', icoFromPng(renderIcon(favicon, 32), 32));
 

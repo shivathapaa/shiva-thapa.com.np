@@ -33,7 +33,7 @@ const PARTS = [
   ['store-links', '.store-samples'],
   ['install', '.code-tabs:has-text("Nepali-Date-Picker-SPM")'],
   ['dates', 'table.dates'],
-  ['diagram', '.diagram-block'],
+  ['diagram', '.diagram-block:has-text("A sample module graph")'],
   ['evidence', 'section.evidence'],
 ] as const;
 

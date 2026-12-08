@@ -1,16 +1,17 @@
 ---
 /**
- * /work/field-apps: the smaller apps I worked on at Pathway for people who work outside an
- * office, on one page. Each section is the MDX body of a work entry with `sharedPage: field-apps`,
- * under its title, with its role, period, platforms, stack and status from the frontmatter. The
- * /work rows link to the sections, in the same order.
+ * /work/field-apps: the apps I worked on at Pathway for people who work outside an office, on one
+ * page under one figure: the phone keeps the record, and the server catches up. Each chapter is
+ * the MDX body of a work entry with `sharedPage: field-apps` (What it is · My part · The hard
+ * part), under its title, with its role, period, status, platforms and stack from the frontmatter.
+ * The /work tiles link to the chapters, in the same order.
  */
 import { getCollection, render } from 'astro:content';
 import CaseStudy from '../../layouts/CaseStudy.astro';
-import Link from '../../components/ui/Link.astro';
 import { MDX_COMPONENTS } from '../../components/mdx/components.ts';
 import { formatSpan } from '../../lib/dates.ts';
-import { byRecency, hasPage, WORK_STATUS } from '../../lib/projects.ts';
+import { byRecency, hasPage, nextProjects, WORK_STATUS } from '../../lib/projects.ts';
+import { projects } from '../../lib/site-content.ts';
 
 const entries = byRecency(
   await getCollection(
@@ -22,8 +23,9 @@ const entries = byRecency(
 const [earliest] = entries.map(({ data }) => data.start).sort();
 if (earliest === undefined) throw new Error('no work entry has sharedPage: field-apps and a body');
 
+const capitalized = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 // A dot never starts a line: the space before it does not break.
-const list = (items: readonly string[]) => items.join('\u00a0· ');
+const list = (items: readonly string[]) => items.join(' · ');
 
 const sections = await Promise.all(
   entries.map(async (entry) => {
@@ -33,31 +35,41 @@ const sections = await Promise.all(
     const facts = [
       { label: 'Role', value: project.role },
       { label: 'When', value: formatSpan(project.start, project.end), data: true },
-      { label: 'Status', value: WORK_STATUS[project.status] },
+      { label: 'Status', value: capitalized(WORK_STATUS[project.status]) },
       { label: 'Platforms', value: list(project.platforms) },
-      { label: 'Stack', value: list(project.stack) },
+      { label: 'Built with', value: list(project.stack) },
     ].filter(({ value }) => value !== '');
     return { id: entry.id, title: project.title, facts, Content };
   }),
 );
 
 const rail = [
-  { label: 'For', value: 'Pathway' },
+  { label: 'At', value: 'Pathway' },
   { label: 'When', value: formatSpan(earliest), data: true },
   { label: 'Platforms', value: [...new Set(entries.flatMap(({ data }) => data.platforms))] },
 ];
 ---
 
 <CaseStudy
-  title="Apps for the field"
-  summary="What I built at Pathway for people who work where the network comes and goes: a certification pilot, a household survey, and a produce market."
+  title="Field apps"
+  kicker="Professional work · Pathway"
+  outcome="Apps for people who work where the network comes and goes. In each, the phone keeps the record, and the server catches up."
+  description="Offline-first apps I built at Pathway for field teams: a household survey, an organic-certification pilot, and a produce market for farmers."
   rail={rail}
+  cover="field-record"
+  chapters={sections.map(({ id, title }) => ({ id, title }))}
+  next={nextProjects(['geokrishi-farm', 'nadira'], await projects())}
+  nextLinks={[
+    ['Building for field teams? Get in touch', '/contact'],
+    ['All my work', '/work'],
+  ]}
 >
   <p>
-    <Link href="/work/geokrishi-farm">GeoKrishi Farm</Link> has a page of its own; these are
-    smaller. Each keeps the work done in the field on the phone until the server has it, and checks
-    it there first. Along the way I trained some of the people who use them, and helped when
-    something went wrong.
+    A survey team in a village, an inspector on a farm, and a farmer selling a harvest all need the
+    app to save their work the moment they enter it, and to send it safely later. That is the
+    problem these apps share. <a href="/work/geokrishi-farm">GeoKrishi Farm</a> has its own page;
+    these are the field apps I built alongside it. I also trained some of the people who use them,
+    and supported them after release.
   </p>
   {sections.map(({ id, title, facts, Content }) => (
     <>
@@ -81,13 +93,19 @@ const rail = [
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-8) var(--space-24);
+      padding: var(--space-16);
+      border: var(--rule-width) solid var(--rule);
+      border-radius: var(--radius-tile);
+      background-color: var(--surface);
       color: var(--ink-2);
       font-size: var(--step-minus-1);
       line-height: var(--leading-interface);
     }
 
     dt {
-      font-variant-caps: all-small-caps;
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      text-transform: uppercase;
       letter-spacing: var(--tracking-caps);
       color: var(--ink-3);
     }

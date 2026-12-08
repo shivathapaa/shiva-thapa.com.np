@@ -1,12 +1,12 @@
 import { test as plain } from '@playwright/test';
 import { cspViolations, expect, test } from './fixtures.ts';
 
-test('the home page answers 200 with the site title and the motto', async ({ page }) => {
+test('the home page answers 200 with the site title and the statement', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle(/^Shiva Thapa/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'If I solve a problem twice, it becomes a library.',
+    'I build software that works beyond the happy path.',
   );
 });
 

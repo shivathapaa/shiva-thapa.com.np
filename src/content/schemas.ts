@@ -399,8 +399,31 @@ const isOnPlatform = (platform: WritingPlatform, url: string) =>
 
 export const SeriesPart = z.strictObject({ id: Id, part: z.int().positive() });
 
-export const Series = z.strictObject({ title: Line });
+/**
+ * Text in my own words that is shown beside quoted titles, which nakedMetrics skips: no digits and
+ * no number words, so it can never carry a claim the receipts guards don't see.
+ */
+const NUMBERLESS =
+  /\d|\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundreds?|thousands?|millions?|dozens?)\b/i;
+const NumberlessLine = Line.refine((text) => !NUMBERLESS.test(text), {
+  message: 'no numbers here: a number needs a fact and <Metric>',
+});
+
+export const Series = z.strictObject({
+  title: Line,
+  /** What the series covers, shown on its page and on /writing. */
+  description: NumberlessLine.optional(),
+});
 export type Series = z.infer<typeof Series>;
+
+/** The theme /writing files an article under; every article has exactly one. */
+export const WritingTheme = z.enum([
+  'kotlin-multiplatform-in-production',
+  'architecture',
+  'libraries-and-tools',
+  'earlier-android',
+]);
+export type WritingTheme = z.infer<typeof WritingTheme>;
 
 const Copy = z.strictObject({ platform: WritingPlatform, url: HttpsUrl });
 
@@ -418,6 +441,11 @@ export const ExternalArticle = z
     series: SeriesPart.optional(),
     /** The projects it is about (ids in src/content/projects/), whose pages list it. */
     projects: z.array(Id).default([]),
+    /** What a reader gets from it, in my words (the description is the publication's). */
+    summary: NumberlessLine.optional(),
+    /** Its place among the featured articles, 1 first; Home shows the first three. */
+    featured: z.int().positive().optional(),
+    theme: WritingTheme,
   })
   .superRefine((article, context) => {
     for (const [index, copy] of [article, ...article.alsoOn].entries()) {
@@ -474,6 +502,19 @@ const ProjectCommon = {
   facts: z.array(Id).default([]),
   /** Kept off the site entirely: no row, no page. */
   draft: z.boolean().default(false),
+  /** The page's opening sentence: what changed, and my part in it (read by nakedMetrics). */
+  outcome: Line.optional(),
+  /** The page's meta description; without one, the summary stands in. */
+  description: Line.min(50).max(160).optional(),
+  /** The picture that stands for it on tiles and as its page's figure: a key in src/lib/covers.ts. */
+  cover: Id.optional(),
+  /** The pages its "Where next" offers, chosen by hand (project ids). */
+  next: z.array(Id).default([]),
+  /** "At a glance": up to three facts, each with what it measures, under the page's opening. */
+  glance: z
+    .array(z.strictObject({ fact: Id, text: Line }))
+    .max(3)
+    .default([]),
 };
 
 /**

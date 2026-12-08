@@ -98,7 +98,7 @@ describe('rendering', () => {
 
   it('draws the icons: an opaque app icon and a .ico around a PNG', async () => {
     const favicon = await readFile(new URL('public/favicon.svg', root), 'utf8');
-    const touch = renderIcon(favicon, 180, { background: '#f6f4ef', margin: 0.18 });
+    const touch = renderIcon(favicon, 180, { background: '#f3f4f1', margin: 0.18 });
     expect(pngSize(touch)).toEqual({ width: 180, height: 180 });
     const png = renderIcon(favicon, 32);
     const ico = icoFromPng(png, 32);

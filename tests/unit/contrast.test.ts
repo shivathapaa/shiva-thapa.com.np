@@ -13,6 +13,10 @@ const NON_TEXT = 3;
 const PAIRS: readonly (readonly [foreground: string, background: string, minimum: number])[] = [
   ['--ink', '--paper', TEXT],
   ['--ink', '--paper-2', TEXT],
+  ['--ink', '--surface', TEXT],
+  ['--ink-2', '--surface', TEXT],
+  ['--ink-3', '--surface', TEXT],
+  ['--accent', '--surface', TEXT],
   ['--ink-2', '--paper', TEXT],
   ['--ink-3', '--paper', TEXT],
   ['--ink-3', '--paper-2', TEXT],
@@ -23,9 +27,20 @@ const PAIRS: readonly (readonly [foreground: string, background: string, minimum
   ['--on-accent', '--accent', TEXT],
   ['--paper', '--ink', TEXT],
   ['--paper', '--ink-2', TEXT],
+  ['--state-wait', '--paper', TEXT],
+  ['--state-done', '--paper', TEXT],
+  ['--ink', '--state-wait-fill', TEXT],
   ['--rule-strong', '--paper', NON_TEXT],
+  ['--rule-strong', '--paper-2', NON_TEXT],
   ['--focus', '--paper', NON_TEXT],
   ['--violation', '--paper', NON_TEXT],
+  // Figure plates are dark in both schemes.
+  ['--on-plate', '--plate', TEXT],
+  ['--on-plate-2', '--plate', TEXT],
+  ['--plate-accent', '--plate', TEXT],
+  ['--plate-wait', '--plate', TEXT],
+  ['--plate-done', '--plate', TEXT],
+  ['--plate-rule', '--plate', 1.5],
 ];
 
 function ratio(room: Room, scheme: Scheme, foreground: string, background: string): number {
@@ -53,15 +68,15 @@ describe('contrast of the design tokens', () => {
 
   // The approved palette. A change here is a design decision, not a fix.
   it.each([
-    ['--ink', '--paper', 16.14, 15.45],
-    ['--ink-2', '--paper', 9.11, 9.39],
-    ['--ink-3', '--paper', 5.5, 5.77],
-    ['--ink-3', '--paper-2', 4.99, 5.3],
-    ['--rule-strong', '--paper', 3.16, 3.21],
-    ['--accent', '--paper', 6.28, 6.58],
-    ['--accent', '--paper-2', 5.69, 6.04],
-    ['--accent-strong', '--paper', 8.54, 9.34],
-    ['--ink', '--accent-wash', 13.32, 12.38],
+    ['--ink', '--paper', 17.13, 16.32],
+    ['--ink-2', '--paper', 9.47, 10.07],
+    ['--ink-3', '--paper', 5.76, 6.3],
+    ['--ink-3', '--paper-2', 5.25, 5.35],
+    ['--rule-strong', '--paper', 3.33, 3.98],
+    ['--accent', '--paper', 6.25, 6.75],
+    ['--accent', '--paper-2', 5.7, 5.74],
+    ['--accent-strong', '--paper', 8.5, 9.58],
+    ['--ink', '--accent-wash', 14.65, 12.3],
   ] as const)(
     'house %s on %s matches the approved palette',
     (foreground, background, light, dark) => {

@@ -1,6 +1,6 @@
 # Articles published elsewhere. /writing lists them and links out; they get no page here.
 #
-# Checked 2026-12-04 against the Medium feed (@shivathapaa) and the dev.to API (shivathapaa).
+# Checked 2026-12-08 against the Medium feed (@shivathapaa) and the dev.to API (shivathapaa).
 # Titles and descriptions are the published title and subtitle, verbatim; a description is left
 # out where the source has only an automatic excerpt. Where a post is on both platforms, `url`
 # is the copy whose publication date could be read, and `alsoOn` lists the other copy. The
@@ -15,6 +15,12 @@ showing-too-few-ads-is-recoverable-an-account-strike-is-not:
   projects: [kmp-ads]
   platform: medium
   url: https://medium.com/@shivathapaa/showing-too-few-ads-is-recoverable-an-account-strike-is-not-231fedfecdc3
+  alsoOn:
+    - platform: devto
+      url: https://dev.to/shivathapaa/showing-too-few-ads-is-recoverable-an-account-strike-is-not-2m6k
+  summary: 'Designing an ads library around account safety: a pure policy engine, consent before any request, and a reason for every ad not shown.'
+  theme: libraries-and-tools
+  featured: 4
 
 one-codebase-six-apps-on-the-play-store:
   title: 'One Codebase, Six Apps on the Play Store: An Architecture Deep Dive'
@@ -26,6 +32,9 @@ one-codebase-six-apps-on-the-play-store:
   alsoOn:
     - platform: devto
       url: https://dev.to/shivathapaa/one-codebase-six-apps-on-the-play-store-an-architecture-deep-dive-3io7
+  summary: 'How a family of Google Play apps shares one Kotlin Multiplatform repository, with features as libraries and apps as thin shells, and what that costs to run.'
+  theme: architecture
+  featured: 1
 
 publishing-one-kotlin-multiplatform-library-to-six-places:
   # The feed truncates this title after "pub.dev,"; the full title is the article's own heading.
@@ -37,6 +46,9 @@ publishing-one-kotlin-multiplatform-library-to-six-places:
   alsoOn:
     - platform: devto
       url: https://dev.to/shivathapaa/publishing-one-kotlin-multiplatform-library-to-six-places-maven-central-spm-pubdev-4jgb
+  summary: 'What it takes to ship one Kotlin library, and a Python port, to the registries each ecosystem uses.'
+  theme: libraries-and-tools
+  featured: 3
 
 your-stack-trace-says-where-it-died:
   title: 'Your Stack Trace Says Where It Died. It Won’t Say Why.'
@@ -48,6 +60,8 @@ your-stack-trace-says-where-it-died:
   alsoOn:
     - platform: devto
       url: https://dev.to/shivathapaa/your-stack-trace-says-where-it-died-it-wont-say-why-334l
+  summary: 'One logging, crash, and performance pipeline for a Kotlin Multiplatform app that scrubs its own secrets and behaves the same on Android and iOS.'
+  theme: libraries-and-tools
 
 the-7-percent-you-cant-share:
   title: 'The 7% You Can’t Share'
@@ -60,6 +74,8 @@ the-7-percent-you-cant-share:
     - platform: devto
       url: https://dev.to/shivathapaa/the-7-you-cant-share-556g
   series: { id: production-compose-multiplatform, part: 5 }
+  summary: 'The platform code a mostly shared app still needs, at vendor SDKs and the device, and how to make it fail loudly instead of drifting.'
+  theme: kotlin-multiplatform-in-production
 
 inside-a-93-percent-shared-codebase:
   title: 'Inside a 93% Shared Codebase: The Architecture of a Production Compose Multiplatform App'
@@ -72,6 +88,9 @@ inside-a-93-percent-shared-codebase:
     - platform: devto
       url: https://dev.to/shivathapaa/inside-a-93-shared-codebase-the-architecture-of-a-production-compose-multiplatform-app-45ii
   series: { id: production-compose-multiplatform, part: 4 }
+  summary: 'The module architecture behind the GeoKrishi Farm rebuild, drawn straight from the build, and where the shared code stops.'
+  theme: architecture
+  featured: 2
 
 shipping-a-full-rewrite-as-an-ordinary-app-update:
   title: 'Shipping a Full Rewrite as an Ordinary App Update'
@@ -84,6 +103,8 @@ shipping-a-full-rewrite-as-an-ordinary-app-update:
     - platform: devto
       url: https://dev.to/shivathapaa/shipping-a-full-rewrite-as-an-ordinary-app-update-3k8h
   series: { id: production-compose-multiplatform, part: 3 }
+  summary: 'Carrying sign-ins, Keychain state, and old deep links across a full rewrite, so users see an ordinary update.'
+  theme: kotlin-multiplatform-in-production
 
 we-called-our-app-multiplatform:
   title: 'We Called Our App Multiplatform. 848 Lines Actually Were.'
@@ -96,6 +117,8 @@ we-called-our-app-multiplatform:
     - platform: devto
       url: https://dev.to/shivathapaa/we-called-our-app-multiplatform-848-lines-actually-were-19g5
   series: { id: production-compose-multiplatform, part: 2 }
+  summary: 'Measuring how little a multiplatform app really shared, with numbers from both codebases.'
+  theme: kotlin-multiplatform-in-production
 
 i-built-jetbrains-official-liquid-glass-setup:
   title: 'I Built JetBrains’ Official Liquid Glass Setup, Then Deleted It'
@@ -108,6 +131,8 @@ i-built-jetbrains-official-liquid-glass-setup:
     - platform: devto
       url: https://dev.to/shivathapaa/i-built-jetbrains-official-liquid-glass-setup-then-deleted-it-4hoh
   series: { id: production-compose-multiplatform, part: 1 }
+  summary: 'Why a native iOS tab bar over shared Compose beat the documented SwiftUI setup, and what that trade cost.'
+  theme: kotlin-multiplatform-in-production
 
 i-got-tired-of-reverse-engineering-my-own-architecture:
   title: 'I Got Tired of Reverse-Engineering My Own Architecture. So I Built a Tool to See It.'
@@ -119,6 +144,9 @@ i-got-tired-of-reverse-engineering-my-own-architecture:
   alsoOn:
     - platform: devto
       url: https://dev.to/shivathapaa/i-got-tired-of-reverse-engineering-my-own-architecture-so-i-built-a-tool-to-see-it-2f3e
+  summary: 'Why I built Aalekh, a Gradle plugin that shows and enforces the architecture of multi-module projects.'
+  theme: architecture
+  featured: 5
 
 pagination-websockets-and-coordinated-refresh:
   title: 'Pagination, WebSockets, and Coordinated Refresh in Kotlin Multiplatform'
@@ -130,6 +158,8 @@ pagination-websockets-and-coordinated-refresh:
     - platform: medium
       url: https://medium.com/@shivathapaa/kmp-networking-in-production-part-4-pagination-websockets-and-coordinated-refresh-293440fc742e
   series: { id: kmp-networking-in-production, part: 4 }
+  summary: 'Paging, WebSockets that reconnect, and coordinated refresh for production Kotlin Multiplatform apps.'
+  theme: kotlin-multiplatform-in-production
 
 from-data-to-ui-with-requeststate:
   title: 'From Data to UI with RequestState in Kotlin Multiplatform'
@@ -141,6 +171,8 @@ from-data-to-ui-with-requeststate:
     - platform: medium
       url: https://medium.com/@shivathapaa/kmp-networking-in-production-part-3-from-data-to-ui-with-requeststate-e2b05feb7811
   series: { id: kmp-networking-in-production, part: 3 }
+  summary: 'One state type from network call to Compose screen, without the boilerplate.'
+  theme: kotlin-multiplatform-in-production
 
 bulletproof-error-handling-with-responseresult:
   title: 'Bulletproof Error Handling in Kotlin Multiplatform with ResponseResult and safeRequest'
@@ -152,6 +184,8 @@ bulletproof-error-handling-with-responseresult:
     - platform: medium
       url: https://medium.com/@shivathapaa/kmp-networking-in-production-part-2-bulletproof-error-handling-with-responseresult-514bd5b0a6b6
   series: { id: kmp-networking-in-production, part: 2 }
+  summary: 'Typed results instead of try-catch: every HTTP status and Ktor exception mapped to a sealed result.'
+  theme: kotlin-multiplatform-in-production
 
 setting-up-ktor-the-right-way:
   title: 'Setting Up Ktor the Right Way in Kotlin Multiplatform'
@@ -163,12 +197,16 @@ setting-up-ktor-the-right-way:
     - platform: medium
       url: https://medium.com/@shivathapaa/kmp-networking-in-production-part-1-setting-up-ktor-the-right-way-91e7fdfd3c5b
   series: { id: kmp-networking-in-production, part: 1 }
+  summary: 'A production Ktor client for Kotlin Multiplatform, with token refresh, retries, WebSockets, and the same headers on Android and iOS.'
+  theme: kotlin-multiplatform-in-production
 
 convention-plugins-in-kotlin-multiplatform:
   title: 'Convention Plugins in Kotlin Multiplatform: the complete production guide'
   publishedAt: 2026-02-08
   platform: medium
   url: https://medium.com/@shivathapaa/convention-plugins-in-kotlin-multiplatform-the-complete-production-guide-cf61a109a73b
+  summary: 'A production guide to Gradle convention plugins for Kotlin Multiplatform builds.'
+  theme: architecture
 
 debugging-kotlin-multiplatform-apps-with-better-observability:
   title: 'Debugging Kotlin Multiplatform Apps with Better Observability'
@@ -179,12 +217,16 @@ debugging-kotlin-multiplatform-apps-with-better-observability:
   alsoOn:
     - platform: medium
       url: https://medium.com/@shivathapaa/debugging-kotlin-multiplatform-apps-with-better-observability-b285d9dc0754
+  summary: 'Why string logs fail across platforms, and how structured events, context propagation, and pluggable sinks fix it.'
+  theme: libraries-and-tools
 
 bridging-swift-to-kotlin-multiplatform:
   title: 'Bridging Swift to Kotlin Multiplatform: a complete guide to CInterop in multi-module projects'
   publishedAt: 2026-01-11
   platform: medium
   url: https://medium.com/@shivathapaa/bridging-swift-to-kotlin-multiplatform-a-complete-guide-to-cinterop-in-multi-module-projects-af54d88f4b4f
+  summary: 'A guide to calling Swift from Kotlin Multiplatform with CInterop across a multi-module project.'
+  theme: kotlin-multiplatform-in-production
 
 enable-edge-to-edge-in-android-jetpack-compose:
   title: 'Enable Edge to Edge in Android Jetpack Compose (Transparent Status Bar)'
@@ -194,6 +236,8 @@ enable-edge-to-edge-in-android-jetpack-compose:
   alsoOn:
     - platform: medium
       url: https://medium.com/@shivathapaa/enable-edge-to-edge-in-android-jetpack-compose-transparent-status-bar-89f565f3ed70
+  summary: 'Drawing behind a transparent status bar in Jetpack Compose.'
+  theme: earlier-android
 
 apply-swipetodismissbox-in-android-jetpack-compose:
   title: 'Apply SwipeToDismissBox in Android Jetpack Compose'
@@ -203,3 +247,5 @@ apply-swipetodismissbox-in-android-jetpack-compose:
   alsoOn:
     - platform: medium
       url: https://medium.com/@shivathapaa/apply-swipetodismissbox-in-android-jetpack-compose-4b9cec46355e
+  summary: "Swipe-to-dismiss rows the Compose way, with Material's SwipeToDismissBox."
+  theme: earlier-android

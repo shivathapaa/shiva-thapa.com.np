@@ -1,0 +1,99 @@
+---
+/**
+ * A row of a product's own images (its store art, src/assets/screens/), each captioned with the
+ * device it shows. Lazy below the fold, AVIF and WebP at the widths a column needs; the alt text
+ * says what is on screen and repeats any headline printed on the art. On phones the row scrolls
+ * sideways in a labeled, focusable region (it never squeezes the art below a readable size).
+ */
+import { Picture } from 'astro:assets';
+import { screen } from '../../lib/covers.ts';
+
+interface Item {
+  /** A path under src/assets/screens/. */
+  readonly file: string;
+  readonly alt: string;
+  /** The device: "Android phone", "Mac". */
+  readonly caption: string;
+  /** Landscape art (a tablet, a computer) takes a wider column. */
+  readonly wide?: boolean;
+}
+
+interface Props {
+  items: readonly Item[];
+  /** Names the region for assistive technology: "Nadira on each platform". */
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<section class="gallery" aria-label={`${label}, scrolls sideways on small screens`} tabindex="0">
+  <ul role="list">
+    {items.map((item) => (
+      <li class:list={{ wide: item.wide }}>
+        <figure>
+          <Picture
+            src={screen(item.file)}
+            alt={item.alt}
+            widths={item.wide ? [480, 720] : [240, 360, 540]}
+            sizes={item.wide ? '(width >= 1024px) 40vw, 80vw' : '(width >= 1024px) 20vw, 45vw'}
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption class="caps">{item.caption}</figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  @layer components {
+    .gallery {
+      overflow-x: auto;
+      margin-block: var(--space-32);
+      scroll-snap-type: inline mandatory;
+    }
+
+    ul {
+      display: grid;
+      grid-auto-columns: minmax(var(--column-narrow), 1fr);
+      grid-auto-flow: column;
+      gap: var(--grid-gutter);
+      align-items: end;
+      min-inline-size: min-content;
+    }
+
+    li {
+      scroll-snap-align: start;
+    }
+
+    li.wide {
+      grid-column: span 2;
+    }
+
+    figure {
+      display: grid;
+      gap: var(--space-8);
+    }
+
+    figure :global(img) {
+      inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--radius-tile);
+    }
+
+    figcaption {
+      color: var(--ink-3);
+    }
+
+    /* In a long-form page, the row reaches into the margin column, which holds no notes here. */
+    @media (width >= 1024px) {
+      :global(.article-body) .gallery {
+        margin-inline-end: calc(-1 * var(--margin-span, 0));
+      }
+    }
+  }
+</style>

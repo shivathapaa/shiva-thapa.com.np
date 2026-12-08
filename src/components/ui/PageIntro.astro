@@ -1,0 +1,74 @@
+---
+/**
+ * A page's opening: a kicker (what kind of page, for whom), the h1, and a lede, with an optional
+ * aside beside them from 1024 px (a spec sheet, a role, a figure). Index pages use it plain; case
+ * studies and products add the aside. A title clicked on the page before lands on this h1 (the
+ * boot script names both ends of the view transition).
+ */
+interface Props {
+  title: string;
+  kicker?: string | undefined;
+  lede?: string | undefined;
+  /** Set the title at the hero size (a product's name, a section's statement). */
+  large?: boolean;
+}
+
+const { title, kicker, lede, large = false } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<header class:list={['frame', 'intro', { 'with-aside': hasAside }]}>
+  <div class="heading">
+    {kicker && <p class="caps kicker">{kicker}</p>}
+    <h1 class:list={{ large }}>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  {hasAside && (
+    <div class="aside">
+      <slot name="aside" />
+    </div>
+  )}
+</header>
+
+<style>
+  @layer components {
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-32) var(--grid-gutter);
+      padding-block: var(--space-48) var(--space-32);
+    }
+
+    .heading {
+      display: grid;
+      gap: var(--space-16);
+      align-content: start;
+    }
+
+    .kicker {
+      color: var(--ink-3);
+    }
+
+    h1 {
+      font-size: var(--step-5);
+    }
+
+    h1.large {
+      font-size: var(--step-6);
+    }
+
+    .lede {
+      max-inline-size: var(--measure);
+      font-size: var(--step-1);
+      line-height: var(--leading-heading);
+      color: var(--ink-2);
+    }
+
+    @media (width >= 1024px) {
+      .with-aside {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      }
+    }
+  }
+</style>

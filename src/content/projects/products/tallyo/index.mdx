@@ -3,6 +3,9 @@ kind: product
 product: tallyo
 title: Tallyo
 summary: Score keeping and party games, a family of apps from one Kotlin Multiplatform codebase.
+outcome: A family of apps for game night, built from one codebase. Each tool has its own listing on Google Play; under them, features are libraries and apps are shells.
+description: Tallyo is a family of game-night apps on Google Play, built from one Kotlin Multiplatform codebase where features are libraries and apps are shells.
+next: [aalekh, kmp-ads]
 start: 2025-08
 platforms: [Android, iOS]
 stack: [Kotlin Multiplatform, Compose Multiplatform, Room, Koin, Firebase]
@@ -31,7 +34,13 @@ have made <Metric fact="tallyo-commits" /> commits to their code.
 Google Play has <Metric fact="tallyo-apps-on-google-play" /> of them. The iPhone versions build
 from the same code, and the App Store comes next. None of the apps needs an account.
 
-<FamilyApp product="tallyo" app="tallyo" title="Tallyo">
+<FamilyApp
+  product="tallyo"
+  app="tallyo" title="Tallyo"
+  art="tallyo/tallyo.webp"
+  alt="Tallyo on an Android phone, keeping score for a card game, under the headline “Tap who won. We do the math.”"
+  icon="tallyo/icon-tallyo.webp"
+>
 
 The whole toolbox. Keep score for any card or board game: tap who won the round, and Tallyo does
 the math, with a score chart, the final standings, and Settle Up, which works out who pays whom in
@@ -41,7 +50,13 @@ ways to decide anything.
 
 </FamilyApp>
 
-<FamilyApp product="tallyo" app="call-break" title="Call Break Scorer">
+<FamilyApp
+  product="tallyo"
+  app="call-break" title="Call Break Scorer"
+  art="tallyo/call-break.webp"
+  alt="Call Break Scorer on an Android phone, entering each player’s call for a round, under the headline “Call Break, scored for you.”"
+  icon="tallyo/icon-call-break.webp"
+>
 
 A score card for Call Break played with real cards, also known as Callbreak or Lakdi. Enter each
 player’s call and the tricks they win, and it scores every round: live standings, a dealer badge,
@@ -50,7 +65,13 @@ score; the cards stay on the table.
 
 </FamilyApp>
 
-<FamilyApp product="tallyo" app="chess-clock" title="Chess Clock">
+<FamilyApp
+  product="tallyo"
+  app="chess-clock" title="Chess Clock"
+  art="tallyo/chess-clock.webp"
+  alt="Chess Clock on an Android phone, two players’ times facing each other, under the headline “Your move. Your clock.”"
+  icon="tallyo/icon-chess-clock.webp"
+>
 
 A chess clock for the board, with Fischer increment, Bronstein delay, or simple delay; presets
 from bullet to classical, or your own; a second time control; low-time alerts that scale with the
@@ -59,7 +80,13 @@ where it was.
 
 </FamilyApp>
 
-<FamilyApp product="tallyo" app="counter" title="Tallyo Counter">
+<FamilyApp
+  product="tallyo"
+  app="counter" title="Tallyo Counter"
+  art="tallyo/counter.webp"
+  alt="Tallyo Counter on an Android phone, a grid of named counters with goals, under the headline “Count anything.”"
+  icon="tallyo/icon-counter.webp"
+>
 
 A tally counter that remembers why you count. Give each counter a name, a purpose, and a goal, tap
 anywhere to count, or let auto-count add on a schedule, even with the app closed. Every count is
@@ -68,7 +95,13 @@ home-screen widget or with the volume keys.
 
 </FamilyApp>
 
-<FamilyApp product="tallyo" app="spin-the-bottle" title="Spin the Bottle">
+<FamilyApp
+  product="tallyo"
+  app="spin-the-bottle" title="Spin the Bottle"
+  art="tallyo/spin-the-bottle.webp"
+  alt="Spin the Bottle on an Android phone, a bottle over a wheel of players’ names, under the headline “Spin to see who’s next.”"
+  icon="tallyo/icon-spin-the-bottle.webp"
+>
 
 A bottle that spins and slows like a real one. Player Mode splits the board into named sections,
 so the bottle picks a person rather than a direction, and the optional Ask a Question mode hands
@@ -76,7 +109,13 @@ that person a question or a dare, read aloud by a host.
 
 </FamilyApp>
 
-<FamilyApp product="tallyo" app="truth-or-dare" title="Truth or Dare">
+<FamilyApp
+  product="tallyo"
+  app="truth-or-dare" title="Truth or Dare"
+  art="tallyo/truth-or-dare.webp"
+  alt="Truth or Dare on an Android phone announcing whose turn it is, under the headline “It picks whose turn.”"
+  icon="tallyo/icon-truth-or-dare.webp"
+>
 
 The party game, ready in seconds: packs of truths and dares to mix and filter, a host that calls
 each turn and reads it aloud, a dare timer, and your own prompts. Add names and the game picks
@@ -92,6 +131,17 @@ such as scores, counters, player names, and your own prompts, stays on your devi
 not upload or sync it. Each app’s [privacy policy](https://tallyo-tallyo.web.app/privacy/) says
 what those services collect, and [help](https://tallyo-tallyo.web.app/support/) is on Tallyo’s own
 site.
+
+## How it’s built
+
+<Callout label="In short">
+
+The rule: features are libraries, and apps are shells. A feature brings its screens, navigation,
+dependency injection, and data; a shell owns the app’s identity and nothing else, so giving a tool
+its own listing is wiring, not a rewrite. What it cost: the shells were near copies of each other
+until the sixth app. Next time I’d write the shell plugin at the third.
+
+</Callout>
 
 ## Features are libraries, apps are shells
 

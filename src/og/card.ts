@@ -52,10 +52,11 @@ export function cardOf(html: string): Card | undefined {
   };
 }
 
-/** The title's size in pixels: large for a name, smaller as the title grows. */
+/** The title's size in pixels: large for a name, smaller as the title grows (the expanded face
+ * runs wide, so these sit below a serif's). */
 export function titleSize(title: string): number {
-  if (title.length <= 20) return 104;
-  if (title.length <= 40) return 88;
-  if (title.length <= 70) return 72;
-  return 60;
+  if (title.length <= 20) return 92;
+  if (title.length <= 40) return 72;
+  if (title.length <= 70) return 58;
+  return 50;
 }

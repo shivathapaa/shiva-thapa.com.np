@@ -10,6 +10,7 @@ import DatePickerDemo from './DatePickerDemo.astro';
 import Diagram from './Diagram.astro';
 import FamilyApp from './FamilyApp.astro';
 import Figure from './Figure.astro';
+import Gallery from './Gallery.astro';
 import Install from './Install.astro';
 import Lineage from './Lineage.astro';
 import Metric from './Metric.astro';
@@ -24,6 +25,7 @@ export const MDX_COMPONENTS = {
   Diagram,
   FamilyApp,
   Figure,
+  Gallery,
   Install,
   Lineage,
   Metric,

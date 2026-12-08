@@ -1,8 +1,9 @@
 /**
  * Draws Open Graph cards (1200 × 630) and the site's icons as PNG, at build time: Satori lays the
- * card out and turns its text into paths, resvg rasterizes the SVG. On the card: the page's paper,
- * its heading in Literata Display (Anek Latin in Nadira's room), the description in Literata, the
- * name plate, and a rule in the room's accent above the byline.
+ * card out and turns its text into paths, resvg rasterizes the SVG. On the card: the house's dark
+ * figure plate (a product room's own paper on its pages), the heading in Archivo Expanded (Anek
+ * Latin in Nadira's room), the description in Archivo, the name plate, and a rule in the accent
+ * above the byline.
  *
  * Fonts are the build-only TTF instances in src/og/fonts/ plus the served Latin Extended and Anek
  * Latin files. A character none of them has fails the build instead of drawing a blank box.
@@ -32,13 +33,15 @@ export interface CardAssets {
   readonly palettes: Readonly<Record<Room, Palette>>;
   /** The name plate's SVG, its fill left as currentColor. */
   readonly plate: string;
+  /** The house's light paper, behind the app icon (the cards use the dark plate). */
+  readonly iconBackground: string;
 }
 
 const FONT_FILES = [
-  ['Literata Display', 500, 'src/og/fonts/literata-display-500.ttf'],
-  ['Literata Display', 500, 'src/assets/fonts/literata/literata-display-500-ext.woff2'],
-  ['Literata', 400, 'src/og/fonts/literata-text-400.ttf'],
-  ['Literata', 400, 'src/assets/fonts/literata/literata-text-400-ext.woff2'],
+  ['Archivo Expanded', 700, 'src/og/fonts/archivo-expanded-700.ttf'],
+  ['Archivo Expanded', 700, 'src/assets/fonts/archivo/archivo-400-ext.woff2'],
+  ['Archivo', 400, 'src/og/fonts/archivo-400.ttf'],
+  ['Archivo', 400, 'src/assets/fonts/archivo/archivo-400-ext.woff2'],
   ['JetBrains Mono', 400, 'src/og/fonts/jetbrains-mono-400.ttf'],
   ['Anek Latin', 500, 'src/assets/fonts/anek-latin/anek-latin-500.woff2'],
 ] as const;
@@ -55,6 +58,17 @@ function palette(css: string, room: Room): Palette {
     room === 'tallyo'
       ? /\[data-room='tallyo'\]\s*\{[^}]*--brand-gradient:\s*([^;]+);/.exec(css)?.[1]
       : undefined;
+  // The house card is the dark figure plate, as a project's diagram sits on the site; a room keeps
+  // its own light paper.
+  if (room === 'house') {
+    return {
+      paper: token('--plate'),
+      ink: token('--on-plate'),
+      ink2: token('--on-plate'),
+      ink3: token('--on-plate-2'),
+      band: token('--plate-accent'),
+    };
+  }
   return {
     paper: token('--paper'),
     ink: token('--ink'),
@@ -84,6 +98,7 @@ export async function loadCardAssets(root: URL): Promise<CardAssets> {
       tallyo: palette(css, 'tallyo'),
     },
     plate: (await read('src/assets/plate/name-devanagari.svg')).toString('utf8'),
+    iconBackground: colorTokens(css, 'house', 'light').get('--paper') ?? '#fff',
   };
 }
 
@@ -125,7 +140,7 @@ export function cardTree(card: Card, assets: CardAssets): Node {
       padding: '64px 72px 56px',
       backgroundColor: colors.paper,
       color: colors.ink,
-      fontFamily: 'Literata',
+      fontFamily: 'Archivo',
     },
     box(
       {
@@ -149,11 +164,11 @@ export function cardTree(card: Card, assets: CardAssets): Node {
       box(
         {
           display: 'block',
-          fontFamily: card.room === 'nadira' ? 'Anek Latin' : 'Literata Display',
-          fontWeight: 500,
+          fontFamily: card.room === 'nadira' ? 'Anek Latin' : 'Archivo Expanded',
+          fontWeight: card.room === 'nadira' ? 500 : 700,
           fontSize: size,
-          lineHeight: 1.08,
-          letterSpacing: '-0.015em',
+          lineHeight: 1.06,
+          letterSpacing: card.room === 'nadira' ? '-0.015em' : '-0.025em',
           textWrap: 'balance',
           lineClamp: 3,
         },

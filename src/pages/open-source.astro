@@ -1,17 +1,17 @@
 ---
 /**
- * /open-source: the libraries I maintain, their latest versions (from the registries, never typed
- * in prose) and my registry profiles. A library without a page here links to its repository.
+ * /open-source: the libraries I maintain, each as a tile with its cover, why it exists, and its
+ * latest version (from the registries, never typed in prose); the Python port beside its engine;
+ * where each is published, as a table read from the data; and my registry profiles.
  */
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
-import IndexList from '../components/ui/IndexList.astro';
-import IndexRow from '../components/ui/IndexRow.astro';
 import Link from '../components/ui/Link.astro';
+import PageIntro from '../components/ui/PageIntro.astro';
+import ProjectTile from '../components/ui/ProjectTile.astro';
+import RegistryMatrix from '../components/ui/RegistryMatrix.astro';
+import WhereNext from '../components/ui/WhereNext.astro';
 import { getCollection } from 'astro:content';
-import { publishedOn } from '../lib/install.ts';
-import { inOrder, rowOf } from '../lib/projects.ts';
+import { inOrder, pageOf } from '../lib/projects.ts';
 import { projects, rowContext } from '../lib/site-content.ts';
 
 const [libraries, context, links] = await Promise.all([
@@ -19,39 +19,84 @@ const [libraries, context, links] = await Promise.all([
   rowContext(),
   getCollection('links'),
 ]);
-const rows = inOrder(libraries, [
-  'aalekh',
-  'kmp-logger',
-  'nepali-date-picker',
-  'kmp-ads',
-  'nepali-calendar-utils',
-]);
-const registries = new Intl.ListFormat('en-US', { type: 'conjunction' }).format(
-  publishedOn([...context.libraries.values()]),
-);
+/** Why each exists, in a line: the problem I met twice. */
+const BECAUSE: Readonly<Record<string, string>> = {
+  aalekh: 'Because I got tired of reverse-engineering my own architecture.',
+  'kmp-logger': 'Because a stack trace says where an app died, but not why.',
+  'nepali-date-picker':
+    'Because every app that shows a Nepali date needs the same tables, and a picker that understands them.',
+  'kmp-ads': 'Because showing too few ads is recoverable, and an account strike is not.',
+};
+const KINDS: Readonly<Record<string, string>> = {
+  aalekh: 'Gradle plugin',
+  'kmp-logger': 'Kotlin Multiplatform library',
+  'nepali-date-picker': 'Kotlin Multiplatform library, with a Python port',
+  'kmp-ads': 'Kotlin Multiplatform library',
+};
+const main = inOrder(libraries, ['aalekh', 'kmp-logger', 'nepali-date-picker', 'kmp-ads']);
+const [port] = inOrder(libraries, ['nepali-calendar-utils']);
+const libraryOf = (entry: (typeof libraries)[number]) => {
+  if (entry.data.kind !== 'library') throw new Error(`${entry.id} is not a library`);
+  const library = context.libraries.get(entry.data.library);
+  if (!library) throw new Error(`no src/content/libraries/${entry.data.library}.yaml`);
+  return library;
+};
+const matrix = [...main, ...(port ? [port] : [])].map((entry) => ({
+  name: entry.data.title,
+  library: libraryOf(entry),
+}));
 const profiles = links.filter(({ id, data }) => data.kind === 'registry' || id === 'github');
 ---
 
 <Base
   title="Open source · Shiva Thapa"
-  description="Kotlin Multiplatform libraries and a Gradle plugin by Shiva Thapa: Aalekh, KMP-Logger, Nepali Date Picker, KMP-Ads, and nepali_calendar_utils."
+  description="Kotlin Multiplatform libraries and Gradle tools I maintain: Aalekh, KMP-Logger, Nepali Date Picker, and KMP-Ads, published where their users work."
 >
-  <PageHeader
-    title="Open source"
-    lead="If I solve a problem twice, it becomes a library. These are the ones I maintain."
+  <PageIntro
+    title="Open Source"
+    kicker="Libraries and developer tools"
+    lede="If I solve a problem twice, it becomes a library."
+    large
   >
-    <p class="published">Published to {registries}.</p>
-  </PageHeader>
-  <div class="frame">
-    <IndexList label="Libraries" heads={{ kind: 'kind', status: 'version' }}>
-      {rows.map((entry, index) => (
-        <IndexRow number={index + 1} {...rowOf(entry, context)} />
-      ))}
-    </IndexList>
-  </div>
+    <p class="body">
+      These are the libraries and developer tools I maintain: Kotlin Multiplatform infrastructure,
+      architecture tooling, Bikram Sambat dates, and consent-aware ads. Each is published where its
+      users work, with documentation, tests, and a release workflow.
+    </p>
+  </PageIntro>
 
-  <section class="frame section" aria-labelledby="profiles">
-    <SectionHeader number={1} title="Where to find them" id="profiles" />
+  <div class="frame tiles">
+    {main.map((entry) => (
+      <ProjectTile
+        id={`tile-${entry.id}`}
+        href={pageOf(entry)}
+        title={entry.data.title}
+        summary={BECAUSE[entry.id] ?? entry.data.summary}
+        kicker={`${KINDS[entry.id] ?? 'Library'} · ${libraryOf(entry).latest.version}`}
+        cover={entry.data.cover ?? (entry.id === 'aalekh' ? 'aalekh-layers' : undefined)}
+        level={2}
+      />
+    ))}
+  </div>
+  {port && (
+    <div class="frame port">
+      <ProjectTile
+        id="tile-nepali-calendar-utils"
+        size="compact"
+        href={pageOf(port) ?? libraryOf(port).repository}
+        title={port.data.title}
+        summary={`${port.data.summary} The Python port of the Nepali Date Picker engine.`}
+        kicker={`Python · ${libraryOf(port).latest.version}`}
+        level={2}
+      />
+    </div>
+  )}
+
+  <section class="frame registries" aria-labelledby="registries">
+    <h2 id="registries" class="caps">
+      Registries
+    </h2>
+    <RegistryMatrix libraries={matrix} />
     <ul class="profiles" role="list">
       {profiles.map(({ data }) => (
         <li>
@@ -60,23 +105,59 @@ const profiles = links.filter(({ id, data }) => data.kind === 'registry' || id =
       ))}
     </ul>
   </section>
+
+  <WhereNext
+    items={[]}
+    links={[
+      ['Writing about developer tools', '/writing#libraries-and-tools'],
+      ['Tallyo, where Aalekh and KMP-Ads are used', '/products/tallyo'],
+    ]}
+  />
 </Base>
 
 <style>
   @layer components {
-    .published {
+    .body {
       max-inline-size: var(--measure);
       color: var(--ink-2);
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--grid-gutter);
+    }
+
+    @media (width >= 768px) {
+      .tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .port {
+      margin-block-start: var(--grid-gutter);
+    }
+
+    .registries {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24);
+      margin-block-start: var(--space-section);
+    }
+
+    .registries h2 {
+      padding-block-start: var(--space-24);
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+      color: var(--ink-3);
     }
 
     .profiles {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-8) var(--space-24);
-      margin-block-start: var(--space-24);
     }
 
-    .profiles a {
+    .profiles :global(a) {
       display: inline-flex;
       align-items: center;
       min-block-size: var(--target-min);

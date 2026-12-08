@@ -4,6 +4,7 @@
  * roles, the products and libraries, so it never says more than the rest of the site.
  */
 import Base from '../layouts/Base.astro';
+import Button from '../components/ui/Button.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import Link from '../components/ui/Link.astro';
 import { getCollection } from 'astro:content';
@@ -40,6 +41,11 @@ const SKILLS = [
   { label: 'In shipped work', items: person.skills.working },
   { label: 'Exploring', items: person.skills.exploring },
 ];
+/** How a role's case studies read in the CV, by page id under /work. */
+const CASE_STUDY_NAMES: Readonly<Record<string, string>> = {
+  'geokrishi-farm': 'GeoKrishi Farm',
+  'field-apps': 'the field apps',
+};
 ---
 
 <Base
@@ -64,6 +70,9 @@ const SKILLS = [
         ))}
       </ul>
       <p class="seeking">{person.seeks}</p>
+      <p class="print" data-requires-js>
+        <Button data-print>Print or save as PDF</Button>
+      </p>
     </header>
 
     <section aria-labelledby="experience">
@@ -82,6 +91,17 @@ const SKILLS = [
                 <li>{highlight}</li>
               ))}
             </ul>
+          )}
+          {data.caseStudies.length > 0 && (
+            <p class="case-studies">
+              Read more:{' '}
+              {data.caseStudies.map((id, index) => (
+                <>
+                  {index > 0 && ' · '}
+                  <a href={`/work/${id}`}>{CASE_STUDY_NAMES[id] ?? id}</a>
+                </>
+              ))}
+            </p>
           )}
         </article>
       ))}
@@ -142,6 +162,13 @@ const SKILLS = [
     </section>
   </div>
 </Base>
+
+<script>
+  // The Print button opens the browser's print dialog, where the CV can be saved as a PDF too.
+  addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('[data-print]')) print();
+  });
+</script>
 
 <style>
   @layer components {
@@ -222,12 +249,15 @@ const SKILLS = [
     }
 
     .skills dt {
-      font-variant-caps: all-small-caps;
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      text-transform: uppercase;
       letter-spacing: var(--tracking-caps);
       color: var(--ink-3);
     }
 
     @media print {
+      .print,
       :global(.site-header),
       :global(.site-footer),
       :global(.skip-link) {

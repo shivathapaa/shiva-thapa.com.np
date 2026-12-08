@@ -1,0 +1,122 @@
+---
+/**
+ * GeoKrishi Farm before and after its rebuild, as two bars. Version 7's bar is to scale: its shared
+ * part is the measured share in commonMain (a fact). Version 6's is a sketch, since only its shared
+ * Kotlin and its Swift were counted: two apps side by side with a sliver shared between them. The
+ * SVG carries words only; the numbers belong to the page, through <Metric>.
+ */
+import { getEntry } from 'astro:content';
+import { requireVerified } from '../../lib/facts.ts';
+
+interface Props {
+  /** Unique on the page: prefixes the ids inside the SVG. */
+  id: string;
+  /** Beside words that say the same (a tile): hidden from assistive technology. */
+  decorative?: boolean;
+}
+
+const { id, decorative = false } = Astro.props;
+const SHARED = 'geokrishi-farm-7-shared-percent';
+const shared = requireVerified(SHARED, (await getEntry('facts', SHARED))?.data).value / 100;
+
+// Geometry in SVG units: labels in a left column, bars to the right.
+const WIDTH = 600;
+const BAR_START = 118;
+const BAR_WIDTH = WIDTH - BAR_START;
+const BAR_HEIGHT = 40;
+const SLIVER = 6;
+const half = (BAR_WIDTH - SLIVER) / 2;
+const sharedWidth = Math.round(BAR_WIDTH * shared * 10) / 10;
+const rows = { before: 34, after: 134 };
+const title = 'GeoKrishi Farm, version 6 beside version 7';
+const description =
+  'Version 6: an Android app in Kotlin and an iPhone app in Swift side by side, with a sliver of shared Kotlin between them. Version 7: one bar, almost all shared Kotlin, with a thin edge of native code.';
+---
+
+<svg
+  class="split"
+  viewBox={`0 0 ${WIDTH} 200`}
+  width={WIDTH}
+  height="200"
+  role={decorative ? undefined : 'img'}
+  aria-hidden={decorative ? 'true' : undefined}
+  aria-labelledby={decorative ? undefined : `${id}-title ${id}-description`}
+>
+  {!decorative && <title id={`${id}-title`}>{title}</title>}
+  {!decorative && <desc id={`${id}-description`}>{description}</desc>}
+  <g class="row" transform={`translate(0 ${rows.before})`}>
+    <text class="version" x="0" y={BAR_HEIGHT / 2}>
+      Version 6
+    </text>
+    <rect class="android" x={BAR_START} width={half} height={BAR_HEIGHT}></rect>
+    <rect class="shared" x={BAR_START + half} width={SLIVER} height={BAR_HEIGHT}></rect>
+    <rect class="ios" x={BAR_START + half + SLIVER} width={half} height={BAR_HEIGHT}></rect>
+    <text class="inside" x={BAR_START + 12} y={BAR_HEIGHT / 2}>
+      Android, in Kotlin
+    </text>
+    <text class="inside" x={BAR_START + half + SLIVER + 12} y={BAR_HEIGHT / 2}>
+      iPhone, in Swift
+    </text>
+    <text class="note" x={BAR_START + half + SLIVER / 2} y={BAR_HEIGHT + 18} text-anchor="middle">
+      shared
+    </text>
+  </g>
+  <g class="row" transform={`translate(0 ${rows.after})`}>
+    <text class="version" x="0" y={BAR_HEIGHT / 2}>
+      Version 7
+    </text>
+    <rect class="shared" x={BAR_START} width={sharedWidth} height={BAR_HEIGHT}></rect>
+    <rect
+      class="native"
+      x={BAR_START + sharedWidth}
+      width={BAR_WIDTH - sharedWidth}
+      height={BAR_HEIGHT}
+    ></rect>
+    <text class="inside" x={BAR_START + 12} y={BAR_HEIGHT / 2}>
+      Shared Kotlin, for Android and iPhone
+    </text>
+    <text class="note" x={WIDTH} y={BAR_HEIGHT + 18} text-anchor="end">
+      native edges
+    </text>
+  </g>
+</svg>
+
+<style>
+  @layer components {
+    .split {
+      inline-size: 100%;
+      block-size: auto;
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-1);
+    }
+
+    text {
+      dominant-baseline: central;
+    }
+
+    .version,
+    .note {
+      fill: var(--ink-2);
+    }
+
+    .inside {
+      fill: var(--plate);
+    }
+
+    .android {
+      fill: var(--ink-2);
+    }
+
+    .ios {
+      fill: var(--ink-3);
+    }
+
+    .shared {
+      fill: var(--ink);
+    }
+
+    .native {
+      fill: var(--violation);
+    }
+  }
+</style>

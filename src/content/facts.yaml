@@ -8,10 +8,10 @@
 nadira-commits:
   status: verified
   label: Commits to Nadira
-  value: 3171
+  value: 3240
   unit: count
   display: floor
-  asOf: 2026-12-05
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: private-repo
@@ -23,7 +23,7 @@ nadira-gradle-modules:
   value: 57
   unit: count
   display: exact
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: private-repo
@@ -35,7 +35,7 @@ nadira-architecture-guards:
   value: 38
   unit: count
   display: exact
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: private-repo
@@ -44,10 +44,10 @@ nadira-architecture-guards:
 nadira-screenshot-goldens:
   status: verified
   label: Screenshot test goldens in Nadira
-  value: 559
+  value: 569
   unit: count
   display: floor
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: private-repo
@@ -56,10 +56,10 @@ nadira-screenshot-goldens:
 nadira-tests:
   status: verified
   label: Test functions in Nadira
-  value: 6259
+  value: 6346
   unit: count
   display: floor
-  asOf: 2026-12-05
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: private-repo
@@ -73,7 +73,7 @@ tallyo-commits:
   value: 656
   unit: count
   display: floor
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: private-repo
@@ -85,7 +85,7 @@ tallyo-gradle-modules:
   value: 99
   unit: count
   display: exact
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: private-repo
@@ -97,7 +97,7 @@ tallyo-tests:
   value: 410
   unit: count
   display: floor
-  asOf: 2026-12-05
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: private-repo
@@ -109,7 +109,7 @@ tallyo-apps-on-google-play:
   value: 6
   unit: count
   display: exact
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 90
   source:
     type: store
@@ -131,68 +131,19 @@ tallyo-counter-ad-leak-classes:
     url: https://dev.to/shivathapaa/one-codebase-six-apps-on-the-play-store-an-architecture-deep-dive-3io7
     title: 'One Codebase, Six Apps on the Play Store: An Architecture Deep Dive'
 
-# GeoKrishi Farm (Pathway). Downloads are the app's, not mine; commit counts are my share.
+# GeoKrishi Farm (Pathway). Downloads are the app's, not mine.
 geokrishi-farm-google-play-downloads:
   status: verified
   label: GeoKrishi Farm downloads on Google Play
   value: 100000
   unit: count
   display: compact
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 90
   source:
     type: store
     store: google-play
     url: https://play.google.com/store/apps/details?id=com.pathway.geokrishi_farm
-geokrishi-farm-7-commits-by-owner:
-  status: verified
-  label: My commits to the GeoKrishi Farm 7 rebuild
-  value: 562
-  unit: count
-  display: exact
-  asOf: 2026-12-04
-  maxAgeDays: 90
-  source:
-    type: private-repo
-    label: GeoKrishi Farm 7 repository (Pathway, private)
-    method: git rev-list --count --no-merges --branches --remotes --tags, by my git identities
-geokrishi-farm-7-commits:
-  status: verified
-  label: All commits to the GeoKrishi Farm 7 rebuild
-  value: 603
-  unit: count
-  display: exact
-  asOf: 2026-12-04
-  maxAgeDays: 90
-  source:
-    type: private-repo
-    label: GeoKrishi Farm 7 repository (Pathway, private)
-    method: git rev-list --count --no-merges --branches --remotes --tags
-geokrishi-global-commits-by-owner:
-  status: verified
-  label: My commits to GeoKrishi Global
-  value: 594
-  unit: count
-  display: exact
-  asOf: 2026-12-04
-  maxAgeDays: 90
-  source:
-    type: private-repo
-    label: GeoKrishi Global repository (Pathway, private)
-    method: git rev-list --count --no-merges --branches --remotes --tags, by my git identities
-geokrishi-global-commits:
-  status: verified
-  label: All commits to GeoKrishi Global
-  value: 613
-  unit: count
-  display: exact
-  asOf: 2026-12-04
-  maxAgeDays: 90
-  source:
-    type: private-repo
-    label: GeoKrishi Global repository (Pathway, private)
-    method: git rev-list --count --no-merges --branches --remotes --tags
-
 # GeoKrishi Farm 6 and 7, as published in my series "Production Compose Multiplatform"
 # (read from the dev.to copies on 2026-12-05). The values are the articles' own; they describe
 # the app when each article was written, so they do not go stale the way live counts do.
@@ -312,7 +263,7 @@ aalekh-github-stars:
   value: 60
   unit: count
   display: exact
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: public-repo
@@ -324,7 +275,7 @@ kmp-logger-github-stars:
   value: 23
   unit: count
   display: exact
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: public-repo
@@ -336,7 +287,7 @@ nepali-date-picker-github-stars:
   value: 13
   unit: count
   display: exact
-  asOf: 2026-12-04
+  asOf: 2026-12-08
   maxAgeDays: 30
   source:
     type: public-repo
@@ -436,7 +387,7 @@ kmp-ads-suppression-reasons:
   value: 17
   unit: count
   display: exact
-  asOf: 2026-12-06
+  asOf: 2026-12-08
   maxAgeDays: 90
   source:
     type: public-repo

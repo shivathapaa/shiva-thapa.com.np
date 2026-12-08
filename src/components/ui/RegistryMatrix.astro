@@ -1,0 +1,110 @@
+---
+/**
+ * Which library is published where: a table of the libraries against the registries, read from
+ * each library's channels in src/content/libraries/, so a mark is never typed by hand and no
+ * library looks published somewhere it is not. Each cell says yes or no in words for assistive
+ * technology. On narrow screens the table scrolls sideways in a labeled, focusable region.
+ */
+import type { Library, LibraryChannel } from '../../content/schemas.ts';
+import { CHANNEL_NAMES } from '../../lib/install.ts';
+
+interface Props {
+  /** In the order to list them: a name for the row, and the library's data. */
+  libraries: readonly { readonly name: string; readonly library: Library }[];
+}
+
+const { libraries } = Astro.props;
+const COLUMNS = Object.entries(CHANNEL_NAMES) as [LibraryChannel['type'], string][];
+const on = (library: Library, type: LibraryChannel['type']) =>
+  library.channels.some((channel) => channel.type === type);
+---
+
+<section class="matrix" aria-label="Where each library is published" tabindex="0">
+  <table>
+    <caption class="caps">Where each library is published</caption>
+    <thead>
+      <tr>
+        <th scope="col">Library</th>
+        {COLUMNS.map(([, name]) => (
+          <th scope="col">{name}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {libraries.map(({ name, library }) => (
+        <tr>
+          <th scope="row">{name}</th>
+          {COLUMNS.map(([type]) =>
+            on(library, type) ? (
+              <td class="yes">
+                <span aria-hidden="true">●</span>
+                <span class="visually-hidden">yes</span>
+              </td>
+            ) : (
+              <td class="no">
+                <span aria-hidden="true">·</span>
+                <span class="visually-hidden">no</span>
+              </td>
+            ),
+          )}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>
+
+<style>
+  @layer components {
+    /* Positioned, so the visually hidden labels in its cells stay inside the scroll region. */
+    .matrix {
+      position: relative;
+      overflow-x: auto;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: var(--step-minus-1);
+    }
+
+    caption {
+      padding-block-end: var(--space-12);
+      color: var(--ink-3);
+      text-align: start;
+    }
+
+    th,
+    td {
+      padding: var(--space-12) var(--space-8);
+      border-block-end: var(--rule-width) solid var(--rule);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    thead th {
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      font-weight: var(--weight-text);
+      color: var(--ink-3);
+    }
+
+    th[scope='row'],
+    thead th:first-child {
+      text-align: start;
+    }
+
+    th[scope='row'] {
+      font-weight: var(--weight-strong);
+    }
+
+    .yes {
+      font-family: var(--font-mono);
+      color: var(--ink);
+    }
+
+    .no {
+      font-family: var(--font-mono);
+      color: var(--ink-3);
+    }
+  }
+</style>

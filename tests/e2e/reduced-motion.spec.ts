@@ -44,6 +44,7 @@ test('the live picker, once loaded, moves nothing either', async ({ page }) => {
 
 test('nothing animates, even when a reader acts', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Display' }).click();
   await page.getByRole('button', { name: 'BS (Bikram Sambat)' }).click();
   expect(await animations(page)).toEqual([]);
   await page.goto('/open-source/aalekh');

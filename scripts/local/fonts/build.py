@@ -22,6 +22,9 @@ Local only, never CI. Run from the repository root:
 
 Every source is fetched from google/fonts at a pinned commit and checked against its SHA-256.
 None of the four families has a Reserved Font Name, so the subsets keep their names.
+
+Archivo has no small caps and no ↗ ⇄ ○ ●: labels are set in uppercase mono, and those signs only
+ever appear in JetBrains Mono, which has ↗.
 """
 
 from __future__ import annotations
@@ -67,17 +70,18 @@ class Source:
 
 
 SOURCES = {
-    "literata": Source(
-        "literata",
-        "Literata[opsz,wght].ttf",
-        "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
-        "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440",
+    # Archivo 2.001: the binaries' last change in google/fonts.
+    "archivo": Source(
+        "archivo",
+        "Archivo[wdth,wght].ttf",
+        "6c70c829f09ea345d3590406693220ea35c6553f",
+        "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
     ),
-    "literata-italic": Source(
-        "literata",
-        "Literata-Italic[opsz,wght].ttf",
-        "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
-        "d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465",
+    "archivo-italic": Source(
+        "archivo",
+        "Archivo-Italic[wdth,wght].ttf",
+        "6c70c829f09ea345d3590406693220ea35c6553f",
+        "305d13b4eb80e62f7d517f78d7c045250d977552a420f2dbed906f314e761305",
     ),
     "jetbrains-mono": Source(
         "jetbrainsmono",
@@ -91,11 +95,12 @@ SOURCES = {
         "673cc20cec5ac8a46aa08e0f91c0dcd34db48f34",
         "ef7077abf2166add6ab6a64b4a4a4407859bf4f9e5b9058b51ac01ada136b295",
     ),
-    "tiro-devanagari-hindi": Source(
-        "tirodevanagarihindi",
-        "TiroDevanagariHindi-Regular.ttf",
-        "5e7909eefbbef4c2b8dcd09c25b4349f01215b88",
-        "d2abcb4d352f0bfab91632df5d9c8173882073c182e662fa731a5a738e6681d7",
+    # Noto Sans Devanagari 2.007, for the name plate only (drawn as outlines, never served).
+    "noto-sans-devanagari": Source(
+        "notosansdevanagari",
+        "NotoSansDevanagari[wdth,wght].ttf",
+        "2bc5d431b584d89e646214bf6cfa75494e76ceea",
+        "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
     ),
 }
 
@@ -137,10 +142,9 @@ RANGES: dict[str, list[tuple[int, int]]] = {
 }
 
 # OpenType features kept per role. Everything else is dropped, with the glyphs only it reached.
-TEXT_FEATURES = (
-    "kern liga calt ccmp mark smcp c2sc onum lnum tnum pnum case frac".split()
-)
-DISPLAY_FEATURES = "kern liga calt ccmp mark lnum pnum case".split()
+TEXT_FEATURES = "kern liga calt ccmp mark onum lnum tnum pnum case frac".split()
+# Tabular figures too: the large proof numbers line up.
+DISPLAY_FEATURES = "kern liga calt ccmp mark lnum pnum tnum case".split()
 # No calt: code shows exactly what readers type (no programming ligatures).
 MONO_FEATURES = "ccmp locl mark".split()
 ANEK_FEATURES = "kern liga ccmp mark mkmk case tnum".split()
@@ -162,25 +166,30 @@ class Face:
     subsets: tuple[str, ...]
 
 
+# Every axis is pinned, so each file is static (a face left variable would also draw at its
+# default in the Open Graph renderer). Latin Extended only for the regular text face: the bold,
+# italic and display faces fall back to it for the rare transliterated letter.
 FACES = [
-    Face("literata-text-400", "literata", "literata", {"opsz": 16, "wght": 400}, 400, "normal",
-         "Literata Text", "Regular", TEXT_FEATURES, ("latin", "latin-ext")),
-    Face("literata-text-400-italic", "literata", "literata-italic", {"opsz": 16, "wght": 400}, 400,
-         "italic", "Literata Text", "Italic", TEXT_FEATURES, ("latin", "latin-ext")),
-    Face("literata-text-600", "literata", "literata", {"opsz": 16, "wght": 600}, 600, "normal",
-         "Literata Text", "SemiBold", TEXT_FEATURES, ("latin", "latin-ext")),
-    Face("literata-display-500", "literata", "literata", {"opsz": 72, "wght": 500}, 500, "normal",
-         "Literata Display", "Medium", DISPLAY_FEATURES, ("latin", "latin-ext")),
+    Face("archivo-expanded-700", "archivo", "archivo", {"wdth": 125, "wght": 700}, 700, "normal",
+         "Archivo Expanded", "Bold", DISPLAY_FEATURES, ("latin",)),
+    Face("archivo-400", "archivo", "archivo", {"wdth": 100, "wght": 400}, 400, "normal",
+         "Archivo", "Regular", TEXT_FEATURES, ("latin", "latin-ext")),
+    Face("archivo-400-italic", "archivo", "archivo-italic", {"wdth": 100, "wght": 400}, 400,
+         "italic", "Archivo", "Italic", TEXT_FEATURES, ("latin",)),
+    Face("archivo-600", "archivo", "archivo", {"wdth": 100, "wght": 600}, 600, "normal",
+         "Archivo", "SemiBold", TEXT_FEATURES, ("latin",)),
     Face("jetbrains-mono-400", "jetbrains-mono", "jetbrains-mono", {"wght": 400}, 400, "normal",
          "JetBrains Mono", "Regular", MONO_FEATURES, ("latin",)),
     Face("anek-latin-500", "anek-latin", "anek-latin", {"wght": 500, "wdth": 100}, 500, "normal",
          "Anek Latin", "Medium", ANEK_FEATURES, ("latin",)),
 ]
 
-OG_FACES = ("literata-display-500", "literata-text-400", "jetbrains-mono-400")
+OG_FACES = ("archivo-expanded-700", "archivo-400", "jetbrains-mono-400")
 
 PLATE_TEXT = "शिव थापा"
 PLATE_LANGUAGE = "ne"
+# Bold and at normal width, to sit beside Archivo Expanded.
+PLATE_AXES = {"wght": 700, "wdth": 100}
 
 
 def sha256(path: Path) -> str:
@@ -294,15 +303,19 @@ def build_faces(src: Path) -> list[dict]:
             out.parent.mkdir(parents=True, exist_ok=True)
             font.save(out)
         shutil.copyfile(src / source.family / "OFL.txt", WEBFONTS / face.family / "OFL.txt")
-    for key, licence in (("literata", "OFL-Literata.txt"), ("jetbrains-mono", "OFL-JetBrainsMono.txt")):
+    for key, licence in (("archivo", "OFL-Archivo.txt"), ("jetbrains-mono", "OFL-JetBrainsMono.txt")):
         shutil.copyfile(src / SOURCES[key].family / "OFL.txt", OG_FONTS / licence)
     return built
 
 
 def build_plate(src: Path) -> dict:
     """Shapes the name with HarfBuzz and writes the glyph outlines as an SVG, one group per word."""
-    source = SOURCES["tiro-devanagari-hindi"]
-    path = src / source.family / source.file
+    source = SOURCES["noto-sans-devanagari"]
+    # A static instance first: HarfBuzz and the outlines must both see the bold, not the default.
+    path = Path(tempfile.mkdtemp(prefix="shiva-fonts-plate-")) / "plate.ttf"
+    instancer.instantiateVariableFont(
+        TTFont(src / source.family / source.file), PLATE_AXES, overlap=instancer.OverlapMode.REMOVE
+    ).save(path)
     font = TTFont(path)
     glyph_set = font.getGlyphSet()
     glyph_order = font.getGlyphOrder()

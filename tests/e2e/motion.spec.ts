@@ -17,14 +17,12 @@ const clipOf = (page: Page, selector: string) =>
     .evaluate((element) => getComputedStyle(element).clipPath);
 
 test.describe('motion', () => {
-  test('the name plate draws in once a session', async ({ page }) => {
+  test('the home figure draws its detour once a session', async ({ page }) => {
     await page.goto('/');
-    expect(await animationNames(page)).toEqual(
-      expect.arrayContaining(['plate-reveal', 'plate-settle']),
-    );
+    expect(await animationNames(page)).toEqual(expect.arrayContaining(['path-reveal']));
     await page.goto('/work');
     await page.goto('/');
-    expect((await animationNames(page)).filter((name) => name.startsWith('plate'))).toEqual([]);
+    expect(await animationNames(page)).not.toContain('path-reveal');
   });
 
   test('a diagram draws its edges in as it scrolls into view', async ({ page }) => {
@@ -65,6 +63,8 @@ test.describe('calendar', () => {
     page,
   }) => {
     await page.goto('/writing');
+    // The switches live in the header's Display popover.
+    await page.getByRole('button', { name: 'Display' }).click();
     const bs = page.getByRole('button', { name: 'BS (Bikram Sambat)' });
     const firstBs = page.locator('main [data-calendar="bs"]').first();
     await expect(firstBs).toBeHidden();
@@ -78,6 +78,7 @@ test.describe('calendar', () => {
     await page.goto('/products/tallyo');
     await expect(page.locator('section.evidence [data-calendar="bs"]').first()).toBeVisible();
     expect(await animationNames(page)).not.toContain('date-roll');
+    await page.getByRole('button', { name: 'Display' }).click();
     await page.getByRole('button', { name: 'AD (Gregorian calendar)' }).click();
     await expect(page.locator('main [data-calendar="ad"]').first()).toBeVisible();
   });

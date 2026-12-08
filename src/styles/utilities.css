@@ -21,11 +21,14 @@
     max-inline-size: var(--measure);
   }
 
-  /* Small caps for labels and acronyms (Literata has true small caps). */
+  /* Labels: section kickers, field names, the eyebrow over a title. Archivo has no small caps,
+     so labels are uppercase in the data voice. */
   .caps {
-    font-variant-caps: all-small-caps;
-    font-variant-numeric: lining-nums;
+    font-family: var(--font-mono);
+    font-size: var(--step-minus-2);
+    font-variant-ligatures: no-contextual;
     letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
   }
 
   /* The data voice: versions, dates, counts and labels of figures. */
@@ -34,6 +37,17 @@
     font-size: var(--step-minus-2);
     font-variant-ligatures: no-contextual;
     letter-spacing: normal;
+  }
+
+  /* The dark plate a figure is drawn on, in either theme: tokens resolve to their dark side. */
+  .plate-ground {
+    --paper: var(--plate-node);
+
+    padding: var(--space-24);
+    border-radius: var(--radius-tile);
+    background-color: var(--plate);
+    color: var(--ink);
+    color-scheme: dark;
   }
 
   /* Pin a subtree to one scheme, whatever the page theme: the specimen shows both side by side. */

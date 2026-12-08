@@ -1,30 +1,44 @@
 ---
 /**
- * A case study: the title and its one-line outcome, a rail with the facts at a glance
- * (sticky from 1024 px, a two-column list above the text below that), the story with its notes
- * in the margin, then what I have written about it. Base.astro appends the evidence.
+ * A case study: the opening (kicker, title, the outcome in one sentence) with its spec sheet beside
+ * it, the cover as Fig. 1, "At a glance" (up to three labelled facts), then the story with its
+ * chapters in the rail and its notes in the margin, what I have written about it, and where to go
+ * next. Base.astro adds the breadcrumbs above and the evidence below.
  */
 import type { Availability } from '../content/schemas.ts';
 import Base from './Base.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
+import ArticleFeature from '../components/ui/ArticleFeature.astro';
+import ChapterNav from '../components/ui/ChapterNav.astro';
+import Cover from '../components/ui/Cover.astro';
 import MetaRail from '../components/ui/MetaRail.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
-import IndexList from '../components/ui/IndexList.astro';
-import IndexRow from '../components/ui/IndexRow.astro';
-import CalendarDate from '../components/ui/CalendarDate.astro';
+import PageIntro from '../components/ui/PageIntro.astro';
+import ProofItem from '../components/ui/ProofItem.astro';
+import WhereNext, { type NextItem } from '../components/ui/WhereNext.astro';
 import StoreLinks from '../components/mdx/StoreLinks.astro';
-import { WRITING_PLATFORM_NAMES, type WritingEntry } from '../lib/writing.ts';
+import { coverOf } from '../lib/covers.ts';
+import type { WritingEntry } from '../lib/writing.ts';
 import type { Crumb } from '../lib/seo.ts';
 
 interface Props {
   title: string;
-  /** The one-sentence outcome under the title, and the page's description. */
-  summary: string;
+  /** What kind of page, for whom: "Professional work · Pathway". */
+  kicker?: string | undefined;
+  /** The opening sentence under the title. */
+  outcome: string;
+  /** The page's meta description (50–160 characters). */
+  description: string;
   rail: readonly { label: string; value: string | readonly string[]; data?: boolean }[];
-  /** Public store listings; the rail lists where to get the app. */
+  /** Public store listings; the spec sheet lists where to get the app. */
   availability?: readonly Availability[];
+  /** A key in src/lib/covers.ts, shown as Fig. 1 with the cover's caption. */
+  cover?: string | undefined;
+  glance?: readonly { readonly fact: string; readonly text: string }[];
+  /** The page's chapters (its h2s), for "On this page". */
+  chapters?: readonly { readonly id: string; readonly title: string }[];
   related?: readonly WritingEntry[];
-  /** A note under the rail, such as how a role is evidenced. */
+  next?: readonly NextItem[];
+  nextLinks?: readonly (readonly [string, string])[];
+  /** A note under the spec sheet, such as how a role is evidenced. */
   railNote?: string | undefined;
   /** A product's room (Base.astro). */
   room?: 'nadira' | 'tallyo' | undefined;
@@ -35,79 +49,94 @@ interface Props {
 
 const {
   title,
-  summary,
+  kicker,
+  outcome,
+  description,
   rail,
   availability = [],
+  cover,
+  glance = [],
+  chapters = [],
   related = [],
+  next = [],
+  nextLinks = [],
   railNote,
   room,
   jsonLd = [],
   trail = [],
 } = Astro.props;
+const coverCaption = cover ? coverOf(cover).caption : undefined;
 ---
 
 <Base
   title={`${title} · Shiva Thapa`}
-  description={summary}
+  description={description}
   room={room}
   jsonLd={jsonLd}
   trail={trail}
 >
-  <PageHeader title={title} lead={summary} />
-  <div class="frame article-layout case-study">
-    <aside class="article-rail" aria-label="At a glance">
-      <div class="rail">
-        <MetaRail items={rail} />
-        {availability.length > 0 && (
-          <StoreLinks availability={availability} label={`Where to get ${title}`} />
-        )}
-        {railNote && <p class="rail-note">{railNote}</p>}
-      </div>
+  <PageIntro title={title} kicker={kicker} lede={outcome}>
+    <aside slot="aside" class="spec-sheet" aria-label="At a glance: role, dates, platforms">
+      <MetaRail items={rail} />
+      {availability.length > 0 && (
+        <StoreLinks availability={availability} label={`Where to get ${title}`} />
+      )}
+      {railNote && <p class="rail-note">{railNote}</p>}
     </aside>
+  </PageIntro>
+  {cover && (
+    <figure class="frame case-figure">
+      <Cover cover={cover} id="cover" hero sizes="(width >= 1320px) 1200px, 92vw" />
+      {coverCaption && <figcaption class="caps">Fig. 1 · {coverCaption}</figcaption>}
+    </figure>
+  )}
+  {glance.length > 0 && (
+    <section class="frame glance" aria-labelledby="glance">
+      <h2 id="glance" class="visually-hidden">
+        At a glance
+      </h2>
+      {glance.map((item) => (
+        <ProofItem fact={item.fact}>{item.text}</ProofItem>
+      ))}
+    </section>
+  )}
+  <div class="frame article-layout case-study">
+    <div class="article-rail">
+      <ChapterNav chapters={chapters} />
+    </div>
     <div class="article-body prose">
       <slot />
     </div>
   </div>
   {related.length > 0 && (
-    <section class="frame section" aria-labelledby="writing">
-      <SectionHeader number={1} title="Writing about it" id="writing" />
-      <IndexList
-        label={`Writing about ${title}`}
-        heads={{ kind: 'on', status: 'published' }}
-        stacked
-      >
-        {related.map((article, index) => (
-          <IndexRow
-            number={index + 1}
-            title={article.title}
-            href={article.href}
-            summary={article.description ?? ''}
-            kind={article.platform ? WRITING_PLATFORM_NAMES[article.platform] : 'here'}
-            status=""
-            quoted="an article title and subtitle, as published"
-          >
-            <CalendarDate slot="status" date={article.publishedAt} />
-          </IndexRow>
+    <section class="frame related" aria-labelledby="writing">
+      <h2 id="writing" class="caps related-heading">
+        Writing about it
+      </h2>
+      <div class="related-list">
+        {related.map((article) => (
+          <ArticleFeature entry={article} />
         ))}
-      </IndexList>
+      </div>
     </section>
   )}
+  <WhereNext items={next} links={nextLinks} />
 </Base>
 
 <style>
   @layer components {
-    .case-study {
-      padding-block-end: var(--space-32);
-    }
-
-    .rail {
+    .spec-sheet {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-24);
+      align-content: start;
+      padding: var(--space-24);
+      border: var(--rule-width) solid var(--rule);
+      border-radius: var(--radius-tile);
+      background-color: var(--surface);
     }
 
-    /* The rail is narrow: each store row stacks its name, platforms and status. */
-    .rail :global(.store-links .row) {
+    /* The sheet is narrow: each store row stacks its name, platforms and status. */
+    .spec-sheet :global(.store-links .row) {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         'store'
@@ -122,11 +151,43 @@ const {
       line-height: var(--leading-interface);
     }
 
-    @media (width >= 1024px) {
-      .rail {
-        position: sticky;
-        inset-block-start: var(--space-24);
-      }
+    .case-figure {
+      display: grid;
+      gap: var(--space-12);
+    }
+
+    .case-figure figcaption {
+      color: var(--ink-3);
+    }
+
+    .glance {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--space-32) var(--grid-gutter);
+      margin-block: var(--space-48);
+      padding-block: var(--space-32);
+      border-block: var(--rule-width) solid var(--ink);
+    }
+
+    .case-study {
+      margin-block-start: var(--space-48);
+      padding-block-end: var(--space-32);
+    }
+
+    .related {
+      display: grid;
+      gap: var(--space-16);
+      margin-block-start: var(--space-section);
+    }
+
+    .related-heading {
+      color: var(--ink-3);
+    }
+
+    .related-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--column-wide)), 1fr));
+      gap: 0 var(--grid-gutter);
     }
   }
 </style>

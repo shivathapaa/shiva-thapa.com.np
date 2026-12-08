@@ -8,6 +8,15 @@ facts:
   - kmp-ads-suppression-reasons
   - kmp-ads-ios-touch-settle-time
   - kmp-ads-tests
+outcome: Showing too few ads is recoverable; an account strike is not. KMP-Ads decides whether each ad may show, gives the reason when it doesn’t, and settles consent before any request.
+description: 'KMP-Ads is AdMob for Kotlin Multiplatform on Android and iOS: consent first, frequency rules, Compose ad slots, and a reason for every ad not shown.'
+cover: ad-rules
+next: [kmp-logger, tallyo]
+glance:
+  - fact: kmp-ads-suppression-reasons
+    text: reasons it can give for not showing an ad
+  - fact: kmp-ads-tests
+    text: test functions
 ---
 
 An app declares its ad placements and the policies they follow; KMP-Ads decides whether each

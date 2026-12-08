@@ -29,8 +29,8 @@ function variants(faces: readonly string[], subset: Subset) {
   return [first, ...rest] as [typeof first, ...typeof rest];
 }
 
-const TEXT_FACES = ['literata-text-400', 'literata-text-400-italic', 'literata-text-600'];
-const DISPLAY_FACES = ['literata-display-500'];
+const TEXT_FACES = ['archivo-400', 'archivo-400-italic', 'archivo-600'];
+const DISPLAY_FACES = ['archivo-expanded-700'];
 
 export default defineConfig({
   site: SITE_URL,
@@ -54,40 +54,33 @@ export default defineConfig({
   // Expressive Code first: it styles the code blocks MDX renders. site-files runs after the
   // build: Open Graph cards, the sitemap and the app icons, made from the finished pages.
   integrations: [expressiveCode(), mdx(), siteFiles()],
-  // Self-hosted static subsets (src/assets/fonts/README.md). Each Latin-extended family has no
-  // fallbacks of its own: tokens.css lists it before the matching Latin family, and its
-  // unicode-range means its files download only on a page that uses those characters.
+  // Self-hosted static subsets (src/assets/fonts/README.md). The Latin-extended family has no
+  // fallbacks of its own: tokens.css lists it before the Latin text family, and its
+  // unicode-range means its file downloads only on a page that uses those characters.
   // A Latin family's fallbacks end in a generic family, from which Astro draws a face sized to
-  // Times New Roman, Courier New or Arial. Linux has none of those, so each "Linux Fallback"
-  // family (tokens.css) comes before the generic and does the same with their Liberation twins.
+  // Arial or Courier New. Linux has neither, so each "Linux Fallback" family (tokens.css) comes
+  // before the generic and does the same with their Liberation twins.
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Literata',
-      cssVariable: '--font-literata',
-      fallbacks: ['Literata Linux Fallback', 'serif'],
+      name: 'Archivo',
+      cssVariable: '--font-archivo',
+      fallbacks: ['Archivo Linux Fallback', 'sans-serif'],
       options: { variants: variants(TEXT_FACES, 'latin') },
     },
     {
       provider: fontProviders.local(),
-      name: 'Literata Ext',
-      cssVariable: '--font-literata-ext',
+      name: 'Archivo Ext',
+      cssVariable: '--font-archivo-ext',
       fallbacks: [],
-      options: { variants: variants(TEXT_FACES, 'latin-ext') },
+      options: { variants: variants(['archivo-400'], 'latin-ext') },
     },
     {
       provider: fontProviders.local(),
-      name: 'Literata Display',
-      cssVariable: '--font-literata-display',
-      fallbacks: ['Literata Display Linux Fallback', 'serif'],
+      name: 'Archivo Expanded',
+      cssVariable: '--font-archivo-expanded',
+      fallbacks: ['Archivo Expanded Linux Fallback', 'sans-serif'],
       options: { variants: variants(DISPLAY_FACES, 'latin') },
-    },
-    {
-      provider: fontProviders.local(),
-      name: 'Literata Display Ext',
-      cssVariable: '--font-literata-display-ext',
-      fallbacks: [],
-      options: { variants: variants(DISPLAY_FACES, 'latin-ext') },
     },
     {
       provider: fontProviders.local(),

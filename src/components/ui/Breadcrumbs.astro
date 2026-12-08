@@ -1,0 +1,65 @@
+---
+/**
+ * The way back up from a page below a section: "Work / GeoKrishi Farm". Base.astro renders it
+ * from the same trail as the page's breadcrumb structured data, without Home (the wordmark is the
+ * way home). The current page closes the trail, unlinked.
+ */
+import type { Crumb } from '../../lib/seo.ts';
+
+interface Props {
+  /** The pages above this one, nearest last. */
+  crumbs: readonly Crumb[];
+  /** This page's name. */
+  current: string;
+}
+
+const { crumbs, current } = Astro.props;
+---
+
+<nav class="frame breadcrumbs" aria-label="Breadcrumb">
+  <ol role="list">
+    {crumbs.map((crumb) => (
+      <li>
+        <a href={crumb.path}>{crumb.name}</a>
+        <span class="separator" aria-hidden="true">
+          /
+        </span>
+      </li>
+    ))}
+    <li aria-current="page">{current}</li>
+  </ol>
+</nav>
+
+<style>
+  @layer components {
+    .breadcrumbs {
+      padding-block-start: var(--space-24);
+    }
+
+    ol {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+      color: var(--ink-2);
+      text-decoration-color: var(--rule-strong);
+    }
+  }
+</style>

@@ -3,7 +3,7 @@
 # with the other smaller field apps.
 kind: work
 title: Livelihood-restoration survey
-summary: Sole developer of an offline data-collection app for survey teams on an infrastructure project.
+summary: Sole developer of an offline survey app for field teams on an infrastructure project.
 organization: Pathway
 role: Sole developer
 claim: verified
@@ -15,15 +15,17 @@ platforms: [Android]
 stack: [Kotlin Multiplatform, Compose Multiplatform, Room, Ktor, Koin]
 ---
 
-Field teams on an infrastructure project visit the households it affects. They record a long
-baseline survey for its livelihood-restoration plan, then the trainings and support each person
-receives. I have built the app alone since its first commit, in February 2026.
+**What it is.** Field teams on an infrastructure project visit the households it affects. They
+record a long baseline survey for its livelihood-restoration plan, then the trainings and support
+each person receives.
 
-The phone’s database is the record, not a copy of one. A survey saves itself section by section
-and joins the upload queue only when it is complete. Each record keeps its own sync state, so a
-failed upload is tried again, and one cut off halfway is picked up when the app next starts.
-Conflicts are avoided rather than merged: a survey the server has accepted becomes read-only, and
-a pull never overwrites changes not yet sent.
+**My part.** I have built the app alone since its first commit, in February 2026.
+
+**The hard part.** The phone’s database is the record, not a copy of one. A survey saves itself
+section by section and joins the upload queue only when it is complete. Each record keeps its own
+sync state, so a failed upload is tried again, and one cut off halfway is picked up when the app
+next starts. Conflicts are avoided rather than merged: a survey the server has accepted becomes
+read-only, and a pull never overwrites changes not yet sent.
 
 The form checks what it can before anything leaves the phone: required answers, questions that
 appear only when they apply, ranges, duplicates, and totals it works out itself. The app ships to

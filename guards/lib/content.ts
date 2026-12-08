@@ -177,8 +177,40 @@ export function loadContent(root: string): SiteContent {
   };
   checkSeries(content, problems);
   checkArticleProjects(content, problems);
+  checkFeatured(content, problems);
+  checkProjectNext(content, problems);
   if (problems.length > 0) throw new ContentError(problems);
   return content;
+}
+
+/** No two featured articles share a place. */
+export function checkFeatured(content: SiteContent, problems: ContentProblem[]): void {
+  const places = new Map<number, string>();
+  for (const [id, article] of content.externalArticles) {
+    if (article.featured === undefined) continue;
+    const taken = places.get(article.featured);
+    if (taken) {
+      problems.push({
+        file: 'src/content/external-articles.yaml',
+        message: `${id}.featured: place ${article.featured} is taken by ${taken}`,
+      });
+    }
+    places.set(article.featured, id);
+  }
+}
+
+/** Every page a project's "Where next" offers exists, and is not the project itself. */
+export function checkProjectNext(content: SiteContent, problems: ContentProblem[]): void {
+  for (const [id, project] of content.projects) {
+    for (const next of project.next) {
+      if (next === id || !content.projects.has(next)) {
+        problems.push({
+          file: `src/content/projects/ (${id})`,
+          message: `${id}.next: ${next === id ? 'a project cannot offer itself' : `no project "${next}"`}`,
+        });
+      }
+    }
+  }
 }
 
 /** Every series an article names exists, and no two articles claim the same part. */

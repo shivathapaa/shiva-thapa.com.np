@@ -1,0 +1,200 @@
+---
+/**
+ * One project as a tile: its cover, a kicker (what it is, for whom), the title, one line, and its
+ * facts as chips. The title is the link, stretched over the whole tile, so the tile is one target
+ * while links inside it (store links in the default slot) stay links of their own. `data-morph`
+ * lets the title travel into the next page's heading. Sizes: a feature tile puts its cover beside
+ * the words from 768 px; a standard tile stacks them; a compact tile has no cover.
+ */
+import Cover from './Cover.astro';
+
+interface Props {
+  href?: string | undefined;
+  title: string;
+  summary: string;
+  /** What it is and for whom: "Professional work · Pathway". */
+  kicker: string;
+  /** Short facts: platforms, status. */
+  chips?: readonly string[];
+  /** A key in src/lib/covers.ts. */
+  cover?: string | undefined;
+  size?: 'feature' | 'standard' | 'compact';
+  /** The title's heading level, so the page's outline never skips one. */
+  level?: 2 | 3 | 4;
+  /** Unique on the page: prefixes the ids inside the cover. */
+  id: string;
+  /** What the link says it does, beside the title: "Read the case study". */
+  action?: string | undefined;
+}
+
+const {
+  href,
+  title,
+  summary,
+  kicker,
+  chips = [],
+  cover,
+  size = 'standard',
+  level = 3,
+  id,
+  action,
+} = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
+// A section of a shared page lands below that page's heading: no title morph.
+const morphs = href !== undefined && !href.includes('#');
+---
+
+<article class:list={['tile', size]} id={id}>
+  {cover && size !== 'compact' && <Cover cover={cover} id={`${id}-cover`} decorative fit />}
+  <div class="words">
+    <p class="caps kicker">{kicker}</p>
+    <Heading class="title">
+      {href ? (
+        <a class="link" href={href} data-morph={morphs ? '' : undefined}>
+          {title}
+        </a>
+      ) : (
+        title
+      )}
+    </Heading>
+    <p class="summary">{summary}</p>
+    {chips.length > 0 && (
+      <ul class="chips" role="list">
+        {chips.map((chip) => (
+          <li>{chip}</li>
+        ))}
+      </ul>
+    )}
+    <slot />
+    {href && action && (
+      <p class="action" aria-hidden="true">
+        {action} →
+      </p>
+    )}
+  </div>
+</article>
+
+<style>
+  @layer components {
+    .tile {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+      align-content: start;
+      padding: var(--space-12);
+      border: var(--rule-width) solid var(--rule);
+      border-radius: var(--radius-tile);
+      background-color: var(--surface);
+    }
+
+    .compact {
+      padding: var(--space-16);
+    }
+
+    .words {
+      display: grid;
+      gap: var(--space-8);
+      align-content: start;
+      padding: var(--space-4) var(--space-8) var(--space-8);
+    }
+
+    .kicker {
+      color: var(--ink-3);
+    }
+
+    .title {
+      font-size: var(--step-2);
+      line-height: var(--leading-heading);
+    }
+
+    .feature .title {
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      font-weight: var(--weight-display);
+      letter-spacing: var(--tracking-display);
+      line-height: var(--leading-display);
+    }
+
+    .link {
+      text-decoration: none;
+    }
+
+    /* The title's hit area covers the tile; links inside the tile sit above it. */
+    .link::after {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-tile);
+      content: '';
+    }
+
+    .words :global(a:not(.link)) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .summary {
+      color: var(--ink-2);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-8);
+      font-family: var(--font-mono);
+      font-size: var(--step-minus-2);
+      color: var(--ink-3);
+    }
+
+    .chips li {
+      padding-inline: var(--space-8);
+      border: var(--rule-width) solid var(--rule);
+      border-radius: var(--radius-chip);
+    }
+
+    .action {
+      margin-block-start: var(--space-8);
+      font-size: var(--step-minus-1);
+      color: var(--accent);
+    }
+
+    @media (hover: hover) {
+      .tile:has(.link:hover) {
+        border-color: var(--ink);
+      }
+    }
+
+    /* Focus rings the whole tile where :has() can say so; elsewhere the title keeps its own. */
+    @supports selector(:has(*)) {
+      .tile:has(.link:focus-visible) {
+        outline: var(--focus-width) solid var(--focus);
+        outline-offset: var(--focus-offset);
+      }
+
+      .link:focus-visible {
+        outline: none;
+      }
+    }
+
+    @media (width >= 768px) {
+      .feature {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: center;
+      }
+    }
+  }
+
+  @layer motion {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(:root:not([data-save-data])) .tile {
+        transition: transform var(--duration-2) var(--ease-standard);
+      }
+
+      @media (hover: hover) {
+        :global(:root:not([data-save-data])) .tile:has(.link:hover) {
+          transform: translateY(var(--lift));
+        }
+      }
+    }
+  }
+</style>

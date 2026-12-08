@@ -87,6 +87,46 @@ describe('pageWeights', () => {
     expect(weights.firstVisit).toBeLessThan(6000 + weights.html + weights.css + 100);
   });
 
+  it('counts a <picture> once, at the heaviest candidate of its first source', () => {
+    const built = page(
+      `<picture>
+         <source type="image/avif" srcset="/_astro/a.360.avif 360w, /_astro/a.540.avif 540w">
+         <source type="image/webp" srcset="/_astro/a.360.webp 360w, /_astro/a.540.webp 540w">
+         <img src="/_astro/a.360.webp" srcset="/_astro/a.360.webp 360w, /_astro/a.540.webp 540w" alt="">
+       </picture>`,
+    );
+    const files = {
+      '/_astro/a.360.avif': Buffer.alloc(1000),
+      '/_astro/a.540.avif': Buffer.alloc(4000),
+      '/_astro/a.360.webp': Buffer.alloc(2000),
+      '/_astro/a.540.webp': Buffer.alloc(8000),
+    };
+    const weights = pageWeights(built, reader(files));
+    // The 540w AVIF, not the WebP fallback and not the sum of every size.
+    expect(weights.firstVisit - weights.html).toBe(4000);
+    expect(weights.missing).toEqual([]);
+  });
+
+  it('counts an <img> at the heaviest of its srcset and src', () => {
+    const built = page(
+      '<img src="/_astro/b.360.webp" srcset="/_astro/b.360.webp 1x, /_astro/b.720.webp 2x" alt="">',
+    );
+    const files = {
+      '/_astro/b.360.webp': Buffer.alloc(1500),
+      '/_astro/b.720.webp': Buffer.alloc(5000),
+    };
+    const weights = pageWeights(built, reader(files));
+    expect(weights.firstVisit - weights.html).toBe(5000);
+  });
+
+  it('reports a responsive candidate the build does not have', () => {
+    const built = page(
+      '<img src="/_astro/c.webp" srcset="/_astro/c.webp 1x, /_astro/gone.webp 2x" alt="">',
+    );
+    const weights = pageWeights(built, reader({ '/_astro/c.webp': Buffer.alloc(100) }));
+    expect(weights.missing).toEqual(['/_astro/gone.webp']);
+  });
+
   it('reports a same-origin file the build does not have, and ignores other origins', () => {
     const built = page(
       '<script src="/_astro/gone.js"></script><img src="https://img.example/a.png" alt="">',

@@ -1,0 +1,66 @@
+---
+/**
+ * The platforms a product runs on, grouped by how far along each is ("Coming soon", "Available"),
+ * from its availability data: a short form of <StoreLinks> for a band or a tile. It never links:
+ * store links live on the product's page, where each channel has its row.
+ */
+import type { Availability } from '../../content/schemas.ts';
+import { PLATFORM_NAMES, STATUS_LABELS } from '../../lib/availability.ts';
+
+interface Props {
+  availability: readonly Availability[];
+}
+
+const { availability } = Astro.props;
+const groups = new Map<Availability['status'], string[]>();
+for (const channel of availability) {
+  const names = groups.get(channel.status) ?? [];
+  const name = PLATFORM_NAMES[channel.platform];
+  if (!names.includes(name)) names.push(name);
+  groups.set(channel.status, names);
+}
+// Live first, then beta, then coming soon.
+const ORDER: readonly Availability['status'][] = ['live', 'beta', 'coming-soon'];
+const shown = ORDER.filter((status) => groups.has(status));
+---
+
+<dl class="platform-list">
+  {shown.map((status) => (
+    <div class="group">
+      <dt class="caps">{STATUS_LABELS[status]}</dt>
+      <dd>
+        <ul role="list">
+          {(groups.get(status) ?? []).map((name) => (
+            <li>{name}</li>
+          ))}
+        </ul>
+      </dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  @layer components {
+    .platform-list {
+      display: grid;
+      gap: var(--space-8);
+    }
+
+    dt {
+      color: var(--ink-3);
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-8);
+    }
+
+    li {
+      padding: var(--space-4) var(--space-12);
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-chip);
+      font-size: var(--step-minus-1);
+    }
+  }
+</style>

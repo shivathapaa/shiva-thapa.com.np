@@ -1,0 +1,70 @@
+---
+/**
+ * One proof point: a number from src/content/facts.yaml set large, what it measures, and where it
+ * was read and when, so a reader never needs the footnote to know what the number is. The value
+ * is a <Metric> (the receipts guards read it; Base lists it in <Evidence>). `href`, when given,
+ * makes the proof a way into the story behind it.
+ */
+import { getEntry } from 'astro:content';
+import Metric from '../mdx/Metric.astro';
+import CalendarDate from './CalendarDate.astro';
+import { describeSource, requireVerified } from '../../lib/facts.ts';
+
+interface Props {
+  fact: string;
+  href?: string | undefined;
+}
+
+const { fact: id, href } = Astro.props;
+const fact = requireVerified(id, (await getEntry('facts', id))?.data);
+const source = describeSource(fact.source);
+---
+
+<div class="proof-item">
+  <p class="figure">
+    <Metric fact={id} note={false} />
+  </p>
+  <p class="what">
+    {href ? (
+      <a href={href}>
+        <slot />
+      </a>
+    ) : (
+      <slot />
+    )}
+  </p>
+  <p class="caps source" data-metric-exempt="the source's own name">
+    {source.name} · <CalendarDate date={fact.asOf} />
+  </p>
+</div>
+
+<style>
+  @layer components {
+    .proof-item {
+      display: grid;
+      gap: var(--space-8);
+      align-content: start;
+    }
+
+    .figure :global(.metric) {
+      font-family: var(--font-display);
+      font-size: var(--step-5);
+      font-weight: var(--weight-display);
+      letter-spacing: var(--tracking-display);
+      line-height: var(--leading-display);
+    }
+
+    .what {
+      max-inline-size: var(--measure-caption);
+      line-height: var(--leading-interface);
+    }
+
+    .what a {
+      text-decoration-color: var(--rule-strong);
+    }
+
+    .source {
+      color: var(--ink-3);
+    }
+  }
+</style>

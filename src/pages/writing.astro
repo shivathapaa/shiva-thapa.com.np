@@ -1,76 +1,67 @@
 ---
 /**
- * /writing: everything written, by year, with the series first. Articles published elsewhere link
- * straight out; their titles and subtitles are quoted as published.
+ * /writing: the featured articles first, then everything by theme (every article sits in exactly
+ * one, newest first, so the themes are the whole list), then the series. Articles published
+ * elsewhere link straight out; their titles and subtitles are quoted as published, and the line
+ * under each is mine (the schema keeps numbers out of it).
  */
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
+import ArticleFeature from '../components/ui/ArticleFeature.astro';
+import CalendarDate from '../components/ui/CalendarDate.astro';
 import IndexList from '../components/ui/IndexList.astro';
 import IndexRow from '../components/ui/IndexRow.astro';
-import CalendarDate from '../components/ui/CalendarDate.astro';
+import PageIntro from '../components/ui/PageIntro.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
 import { getCollection } from 'astro:content';
-import { byYear, seriesParts, WRITING_PLATFORM_NAMES } from '../lib/writing.ts';
+import { byTheme, featured, seriesParts, WRITING_PLATFORM_NAMES } from '../lib/writing.ts';
 import { writing } from '../lib/site-content.ts';
 
 const [entries, series] = await Promise.all([writing(), getCollection('series')]);
-const years = byYear(entries);
+const picks = featured(entries);
+const themes = byTheme(entries);
 const allSeries = series.map(({ id, data }) => {
   const parts = seriesParts(entries, id);
   const first = parts[0];
   const last = parts.at(-1);
   if (!first || !last) throw new Error(`series "${id}" has no parts`);
-  return { id, title: data.title, first, last };
+  return { id, title: data.title, description: data.description, parts, first, last };
 });
 ---
 
 <Base
   title="Writing · Shiva Thapa"
-  description="Articles by Shiva Thapa on Kotlin Multiplatform, Compose Multiplatform, Android, and the libraries he maintains."
+  description="Articles on Kotlin Multiplatform in production, architecture the build can enforce, and the developer tools I build, from real apps and libraries."
 >
-  <PageHeader
+  <PageIntro
     title="Writing"
-    lead="Articles on Kotlin Multiplatform, Android, and the tools I build. Each one links to where it was published."
+    kicker="Notes from production"
+    lede="I write about what I build and ship: Kotlin Multiplatform in production, architecture the build can enforce, and the tools I make along the way."
   />
 
-  <section class="frame" aria-labelledby="series">
-    <SectionHeader number={1} title="Series" id="series" />
-    <IndexList label="Series" heads={{ kind: 'kind', status: 'published' }} stacked>
-      {allSeries.map((item, index) => (
-        <IndexRow
-          number={index + 1}
-          title={item.title}
-          href={`/writing/series/${item.id}`}
-          summary={`Part 1: ${item.first.title}`}
-          kind="series"
-          status=""
-          quoted="a series of published articles"
-        >
-          <span slot="status" class="range">
-            <CalendarDate date={item.first.publishedAt} /> –{' '}
-            <CalendarDate date={item.last.publishedAt} />
-          </span>
-        </IndexRow>
+  <section class="frame featured" aria-labelledby="featured">
+    <h2 id="featured" class="caps label">
+      Start here
+    </h2>
+    <div class="picks">
+      {picks.map((entry, index) => (
+        <ArticleFeature entry={entry} large={index === 0} />
       ))}
-    </IndexList>
+    </div>
   </section>
 
-  {years.map(([year, list], index) => (
-    <section class="frame section" aria-labelledby={`year-${year}`}>
-      <SectionHeader number={index + 2} title={String(year)} id={`year-${year}`} />
-      <IndexList label={`Writing from ${year}`} heads={{ kind: 'on', status: 'published' }} stacked>
-        {list.map((entry, row) => (
+  {themes.map((theme, index) => (
+    <section class="frame section" id={theme.id} aria-labelledby={`theme-${theme.id}`}>
+      <SectionHeader number={index + 1} title={theme.title} id={`theme-${theme.id}`} />
+      <IndexList label={theme.title} heads={{ kind: 'on', status: 'published' }} stacked>
+        {theme.entries.map((entry, row) => (
           <IndexRow
             number={row + 1}
             title={entry.title}
             href={entry.href}
-            summary={
-              entry.description ??
-              (entry.series ? `${entry.series.title}, part ${entry.series.part}` : '')
-            }
+            summary={entry.summary ?? entry.description ?? ''}
             kind={entry.platform ? WRITING_PLATFORM_NAMES[entry.platform] : 'here'}
             status=""
-            quoted="an article title and subtitle, as published"
+            quoted="an article title, as published"
           >
             <CalendarDate slot="status" date={entry.publishedAt} />
           </IndexRow>
@@ -78,12 +69,85 @@ const allSeries = series.map(({ id, data }) => {
       </IndexList>
     </section>
   ))}
+
+  <section class="frame section" aria-labelledby="series">
+    <SectionHeader number={themes.length + 1} title="Series" id="series" />
+    <div class="series">
+      {allSeries.map((item) => (
+        <article class="series-card">
+          <p class="caps meta">
+            {item.parts.length} parts · <CalendarDate date={item.first.publishedAt} /> –{' '}
+            <CalendarDate date={item.last.publishedAt} />
+          </p>
+          <h3>
+            <a href={`/writing/series/${item.id}`}>{item.title}</a>
+          </h3>
+          {item.description && <p class="description">{item.description}</p>}
+        </article>
+      ))}
+    </div>
+  </section>
 </Base>
 
 <style>
   @layer components {
-    .range {
-      white-space: nowrap;
+    .featured {
+      display: grid;
+      gap: var(--space-16);
+      margin-block-start: var(--space-24);
+    }
+
+    .label {
+      color: var(--ink-3);
+    }
+
+    .picks {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0 var(--grid-gutter);
+    }
+
+    @media (width >= 1024px) {
+      .picks {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .picks > :global(:first-child) {
+        grid-row: span 2;
+      }
+    }
+
+    .series {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-wide)), 1fr));
+      gap: var(--grid-gutter);
+      margin-block-start: var(--space-24);
+    }
+
+    .series-card {
+      display: grid;
+      gap: var(--space-8);
+      align-content: start;
+      padding: var(--space-24);
+      border: var(--rule-width) solid var(--rule);
+      border-radius: var(--radius-tile);
+      background-color: var(--surface);
+    }
+
+    .meta {
+      color: var(--ink-3);
+    }
+
+    .series-card h3 {
+      font-size: var(--step-2);
+    }
+
+    .series-card h3 a {
+      text-decoration: none;
+    }
+
+    .description {
+      color: var(--ink-2);
     }
   }
 </style>

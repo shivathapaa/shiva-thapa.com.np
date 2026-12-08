@@ -1,24 +1,21 @@
 ---
 /**
- * /open-source/<id>: a library's page. The facts at the top (version, release date, license,
- * requirements, where to install from) come from src/content/libraries/; the story is the
- * project's MDX body.
+ * /open-source/<id>: a library's page, in the case-study frame. The opening says why it exists;
+ * the spec sheet beside it holds the version, release date, license, requirements, and where to
+ * install from (src/content/libraries/); the cover is Fig. 1. The body opens with the install
+ * lines and the docs and source links, then the project's MDX.
  */
 import { getCollection, getEntry, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/ui/PageHeader.astro';
-import CalendarDate from '../../components/ui/CalendarDate.astro';
+import CaseStudy from '../../layouts/CaseStudy.astro';
 import Link from '../../components/ui/Link.astro';
 import Install from '../../components/mdx/Install.astro';
 import { MDX_COMPONENTS } from '../../components/mdx/components.ts';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import IndexList from '../../components/ui/IndexList.astro';
-import IndexRow from '../../components/ui/IndexRow.astro';
+import { formatAd } from '../../lib/dates.ts';
 import { CHANNEL_NAMES } from '../../lib/install.ts';
 import { sourceCodeJsonLd } from '../../lib/jsonld.ts';
-import { hasPage } from '../../lib/projects.ts';
-import { writing } from '../../lib/site-content.ts';
-import { WRITING_PLATFORM_NAMES, writingAbout } from '../../lib/writing.ts';
+import { hasPage, nextProjects } from '../../lib/projects.ts';
+import { projects, writing } from '../../lib/site-content.ts';
+import { writingAbout } from '../../lib/writing.ts';
 
 export async function getStaticPaths() {
   const entries = await getCollection('projects', ({ data }) => data.kind === 'library');
@@ -26,152 +23,80 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-if (entry.data.kind !== 'library') throw new Error(`${entry.id} is not a library`);
-const library = (await getEntry('libraries', entry.data.library))?.data;
-if (!library) throw new Error(`no src/content/libraries/${entry.data.library}.yaml`);
-const { Content } = await render(entry);
+const project = entry.data;
+if (project.kind !== 'library') throw new Error(`${entry.id} is not a library`);
+const library = (await getEntry('libraries', project.library))?.data;
+if (!library) throw new Error(`no src/content/libraries/${project.library}.yaml`);
+const { Content, headings } = await render(entry);
+const [all, written] = await Promise.all([projects(), writing()]);
 const channels = [...new Set(library.channels.map(({ type }) => CHANNEL_NAMES[type]))];
-const related = writingAbout(await writing(), entry.id);
+const related = writingAbout(written, entry.id);
+const kind = library.channels.some(({ type }) => type === 'gradle-plugin-portal')
+  ? 'Gradle plugin'
+  : 'Kotlin Multiplatform library';
+const rail = [
+  {
+    label: 'Latest',
+    value: `${library.latest.version} · ${formatAd(library.latest.releasedOn)}`,
+    data: true,
+  },
+  { label: 'License', value: library.license, data: true },
+  { label: 'Install from', value: channels },
+  ...(library.requires.length > 0 ? [{ label: 'Needs', value: library.requires, data: true }] : []),
+];
+const chapters = [
+  { id: 'install', title: 'Install' },
+  ...headings
+    .filter((heading) => heading.depth === 2)
+    .map((heading) => ({ id: heading.slug, title: heading.text })),
+];
 ---
 
-<Base
-  title={`${entry.data.title} · Open source · Shiva Thapa`}
-  description={entry.data.summary}
+<CaseStudy
+  title={project.title}
+  kicker={`${kind} · ${library.license}`}
+  outcome={project.outcome ?? project.summary}
+  description={project.description ?? project.summary}
+  rail={rail}
+  cover={project.cover}
+  glance={project.glance}
+  chapters={chapters}
+  related={related}
+  next={nextProjects(project.next, all)}
+  nextLinks={[['All my libraries', '/open-source']]}
+  trail={[]}
   jsonLd={[
     sourceCodeJsonLd({
-      name: entry.data.title,
+      name: project.title,
       path: `/open-source/${entry.id}`,
-      description: entry.data.summary,
+      description: project.summary,
       library,
     }),
   ]}
 >
-  <PageHeader title={entry.data.title} lead={entry.data.summary}>
-    <dl class="facts">
-      <div>
-        <dt>Latest</dt>
-        <dd class="mono">
-          {library.latest.version} · <CalendarDate date={library.latest.releasedOn} />
-        </dd>
-      </div>
-      <div>
-        <dt>License</dt>
-        <dd class="mono">{library.license}</dd>
-      </div>
-      <div>
-        <dt>Install from</dt>
-        <dd>{channels.join(', ')}</dd>
-      </div>
-      {library.requires.length > 0 && (
-        <div>
-          <dt>Needs</dt>
-          <dd class="mono">{library.requires.join(' · ')}</dd>
-        </div>
-      )}
-    </dl>
-  </PageHeader>
-
-  <div class="frame library">
-    <section class="install" aria-labelledby="install">
-      <h2 id="install" class="label">
-        Install
-      </h2>
-      <Install library={entry.data.library} />
-      <ul class="links" role="list">
-        {library.docs && (
-          <li>
-            <Link href={library.docs}>Documentation</Link>
-          </li>
-        )}
-        <li>
-          <Link href={library.repository}>Source on GitHub</Link>
-        </li>
-      </ul>
-    </section>
-    <div class="body prose">
-      <Content components={MDX_COMPONENTS} />
-    </div>
-    {related.length > 0 && (
-      <section aria-labelledby="writing">
-        <SectionHeader number={1} title="Writing about it" id="writing" />
-        <IndexList
-          label={`Writing about ${entry.data.title}`}
-          heads={{ kind: 'on', status: 'published' }}
-          stacked
-        >
-          {related.map((article, index) => (
-            <IndexRow
-              number={index + 1}
-              title={article.title}
-              href={article.href}
-              summary={article.description ?? ''}
-              kind={article.platform ? WRITING_PLATFORM_NAMES[article.platform] : 'here'}
-              status=""
-              quoted="an article title and subtitle, as published"
-            >
-              <CalendarDate slot="status" date={article.publishedAt} />
-            </IndexRow>
-          ))}
-        </IndexList>
-      </section>
+  <h2 id="install">Install</h2>
+  <Install library={project.library} />
+  <ul class="links" role="list">
+    {library.docs && (
+      <li>
+        <Link href={library.docs}>Documentation</Link>
+      </li>
     )}
-  </div>
-</Base>
+    <li>
+      <Link href={library.repository}>Source on GitHub</Link>
+    </li>
+  </ul>
+  <Content components={MDX_COMPONENTS} />
+</CaseStudy>
 
 <style>
   @layer components {
-    .facts {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
-      gap: var(--space-16) var(--grid-gutter);
-      padding-block-start: var(--space-16);
-      border-block-start: var(--rule-width) solid var(--rule);
-      font-size: var(--step-minus-1);
-    }
-
-    .facts dt {
-      font-variant-caps: all-small-caps;
-      letter-spacing: var(--tracking-caps);
-      color: var(--ink-3);
-    }
-
-    .library {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-48);
-    }
-
-    .install {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-16);
-      max-inline-size: var(--measure);
-    }
-
-    .label {
-      font-family: var(--font-text);
-      font-size: var(--step-minus-1);
-      font-variant-caps: all-small-caps;
-      font-weight: var(--weight-text);
-      letter-spacing: var(--tracking-caps);
-      color: var(--ink-3);
-    }
-
     .links {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-8) var(--space-24);
-    }
-
-    .links a {
-      display: inline-flex;
-      align-items: center;
-      min-block-size: var(--target-min);
-    }
-
-    /* Text keeps its measure; figures may use the frame's full width. */
-    .body > :global(:not(figure)) {
-      max-inline-size: var(--measure);
+      padding-inline-start: 0;
+      list-style: none;
     }
   }
 </style>

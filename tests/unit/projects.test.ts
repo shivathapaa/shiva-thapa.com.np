@@ -4,7 +4,6 @@ import {
   byRecency,
   hasPage,
   inOrder,
-  isFieldTechnology,
   pageOf,
   period,
   projectId,
@@ -13,7 +12,15 @@ import {
   type ProjectEntry,
 } from '../../src/lib/projects.ts';
 
-const common = { summary: 'S', platforms: [], stack: [], facts: [], draft: false };
+const common = {
+  summary: 'S',
+  platforms: [],
+  stack: [],
+  facts: [],
+  draft: false,
+  next: [],
+  glance: [],
+};
 const work: Project = {
   kind: 'work',
   title: 'GeoKrishi Farm',
@@ -113,14 +120,6 @@ describe('hasPage', () => {
 
   it('never gives an archive entry a page', () => {
     expect(hasPage(entry('android-music-player', archive, 'Notes.'))).toBe(false);
-  });
-});
-
-describe('isFieldTechnology', () => {
-  it('keeps work marked as made for the field, and nothing else', () => {
-    expect(isFieldTechnology(work)).toBe(true);
-    expect(isFieldTechnology({ ...work, fieldTechnology: false })).toBe(false);
-    expect(isFieldTechnology(library)).toBe(false);
   });
 });
 

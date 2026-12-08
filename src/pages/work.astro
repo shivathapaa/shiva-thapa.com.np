@@ -1,50 +1,240 @@
 ---
 /**
- * /work: what I built at Pathway, for the company and its clients. GeoKrishi Farm leads; the rest
- * follow newest first. A row links once its case study exists. "Field technology" narrows the list
- * to the apps made for work outside an office.
+ * /work: what I built at Pathway, for the company and its clients. GeoKrishi Farm leads as a
+ * feature; the field apps follow as a group under the figure they share; work without a page of
+ * its own (Trip Turbo) closes the list. Each tile's words come from its entry's frontmatter.
  */
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
-import IndexList from '../components/ui/IndexList.astro';
-import IndexRow from '../components/ui/IndexRow.astro';
-import { byRecency, isFieldTechnology, rowOf } from '../lib/projects.ts';
-import { projects, rowContext } from '../lib/site-content.ts';
+import Cover from '../components/ui/Cover.astro';
+import PageIntro from '../components/ui/PageIntro.astro';
+import ProjectTile from '../components/ui/ProjectTile.astro';
+import WhereNext from '../components/ui/WhereNext.astro';
+import { formatSpan } from '../lib/dates.ts';
+import { byRecency, pageOf, WORK_STATUS } from '../lib/projects.ts';
+import { projects } from '../lib/site-content.ts';
 
-const [work, context] = await Promise.all([projects('work'), rowContext()]);
-const lead = work.filter((entry) => entry.id === 'geokrishi-farm');
-const rows = [...lead, ...byRecency(work.filter((entry) => entry.id !== 'geokrishi-farm'))];
+const [work, pathway, capgemini] = await Promise.all([
+  projects('work'),
+  getEntry('roles', 'pathway'),
+  getEntry('roles', 'capgemini'),
+]);
+if (!pathway || !capgemini) throw new Error('src/content/roles/ lacks pathway or capgemini');
+const flagship = work.find((entry) => entry.id === 'geokrishi-farm');
+if (!flagship || flagship.data.kind !== 'work') throw new Error('no GeoKrishi Farm work entry');
+const field = byRecency(
+  work.filter((entry) => entry.data.kind === 'work' && entry.data.sharedPage === 'field-apps'),
+);
+const others = byRecency(
+  work.filter(
+    (entry) =>
+      entry.id !== 'geokrishi-farm' &&
+      entry.data.kind === 'work' &&
+      entry.data.sharedPage === undefined,
+  ),
+);
+const capitalized = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+const chips = (entry: (typeof work)[number]) =>
+  entry.data.kind === 'work'
+    ? [...entry.data.platforms, capitalized(WORK_STATUS[entry.data.status])]
+    : [];
 ---
 
 <Base
   title="Work · Shiva Thapa"
-  description="What Shiva Thapa has built at Pathway Technologies since 2024: apps for farmers, field teams, and travelers, on Android, iOS, and the web."
+  description="Production apps I've built at Pathway Technologies since 2024: a farming app rebuilt in Compose Multiplatform, and offline-first apps for field teams."
 >
-  <PageHeader
+  <PageIntro
     title="Work"
-    lead="What I’ve built at Pathway Technologies since 2024: apps for farmers, field teams, and travelers, several of them made to keep working without a network."
-  />
-  <div class="frame">
-    <IndexList label="Work" heads={{ kind: 'for', status: 'status' }} filter="Field technology">
-      {rows.map((entry, index) => (
-        <IndexRow
-          number={index + 1}
-          {...rowOf(entry, context)}
-          matchesFilter={isFieldTechnology(entry.data)}
-        />
-      ))}
-    </IndexList>
-    <p class="measure note">
-      These apps belong to Pathway and its clients. I describe my own part in each, and only what is
-      already public.
+    kicker="Professional work"
+    lede="Production apps for farmers, field teams, and travelers, built at Pathway Technologies since May 2024."
+  >
+    <p class="body">
+      My work there spans Android, Kotlin Multiplatform, and Compose Multiplatform; offline data
+      collection and sync; and releases to Google Play and the App Store. The apps belong to Pathway
+      and its clients. Each page describes my own part, and only what is already public.
     </p>
+    <aside slot="aside" class="roles" aria-label="Where I have worked">
+      <div class="role">
+        <p class="caps">Now</p>
+        <p class="organization">{pathway.data.organization.name}</p>
+        <p>{pathway.data.title}</p>
+        <p class="mono">{formatSpan(pathway.data.start, pathway.data.end)}</p>
+      </div>
+      <div class="role">
+        <p class="caps">Before</p>
+        <p class="organization">{capgemini.data.organization.name}</p>
+        <p>
+          {capgemini.data.title}, {capgemini.data.location}
+        </p>
+        <p class="mono">{formatSpan(capgemini.data.start, capgemini.data.end)}</p>
+      </div>
+    </aside>
+  </PageIntro>
+
+  <div class="frame stack-sections">
+    <ProjectTile
+      id="tile-geokrishi-farm"
+      size="feature"
+      level={2}
+      href={pageOf(flagship)}
+      title={flagship.data.title}
+      summary={flagship.data.summary}
+      kicker="Pathway · the case study"
+      chips={chips(flagship)}
+      cover={flagship.data.cover}
+      action="Read the case study"
+    />
+
+    <section class="group" aria-labelledby="field-apps">
+      <div class="group-intro">
+        <div>
+          <p class="caps kicker">Pathway · one page, a chapter each</p>
+          <h2 id="field-apps">
+            <a href="/work/field-apps">Field apps</a>
+          </h2>
+          <p class="lede">
+            Where the phone keeps the record: apps for people who work where the network comes and
+            goes.
+          </p>
+        </div>
+        <Cover cover="field-record" id="field-record" decorative />
+      </div>
+      <div class="tiles">
+        {field.map((entry) => (
+          <ProjectTile
+            id={`tile-${entry.id}`}
+            href={pageOf(entry)}
+            title={entry.data.title}
+            summary={entry.data.summary}
+            kicker="Field app · Pathway"
+            chips={chips(entry)}
+          />
+        ))}
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="also">
+      <h2 id="also" class="caps also-heading">
+        Also at Pathway
+      </h2>
+      <div class="tiles">
+        {others.map((entry) => (
+          <ProjectTile
+            id={`tile-${entry.id}`}
+            size="compact"
+            href={pageOf(entry)}
+            title={entry.data.title}
+            summary={entry.data.summary}
+            kicker="Pathway"
+            chips={chips(entry)}
+          />
+        ))}
+      </div>
+      <p class="note">
+        GeoKrishi Global and the Input Market SDK are covered on{' '}
+        <a href="/work/geokrishi-farm">the GeoKrishi Farm page</a>.
+      </p>
+    </section>
   </div>
+
+  <WhereNext
+    items={[]}
+    links={[
+      ['Read the GeoKrishi Farm case study', '/work/geokrishi-farm'],
+      ['See my products', '/products'],
+      ['Read my CV', '/cv'],
+    ]}
+  />
 </Base>
 
 <style>
   @layer components {
+    .body {
+      max-inline-size: var(--measure);
+      color: var(--ink-2);
+    }
+
+    .roles {
+      display: grid;
+      gap: var(--space-24);
+      padding: var(--space-24);
+      border: var(--rule-width) solid var(--rule);
+      border-radius: var(--radius-tile);
+      background-color: var(--surface);
+      font-size: var(--step-minus-1);
+      line-height: var(--leading-interface);
+    }
+
+    .role {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .role .caps {
+      color: var(--ink-3);
+    }
+
+    .organization {
+      font-weight: var(--weight-strong);
+    }
+
+    .stack-sections {
+      display: grid;
+      gap: var(--space-64);
+    }
+
+    .group {
+      display: grid;
+      gap: var(--space-24);
+    }
+
+    .group-intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24) var(--grid-gutter);
+      align-items: center;
+      padding-block-start: var(--space-24);
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+    }
+
+    .kicker,
+    .also-heading {
+      color: var(--ink-3);
+    }
+
+    .group-intro h2 {
+      margin-block: var(--space-8);
+      font-size: var(--step-4);
+    }
+
+    .group-intro h2 a {
+      text-decoration: none;
+    }
+
+    .lede {
+      max-inline-size: var(--measure);
+      color: var(--ink-2);
+    }
+
+    @media (width >= 1024px) {
+      .group-intro {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--grid-gutter);
+    }
+
+    .also-heading {
+      padding-block-start: var(--space-24);
+      border-block-start: var(--rule-width-strong) solid var(--ink);
+    }
+
     .note {
-      margin-block-start: var(--space-24);
       color: var(--ink-2);
       font-size: var(--step-minus-1);
     }

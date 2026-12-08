@@ -11,7 +11,7 @@ describe('isCurrent', () => {
     ['/work', '/workshop', false],
     ['/contact', '/', false],
   ])('%s is current at %s: %s', (href, pathname, expected) => {
-    expect(isCurrent({ href, label: href }, pathname)).toBe(expected);
+    expect(isCurrent({ href, label: href, description: href }, pathname)).toBe(expected);
   });
 
   it('counts the Nadira pages as Products', () => {

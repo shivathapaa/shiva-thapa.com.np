@@ -3,9 +3,12 @@ kind: product
 product: nadira
 title: Nadira
 summary: A music player for the music you own, on Android, iPhone, iPad, Mac, Windows, and Linux.
+outcome: A music player for the music you own. It plays the files on your phone, tablet, or computer, with no account, no streaming, and no server of its own.
+description: Nadira plays the music files you own, offline, on Android, iPhone, iPad, Mac, Windows, and Linux. No account, no streaming, and no server of its own.
 start: 2026-04
 platforms: [Android, Wear OS, Android Auto, iPhone, iPad, Mac, Windows, Linux]
 stack: [Kotlin Multiplatform, Compose Multiplatform, Swift]
+next: [tallyo, aalekh]
 facts:
   - nadira-commits
   - nadira-gradle-modules
@@ -16,18 +19,47 @@ facts:
 
 {/* Features come from Nadira's store listings, whose copy is checked against its code; the
     Windows and Linux line from its desktop notes. No prices: what the paid tier costs, and on
-    which platforms, is the store's to say. */}
+    which platforms, is the store's to say. The images are Nadira's own store art, chosen so no
+    headline on them says more than this page does. */}
 
 Nadira plays the music you already own: the files on your phone, tablet, or computer, with no
 internet needed. It isn’t a streaming service. There is no catalog to subscribe to and no account
 to create, and your library, playlists, and listening history stay on your device.
 
-## Where it plays
+<Gallery
+  label="Nadira on a phone, a watch, a tablet, and a Mac"
+  items={[
+    {
+      file: 'nadira/android-albums.webp',
+      alt: 'Nadira on two Android phones, its album grid in a light and a dark theme, under the headline “Every album. Day or night.”',
+      caption: 'Android phone',
+    },
+    {
+      file: 'nadira/wear-now-playing.webp',
+      alt: 'Nadira on a round Wear OS watch, playing “Neon Wake” by Northbound Static, with play, skip, favorite, and queue buttons.',
+      caption: 'Wear OS, a remote',
+    },
+    {
+      file: 'nadira/ipad-big-art.webp',
+      alt: 'Nadira on an iPad, an album cover at full size with Up Next beside it, under the headline “Big screen. Big art.”',
+      caption: 'iPad',
+      wide: true,
+    },
+    {
+      file: 'nadira/mac-folders.webp',
+      alt: 'Nadira on a MacBook, choosing the music folders to scan, under the headline “Your folders. No copies.” and the line “Pick the folders once. Nadira plays the files where they live.”',
+      caption: 'Mac',
+      wide: true,
+    },
+  ]}
+/>
+
+## Where you can use it
 
 - **Android** phones, tablets, and foldables, with Android Auto in the car, Google Cast to TVs and
   speakers on your network, and widgets on the home screen.
-- **Wear OS:** control playback, see what’s next, browse your library, and search by voice from
-  your watch.
+- **Wear OS:** a remote for Nadira on your phone: control playback, see what’s next, browse your
+  library, and search by voice from your watch.
 - **iPhone and iPad:** add music from the Files app, iCloud Drive, or your computer, and play it
   through AirPlay, from the Lock Screen, or in Control Center.
 - **Mac** with Apple silicon: choose the folders where your music lives, and Nadira plays the files
@@ -68,10 +100,8 @@ you choose to watch it, on the screen where you can support the app. The
 
 ## How it’s built
 
-Nadira is one Kotlin Multiplatform codebase, with its screens in Compose Multiplatform and a little
-Swift where Apple’s platforms need it. I have written all of it, in <Metric fact="nadira-commits" /> commits since April 2026. Its <Metric fact="nadira-gradle-modules" /> Gradle modules are held in
-place by <Metric fact="nadira-architecture-guards" /> guard tasks that fail the build when the
-architecture drifts.
+Nadira is one Kotlin Multiplatform codebase that I write alone, with its screens in Compose
+Multiplatform and a little Swift where Apple’s platforms need it. Its <Metric fact="nadira-gradle-modules" /> Gradle modules are held in place by <Metric fact="nadira-architecture-guards" /> guard tasks that fail the build when the architecture drifts.
 
 [How Nadira is built →](/nadira/architecture)
 

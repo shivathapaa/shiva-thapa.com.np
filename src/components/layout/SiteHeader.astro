@@ -1,7 +1,9 @@
 ---
 /**
- * The masthead: wordmark, sections, Contact and the calendar and theme switches from 1024 px;
- * the wordmark and the Menu button below that. It never sticks.
+ * The masthead: wordmark, sections and Contact, then a Display button that opens the theme and
+ * calendar switches in a popover, from 1024 px; the wordmark and the Menu button below that. It
+ * never sticks. The Display button is hidden without JavaScript, like the switches it holds; the
+ * system theme and AD dates apply then.
  */
 import MobileMenu from './MobileMenu.astro';
 import DateSwitch from './DateSwitch.astro';
@@ -34,9 +36,19 @@ const { pathname } = Astro.url;
     >
       {CONTACT.label}
     </a>
-    <div class="preferences">
-      <DateSwitch />
+    <button
+      type="button"
+      class="display-open"
+      popovertarget="display-settings"
+      aria-haspopup="true"
+      data-requires-js
+    >
+      Display
+    </button>
+    <div id="display-settings" class="display-panel" popover>
+      <p class="caps display-title">Display</p>
       <ThemeSwitch />
+      <DateSwitch />
     </div>
     <MobileMenu pathname={pathname} />
   </div>
@@ -58,7 +70,9 @@ const { pathname } = Astro.url;
     .wordmark {
       margin-inline-end: auto;
       font-family: var(--font-display);
-      font-size: var(--step-1);
+      font-size: var(--step-0);
+      font-weight: var(--weight-display);
+      letter-spacing: var(--tracking-display);
       line-height: var(--leading-display);
       text-decoration: none;
     }
@@ -68,43 +82,112 @@ const { pathname } = Astro.url;
       gap: var(--space-24);
     }
 
-    .sections a,
-    .contact {
+    .sections a {
       display: inline-flex;
       align-items: center;
-      min-block-size: var(--target-min);
+      min-block-size: var(--target-touch);
       border-block: var(--rule-width-strong) solid transparent;
       font-size: var(--step-minus-1);
       text-decoration: none;
     }
 
-    .sections a[aria-current='page'],
-    .contact[aria-current='page'] {
+    .sections a[aria-current='page'] {
       border-block-end-color: var(--accent);
     }
 
+    .contact,
+    .display-open {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+      padding: var(--space-4) var(--space-12);
+      border: var(--rule-width) solid var(--ink);
+      border-radius: var(--radius-chip);
+      background-color: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: var(--step-minus-1);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .contact {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .contact[aria-current='page'] {
+      outline: var(--rule-width-strong) solid var(--accent);
+      outline-offset: var(--focus-offset);
+    }
+
+    .display-open {
+      border-color: var(--rule-strong);
+    }
+
     @media (hover: hover) {
-      .sections a:hover,
-      .contact:hover {
-        text-decoration: underline;
+      .sections a:hover {
+        color: var(--accent);
       }
+
+      .contact:hover {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+
+      .display-open:hover {
+        border-color: var(--ink);
+      }
+    }
+
+    /* The panel sits under the header's right edge; it lives in the top layer, so it is placed
+       against the viewport. */
+    .display-panel {
+      position: fixed;
+      inset: calc(var(--space-64) + var(--space-8)) var(--grid-margin) auto auto;
+      display: none;
+      gap: var(--space-12);
+      margin: 0;
+      padding: var(--space-16);
+      border: var(--rule-width) solid var(--rule-strong);
+      border-radius: var(--radius-tile);
+      background-color: var(--surface);
+      box-shadow: var(--shadow-overlay);
+      color: var(--ink);
+    }
+
+    .display-panel:popover-open {
+      display: grid;
+    }
+
+    .display-title {
+      color: var(--ink-3);
     }
 
     .sections,
     .contact,
-    .preferences {
+    .display-open {
       display: none;
     }
 
     @media (width >= 1024px) {
-      .sections,
-      .contact {
+      .sections {
         display: block;
       }
 
-      .preferences {
-        display: flex;
-        gap: var(--space-12);
+      .contact {
+        display: inline-flex;
+      }
+
+      :root[data-js] .display-open {
+        display: inline-flex;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .contact {
+        border-color: ButtonText;
       }
     }
   }

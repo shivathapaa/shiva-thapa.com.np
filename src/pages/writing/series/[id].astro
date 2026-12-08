@@ -4,7 +4,7 @@
  * order holds whatever the publication dates).
  */
 import Base from '../../../layouts/Base.astro';
-import PageHeader from '../../../components/ui/PageHeader.astro';
+import PageIntro from '../../../components/ui/PageIntro.astro';
 import IndexList from '../../../components/ui/IndexList.astro';
 import IndexRow from '../../../components/ui/IndexRow.astro';
 import CalendarDate from '../../../components/ui/CalendarDate.astro';
@@ -14,23 +14,36 @@ import { writing } from '../../../lib/site-content.ts';
 
 export async function getStaticPaths() {
   const series = await getCollection('series');
-  return series.map(({ id, data }) => ({ params: { id }, props: { title: data.title } }));
+  return series.map(({ id, data }) => ({
+    params: { id },
+    props: { title: data.title, description: data.description },
+  }));
 }
 
 interface Props {
   title: string;
+  description?: string | undefined;
 }
 
-const { title } = Astro.props;
+const { title, description } = Astro.props;
 const { id } = Astro.params;
 const parts = seriesParts(await writing(), id);
+// The work a series is about, where it has a page of its own.
+const about = parts.flatMap((entry) => entry.projects)[0];
+const caseStudy = about === 'geokrishi-farm' ? '/work/geokrishi-farm' : undefined;
 ---
 
 <Base
   title={`${title} · Writing · Shiva Thapa`}
-  description={`The ${title} series by Shiva Thapa, in reading order.`}
+  description={description ?? `The ${title} series by Shiva Thapa, in reading order.`}
 >
-  <PageHeader title={title} lead="A series of articles, in reading order." />
+  <PageIntro title={title} kicker="A series, in reading order" lede={description}>
+    {caseStudy && (
+      <p>
+        <a href={caseStudy}>The case study behind it →</a>
+      </p>
+    )}
+  </PageIntro>
   <div class="frame">
     <IndexList label={`${title}, in order`} heads={{ kind: 'on', status: 'published' }} stacked>
       {parts.map((entry) => (
@@ -48,7 +61,7 @@ const parts = seriesParts(await writing(), id);
       ))}
     </IndexList>
     <p class="back">
-      <a href="/writing">All writing →</a>
+      <a href="/writing">← All writing</a>
     </p>
   </div>
 </Base>

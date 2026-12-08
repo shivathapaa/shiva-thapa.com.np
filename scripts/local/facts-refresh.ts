@@ -59,22 +59,6 @@ export const RECIPES: Readonly<Record<string, Recipe>> = {
   },
   'tallyo-gradle-modules': { repository: 'tallyo', measure: { kind: 'gradle-modules' } },
   'tallyo-tests': { repository: 'tallyo', measure: KOTLIN_TEST_FUNCTIONS },
-  'geokrishi-farm-7-commits-by-owner': {
-    repository: 'geokrishi-farm-7',
-    measure: { kind: 'commits', refs: 'all-refs', byOwner: true },
-  },
-  'geokrishi-farm-7-commits': {
-    repository: 'geokrishi-farm-7',
-    measure: { kind: 'commits', refs: 'all-refs', byOwner: false },
-  },
-  'geokrishi-global-commits-by-owner': {
-    repository: 'geokrishi-global',
-    measure: { kind: 'commits', refs: 'all-refs', byOwner: true },
-  },
-  'geokrishi-global-commits': {
-    repository: 'geokrishi-global',
-    measure: { kind: 'commits', refs: 'all-refs', byOwner: false },
-  },
 };
 
 /** The git arguments that count commits. Several --author patterns match any of them. */

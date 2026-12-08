@@ -2,5 +2,7 @@
 # give their part number.
 production-compose-multiplatform:
   title: Production Compose Multiplatform
+  description: 'How GeoKrishi Farm became one Compose Multiplatform app: its architecture, the parts that stay native, and shipping the rewrite as an ordinary update.'
 kmp-networking-in-production:
   title: KMP Networking in Production
+  description: 'A Ktor setup for Kotlin Multiplatform that holds up in production: configuration, typed errors, UI state, pagination, and WebSockets.'

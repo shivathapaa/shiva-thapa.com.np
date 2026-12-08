@@ -1,35 +1,99 @@
 ---
 /**
- * The footer: the index of sections, profiles, where and when, and the colophon line. Profiles
- * come from src/content/links.yaml (`footer: n`, in that order) and carry rel="me": every
- * entry there is my own page, and only those may (externalLinks).
+ * The footer: a map of the whole site (every section and every page with a story of its own),
+ * profiles and feeds, where and when, the name plate, and the colophon line. Project pages come
+ * from the content, so a new case study appears here by itself. Profiles come from
+ * src/content/links.yaml (`footer: n`, in that order) and carry rel="me": every entry there is
+ * my own page, and only those may (externalLinks).
  */
 import { getCollection } from 'astro:content';
 import { CONTACT, SECTIONS } from './navigation.ts';
 import Link from '../ui/Link.astro';
+import NamePlate from '../ui/NamePlate.astro';
 import { BUILD_COMMIT, BUILD_YEAR } from '../../lib/build-info.ts';
+import { byRecency, pageOf } from '../../lib/projects.ts';
+import { projects } from '../../lib/site-content.ts';
 
-const profiles = (await getCollection('links'))
-  .filter((entry) => entry.data.footer !== undefined)
-  .sort((a, b) => (a.data.footer ?? 0) - (b.data.footer ?? 0));
+const [profiles, all] = await Promise.all([
+  getCollection('links').then((links) =>
+    links
+      .filter((entry) => entry.data.footer !== undefined)
+      .sort((a, b) => (a.data.footer ?? 0) - (b.data.footer ?? 0)),
+  ),
+  projects(),
+]);
+
+/** Each project with a page (or a section of a shared page), newest first, as a link. */
+function pages(kind: 'work' | 'product' | 'library') {
+  const seen = new Set<string>();
+  return byRecency(all.filter((entry) => entry.data.kind === kind)).flatMap((entry) => {
+    const href = pageOf(entry);
+    if (!href) return [];
+    // Shared pages (the field apps) are one link, named for the page, not each section.
+    const page = href.split('#')[0] ?? href;
+    if (seen.has(page)) return [];
+    seen.add(page);
+    return [{ href: page, label: page === href ? entry.data.title : 'Field apps' }];
+  });
+}
+
+const [work, products, openSource, writing, about] = SECTIONS;
+const map = [
+  { section: work, pages: pages('work') },
+  {
+    section: products,
+    pages: [
+      ...pages('product').flatMap((page) =>
+        page.href === '/nadira'
+          ? [page, { href: '/nadira/architecture', label: 'How Nadira is built' }]
+          : [page],
+      ),
+    ],
+  },
+  { section: openSource, pages: pages('library') },
+];
+const more = [
+  writing,
+  about,
+  CONTACT,
+  { href: '/cv', label: 'CV' },
+  { href: '/archive', label: 'Archive' },
+  { href: '/colophon', label: 'Colophon' },
+];
 ---
 
 <footer class="site-footer">
   <div class="frame columns">
-    <nav aria-labelledby="footer-index">
-      <h2 id="footer-index" class="label">
-        Index
-      </h2>
+    {map.map(({ section, pages: links }) =>
+      section ? (
+        <nav aria-label={section.label}>
+          <h2 class="caps label">
+            <a href={section.href}>{section.label}</a>
+          </h2>
+          <ul role="list">
+            {links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null,
+    )}
+    <nav aria-label="More">
+      <h2 class="caps label">More</h2>
       <ul role="list">
-        {[...SECTIONS, CONTACT].map((item) => (
-          <li>
-            <a href={item.href}>{item.label}</a>
-          </li>
-        ))}
+        {more.map((item) =>
+          item ? (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ) : null,
+        )}
       </ul>
     </nav>
     <div>
-      <h2 class="label">Elsewhere</h2>
+      <h2 class="caps label">Elsewhere</h2>
       <ul role="list">
         {profiles.map(({ data }) => (
           <li>
@@ -38,13 +102,19 @@ const profiles = (await getCollection('links'))
             </Link>
           </li>
         ))}
+        <li>
+          <a href="/feed.xml">RSS feed</a>
+        </li>
       </ul>
     </div>
-    <div>
-      <h2 class="label">Based in</h2>
-      <p>Kathmandu, Nepal</p>
-      <p class="mono">UTC+05:45</p>
+  </div>
+  <div class="frame signature">
+    <div class="plate">
+      <NamePlate still />
     </div>
+    <p>
+      Kathmandu, Nepal <span class="mono">UTC+05:45</span>
+    </p>
   </div>
   <div class="frame colophon">
     <p>© {BUILD_YEAR} Shiva Thapa. Writing and images: all rights reserved. Code: MIT.</p>
@@ -64,17 +134,12 @@ const profiles = (await getCollection('links'))
 
     .columns {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-narrow)), 1fr));
       gap: var(--space-32) var(--grid-gutter);
     }
 
     .label {
       margin-block-end: var(--space-12);
-      font-family: var(--font-text);
-      font-size: var(--step-minus-1);
-      font-variant-caps: all-small-caps;
-      font-weight: var(--weight-text);
-      letter-spacing: var(--tracking-caps);
       color: var(--ink-3);
     }
 
@@ -88,12 +153,32 @@ const profiles = (await getCollection('links'))
       min-block-size: var(--target-min);
     }
 
+    .label a {
+      color: inherit;
+      text-decoration-color: var(--rule-strong);
+    }
+
+    .signature {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-16) var(--space-24);
+      margin-block-start: var(--space-48);
+      color: var(--ink-2);
+    }
+
+    .plate {
+      inline-size: min(100%, var(--column-min));
+      color: var(--ink);
+    }
+
     .colophon {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: var(--space-8) var(--space-24);
-      margin-block-start: var(--space-48);
+      margin-block-start: var(--space-24);
       padding-block-start: var(--space-16);
       border-block-start: var(--rule-width) solid var(--rule);
       color: var(--ink-2);

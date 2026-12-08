@@ -110,25 +110,25 @@ async function withoutScrollHelper(options) {
 }
 
 export const lightTheme = theme('light', {
-  background: '#ece9e2',
-  foreground: '#191816',
-  comment: '#67625a',
+  background: '#e8eae6',
+  foreground: '#0f1114',
+  comment: '#5a6067',
   keyword: '#1f4e8c',
   string: '#23633f',
   number: '#8a4500',
   type: '#6a2e91',
-  punctuation: '#45423c',
+  punctuation: '#3b4046',
 });
 
 export const darkTheme = theme('dark', {
-  background: '#1d1c19',
-  foreground: '#edeae3',
-  comment: '#948f85',
+  background: '#1d2126',
+  foreground: '#eceeea',
+  comment: '#8f959b',
   keyword: '#8db4f0',
   string: '#8ccb9c',
   number: '#e6a867',
   type: '#c9a3ee',
-  punctuation: '#bdb8ad',
+  punctuation: '#b8bdc2',
 });
 
 export default defineEcConfig({

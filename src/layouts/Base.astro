@@ -1,9 +1,10 @@
 ---
 /**
  * The page frame: <head>, skip link, masthead, main and footer. The boot script comes first in
- * <head> so the theme applies before first paint; three font files are preloaded (Literata Text
- * 400, Literata Display 500, JetBrains Mono 400); italic, 600, the extended-Latin files and Anek
- * Latin load only when a page uses them.
+ * <head> so the theme applies before first paint; three font files are preloaded (Archivo 400,
+ * Archivo Expanded 700, JetBrains Mono 400); italic, 600 and the extended-Latin file load only
+ * when a page uses them. Anek Latin, Nadira's display face, is declared only on a page that opens
+ * Nadira's room.
  *
  * The page body is rendered first, then its notes are numbered in reading order and the facts it
  * cites are listed in <Evidence> after it (src/lib/notes.ts says why numbering waits).
@@ -16,6 +17,7 @@ import { Font } from 'astro:assets';
 import BootScript from '../components/layout/BootScript.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
 import Evidence from '../components/mdx/Evidence.astro';
 import { breadcrumbJsonLd, serializeJsonLd } from '../lib/jsonld.ts';
 import { numberNotes } from '../lib/notes.ts';
@@ -43,10 +45,10 @@ const route = routeOf(Astro.url.pathname);
 const heading = headingOf(body.html);
 if (!noindex && heading === '') throw new Error(`${route} has no <h1> to name it by`);
 const canonical = absoluteUrl(route);
-const structured =
-  noindex || route === '/'
-    ? jsonLd
-    : [...jsonLd, breadcrumbJsonLd(breadcrumbTrail(route, heading, trail))];
+const crumbs = breadcrumbTrail(route, heading, trail);
+const structured = noindex || route === '/' ? jsonLd : [...jsonLd, breadcrumbJsonLd(crumbs)];
+// On screen, the pages between Home and this one: none for a section's own page.
+const above = noindex ? [] : crumbs.slice(1, -1);
 ---
 
 <!doctype html>
@@ -87,14 +89,13 @@ const structured =
     <link rel="alternate" type="application/atom+xml" title="Shiva Thapa" href="/atom.xml" />
     <link rel="alternate" type="application/feed+json" title="Shiva Thapa" href="/feed.json" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141311" />
-    <Font cssVariable="--font-literata" preload={[{ weight: 400, style: 'normal' }]} />
-    <Font cssVariable="--font-literata-display" preload />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1013" />
+    <Font cssVariable="--font-archivo" preload={[{ weight: 400, style: 'normal' }]} />
+    <Font cssVariable="--font-archivo-expanded" preload />
     <Font cssVariable="--font-jetbrains-mono" preload />
-    <Font cssVariable="--font-literata-ext" />
-    <Font cssVariable="--font-literata-display-ext" />
-    <Font cssVariable="--font-anek-latin" />
+    <Font cssVariable="--font-archivo-ext" />
+    {room === 'nadira' && <Font cssVariable="--font-anek-latin" />}
     {structured.map((data) => (
       <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />
     ))}
@@ -106,6 +107,7 @@ const structured =
     </a>
     <SiteHeader />
     <main id="main" data-room={room}>
+      {above.length > 0 && <Breadcrumbs crumbs={above} current={heading} />}
       <Fragment set:html={body.html} />
       {body.cited.length > 0 && <Evidence cited={body.cited} />}
     </main>

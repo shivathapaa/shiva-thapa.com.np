@@ -1,61 +1,49 @@
 ---
 /**
- * Home: the motto, who I am and what I am open to, the proof (every number a fact), then one
- * section for each part of the site.
+ * Home: who I am and what I build, in one statement and the figure that explains it; three
+ * labelled proofs (every number a fact); four ways in; then a section for each part of the site:
+ * production work, Nadira and Tallyo in their rooms, open source, writing, and contact.
  */
 import Base from '../layouts/Base.astro';
-import NamePlate from '../components/ui/NamePlate.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
-import IndexList from '../components/ui/IndexList.astro';
-import IndexRow from '../components/ui/IndexRow.astro';
-import CalendarDate from '../components/ui/CalendarDate.astro';
+import ArticleFeature from '../components/ui/ArticleFeature.astro';
+import CopyButton from '../components/ui/CopyButton.astro';
+import HappyPath from '../components/ui/HappyPath.astro';
 import Link from '../components/ui/Link.astro';
+import NadiraBand from '../components/ui/NadiraBand.astro';
+import ProjectTile from '../components/ui/ProjectTile.astro';
+import ProofItem from '../components/ui/ProofItem.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import TallyoBand from '../components/ui/TallyoBand.astro';
 import Metric from '../components/mdx/Metric.astro';
-import StoreLinks from '../components/mdx/StoreLinks.astro';
 import { getCollection, getEntry } from 'astro:content';
 import { publishedOn } from '../lib/install.ts';
 import { personJsonLd, websiteJsonLd } from '../lib/jsonld.ts';
-import { inOrder, pageOf, rowOf } from '../lib/projects.ts';
-import { person as loadPerson, projects, rowContext, writing } from '../lib/site-content.ts';
-import { WRITING_PLATFORM_NAMES } from '../lib/writing.ts';
+import { person as loadPerson, rowContext, writing } from '../lib/site-content.ts';
+import { featured } from '../lib/writing.ts';
 
-const [person, context, allProjects, entries, links] = await Promise.all([
+const [person, context, entries, links] = await Promise.all([
   loadPerson(),
   rowContext(),
-  projects(),
   writing(),
   getCollection('links'),
 ]);
+const [github, linkedin, medium, devto] = await Promise.all(
+  ['github', 'linkedin', 'medium', 'devto'].map((id) => getEntry('links', id)),
+);
+if (!github || !linkedin || !medium || !devto)
+  throw new Error('src/content/links.yaml lacks a profile');
 
-const selected = inOrder(allProjects, ['nadira', 'geokrishi-farm', 'tallyo', 'aalekh']);
-const libraries = inOrder(allProjects, [
-  'aalekh',
-  'kmp-logger',
-  'nepali-date-picker',
-  'kmp-ads',
-  'nepali-calendar-utils',
-]);
-const latest = entries.slice(0, 6);
-
-const [nadiraEntry] = inOrder(allProjects, ['nadira']);
-const nadiraPage = nadiraEntry && pageOf(nadiraEntry);
-const nadira = context.products.get('nadira');
-if (!nadira) throw new Error('no src/content/products/nadira.yaml');
-const [github, linkedin] = await Promise.all([
-  getEntry('links', 'github'),
-  getEntry('links', 'linkedin'),
-]);
-if (!github || !linkedin) throw new Error('src/content/links.yaml lacks github or linkedin');
-
+const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}`;
 const registries = new Intl.ListFormat('en-US', { type: 'conjunction' }).format(
   publishedOn([...context.libraries.values()]),
 );
-const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}`;
+const version = (id: string) => context.libraries.get(id)?.latest.version ?? '';
+const reading = featured(entries).slice(0, 3);
 ---
 
 <Base
   title="Shiva Thapa: Android & Kotlin Multiplatform Engineer"
-  description="Android and Kotlin Multiplatform engineer in Kathmandu, building apps for farmers and field teams, his own apps, and open-source Kotlin libraries."
+  description="Android and Kotlin Multiplatform engineer in Kathmandu. I build production apps for agriculture and field work, my own products, and open-source Kotlin tools."
   jsonLd={[
     websiteJsonLd(person),
     personJsonLd(
@@ -64,133 +52,216 @@ const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}
     ),
   ]}
 >
-  <section class="hero frame" aria-labelledby="hero-title">
-    <h1 id="hero-title" class="statement">
-      If I solve a problem twice, it becomes a library.
-    </h1>
-    <div class="introduction">
+  <section class="frame hero" aria-labelledby="hero-title">
+    <div class="statement-block">
+      <p class="caps kicker">Android &amp; Kotlin Multiplatform engineer · Kathmandu, Nepal</p>
+      <h1 id="hero-title" class="statement">
+        I build software that works beyond the happy path.
+      </h1>
+    </div>
+    <div class="hero-words">
       <p class="lead">
-        I’m Shiva Thapa, an Android and Kotlin Multiplatform engineer in Kathmandu. I build
-        production apps for farmers and field teams, apps of my own, and the Kotlin libraries I
-        needed along the way.
+        I’m Shiva Thapa, a software engineer from Nepal working across Kotlin, Android, and Kotlin
+        Multiplatform. I build production apps, products of my own, and tools for other developers,
+        with a focus on cross-platform architecture, offline-first systems, and software that holds
+        up in the real world.
       </p>
-      <p>
-        <a href={nadiraPage ?? '#nadira'}>Nadira, my music player for the music you own</a>
+      <ul class="now" role="list">
+        <li>
+          <span class="caps">At Pathway</span> Production apps for farmers and field teams.
+        </li>
+        <li>
+          <span class="caps">On my own</span> Nadira and the Tallyo apps.
+        </li>
+        <li>
+          <span class="caps">In the open</span> Libraries for Kotlin, Gradle, and Bikram Sambat
+          dates.
+        </li>
+      </ul>
+      <p class="actions">
+        <a class="button primary" href="/work">
+          See my work
+        </a>
+        <a class="button" href="/contact">
+          Get in touch
+        </a>
+        <a class="quiet" href="/cv">
+          Read my CV →
+        </a>
       </p>
       <p class="seeking">Open to {seeking}</p>
     </div>
-    <figure class="plate">
-      <NamePlate />
-      <figcaption class="mono">Plate 0 · my name, in Devanagari</figcaption>
+    <figure class="hero-figure">
+      <div class="plate-ground" data-hero>
+        <HappyPath id="happy-path" />
+      </div>
+      <figcaption class="caps">Fig. 0 · Saved on the phone first, synced when it can be</figcaption>
     </figure>
   </section>
 
   <section class="frame proof" aria-labelledby="proof-title">
     <h2 id="proof-title" class="visually-hidden">
-      In numbers
+      What I can show for it
+    </h2>
+    <ProofItem fact="geokrishi-farm-google-play-downloads" href="/work/geokrishi-farm">
+      downloads on Google Play for GeoKrishi Farm, the farming app whose Compose Multiplatform
+      rebuild I led
+    </ProofItem>
+    <ProofItem fact="geokrishi-farm-7-shared-percent" href="/work/geokrishi-farm">
+      of GeoKrishi Farm’s code is shared Kotlin, used by Android and iOS alike; the version before,
+      shared <Metric fact="geokrishi-farm-6-shared-lines" note={false} /> lines
+    </ProofItem>
+    <ProofItem fact="tallyo-apps-on-google-play" href="/products/tallyo">
+      apps on Google Play from one Kotlin Multiplatform codebase of{' '}
+      <Metric fact="tallyo-gradle-modules" note={false} /> Gradle modules
+    </ProofItem>
+  </section>
+
+  <nav class="frame ways" aria-labelledby="ways-title">
+    <h2 id="ways-title" class="caps">
+      Four ways in
     </h2>
     <ul role="list">
       <li>
-        I led the Compose Multiplatform rebuild of GeoKrishi Farm, an agriculture app with
-        <Metric fact="geokrishi-farm-google-play-downloads" /> downloads on Google Play.
+        <span class="question">Hiring for Kotlin or Android?</span>
+        <span>
+          Start with <a href="/work/geokrishi-farm">the GeoKrishi Farm rebuild</a>, then
+          <a href="/cv">my CV</a>.
+        </span>
       </li>
       <li>
-        Tallyo: <Metric fact="tallyo-apps-on-google-play" /> apps on Google Play from one codebase
-        of
-        <Metric fact="tallyo-gradle-modules" /> Gradle modules.
+        <span class="question">Curious about my products?</span>
+        <span>
+          Meet <a href="/nadira">Nadira</a> and <a href="/products/tallyo">the Tallyo apps</a>.
+        </span>
       </li>
       <li>
-        Nadira: <Metric fact="nadira-commits" /> commits, every one of them mine, across
-        <Metric fact="nadira-gradle-modules" /> Gradle modules.
+        <span class="question">Using my libraries?</span>
+        <span>
+          Versions, docs, and registries are on <a href="/open-source">Open Source</a>.
+        </span>
       </li>
       <li>
-        Aalekh, my architecture plugin for Gradle, has <Metric fact="aalekh-github-stars" /> stars
-        on GitHub.
+        <span class="question">Building for farms or field teams?</span>
+        <span>
+          See <a href="/work/field-apps">the field apps</a>, built offline-first.
+        </span>
       </li>
     </ul>
-  </section>
+  </nav>
 
-  <section class="frame section" aria-labelledby="selected-work">
-    <SectionHeader number={1} title="Selected work" id="selected-work">
-      <span class="cluster">
-        <a href="/work">All work →</a>
-        <a href="/products">All products →</a>
-      </span>
+  <section class="frame section" aria-labelledby="work">
+    <SectionHeader number={1} title="Production work" id="work">
+      <a href="/work">All work →</a>
     </SectionHeader>
-    <IndexList label="Selected work" heads={{ kind: 'kind', status: 'status' }}>
-      {selected.map((entry, index) => (
-        <IndexRow number={index + 1} {...rowOf(entry, context)} />
-      ))}
-    </IndexList>
+    <p class="section-lede">
+      Apps for farmers, field teams, and travelers, built at Pathway Technologies since May 2024.
+      The apps belong to Pathway and its clients; I describe my part.
+    </p>
+    <div class="work-grid">
+      <ProjectTile
+        id="tile-geokrishi-farm"
+        size="feature"
+        href="/work/geokrishi-farm"
+        title="GeoKrishi Farm"
+        summary="I led its rebuild in Compose Multiplatform: one shared Kotlin codebase for Android and iOS, with native code only where the platforms need it."
+        kicker="Professional work · Pathway"
+        chips={['Android', 'iOS', 'Live']}
+        cover="geokrishi-split"
+        action="Read the case study"
+      />
+      <ProjectTile
+        id="tile-field-apps"
+        href="/work/field-apps"
+        title="Field apps"
+        summary="Offline-first apps where the phone keeps the record: a household survey, an organic-certification pilot, and a produce market."
+        kicker="Professional work · Pathway"
+        chips={['Android', 'Web']}
+        cover="field-record"
+        action="See the field apps"
+      />
+    </div>
+    <p class="also">
+      <span class="caps">Also</span> Trip Turbo: I built the international flights feature and
+      analytics for a travel-booking app.
+    </p>
   </section>
 
-  <section class="section nadira" data-room="nadira" aria-labelledby="nadira">
-    <div class="frame nadira-body">
-      <SectionHeader number={2} title="Nadira" id="nadira">
-        {nadiraPage && <a href={nadiraPage}>About Nadira →</a>}
-      </SectionHeader>
-      <p class="stance">A music player for the music you own.</p>
-      <p class="measure">
-        Nadira plays the music files on your devices, offline: gapless playback, synced lyrics, tag
-        editing, and an equalizer, with Google Cast and AirPlay when you want a bigger speaker.
-      </p>
-      <StoreLinks availability={nadira.availability} label="Where to get Nadira" />
-      {nadiraPage && (
-        <p>
-          <a href="/nadira/architecture">How it’s built →</a>
-        </p>
-      )}
-    </div>
-  </section>
+  <div class="section">
+    <NadiraBand kicker="02 · My product" />
+  </div>
+  <TallyoBand kicker="03 · My apps" />
 
   <section class="frame section" aria-labelledby="open-source">
-    <SectionHeader number={3} title="Open source" id="open-source">
+    <SectionHeader number={4} title="Open source" id="open-source">
       <a href="/open-source">All libraries →</a>
     </SectionHeader>
-    <p class="measure intro">Published to {registries}.</p>
-    <IndexList label="Libraries" heads={{ kind: 'kind', status: 'version' }}>
-      {libraries.map((entry, index) => (
-        <IndexRow number={index + 1} {...rowOf(entry, context)} />
-      ))}
-    </IndexList>
+    <p class="motto">If I solve a problem twice, it becomes a library.</p>
+    <div class="library-grid">
+      <ProjectTile
+        id="tile-aalekh"
+        href="/open-source/aalekh"
+        title="Aalekh"
+        summary="See your build’s architecture, then have the build enforce it."
+        kicker={`Gradle plugin · ${version('aalekh')}`}
+        cover="aalekh-layers"
+      />
+      <ProjectTile
+        id="tile-kmp-logger"
+        href="/open-source/kmp-logger"
+        title="KMP-Logger"
+        summary="Structured logs whose context follows your coroutines on every platform."
+        kicker={`Kotlin Multiplatform · ${version('kmp-logger')}`}
+        cover="log-event"
+      />
+      <ProjectTile
+        id="tile-nepali-date-picker"
+        href="/open-source/nepali-date-picker"
+        title="Nepali Date Picker"
+        summary="One Bikram Sambat engine, shipped the way each ecosystem expects."
+        kicker={`Kotlin, Swift, Flutter, JavaScript, Python · ${version('nepali-date-picker')}`}
+        cover="one-engine"
+      />
+      <ProjectTile
+        id="tile-kmp-ads"
+        href="/open-source/kmp-ads"
+        title="KMP-Ads"
+        summary="AdMob for Android and iOS that gives a reason for every ad it doesn’t show."
+        kicker={`Kotlin Multiplatform · ${version('kmp-ads')}`}
+        cover="ad-rules"
+      />
+    </div>
+    <p class="also">On {registries}.</p>
   </section>
 
   <section class="frame section" aria-labelledby="writing">
-    <SectionHeader number={4} title="Writing" id="writing">
+    <SectionHeader number={5} title="Writing" id="writing">
       <a href="/writing">All writing →</a>
     </SectionHeader>
-    <IndexList label="Latest writing" heads={{ kind: 'on', status: 'published' }} stacked>
-      {latest.map((entry, index) => (
-        <IndexRow
-          number={index + 1}
-          title={entry.title}
-          href={entry.href}
-          summary={entry.description ?? ''}
-          kind={entry.platform ? WRITING_PLATFORM_NAMES[entry.platform] : 'here'}
-          status=""
-          quoted="an article title and subtitle, as published"
-        >
-          <CalendarDate slot="status" date={entry.publishedAt} />
-        </IndexRow>
+    <p class="section-lede">
+      Notes from production: what I built, what broke, and what I’d change.
+    </p>
+    <div class="reading">
+      {reading.map((entry, index) => (
+        <ArticleFeature entry={entry} large={index === 0} />
       ))}
-    </IndexList>
+    </div>
   </section>
 
-  <section class="frame section" aria-labelledby="about">
-    <SectionHeader number={5} title="About" id="about">
-      <a href="/about">More about me →</a>
-    </SectionHeader>
-    <div class="about measure">
-      <p>
-        I work at Pathway Technologies, where I build offline-first apps for agriculture and field
-        work, and on products of my own. My libraries come from problems I met twice.
-      </p>
-      <p>
-        Write to me at <Link href={`mailto:${person.email}`}>{person.email}</Link>, or find me on
-        <Link href={github.data.url}>{github.data.label}</Link> and
-        <Link href={linkedin.data.url}>{linkedin.data.label}</Link>.
-      </p>
-    </div>
+  <section class="frame section contact" aria-labelledby="contact">
+    <SectionHeader number={6} title="Get in touch" id="contact" />
+    <p class="section-lede">For engineering roles, product work, or a technical conversation:</p>
+    <p class="email">
+      <a href={`mailto:${person.email}`}>{person.email}</a>
+      <CopyButton value={person.email} label="Copy address" />
+    </p>
+    <p class="where">
+      Kathmandu, Nepal <span class="mono">UTC+05:45</span> · <a href="/cv">Read my CV</a> ·
+      <Link href={github.data.url}>{github.data.label}</Link> ·
+      <Link href={linkedin.data.url}>{linkedin.data.label}</Link> ·
+      <Link href={medium.data.url}>{medium.data.label}</Link> ·
+      <Link href={devto.data.url}>{devto.data.label}</Link>
+    </p>
   </section>
 </Base>
 
@@ -199,97 +270,233 @@ const seeking = `${person.seeks.charAt(0).toLowerCase()}${person.seeks.slice(1)}
     .hero {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        'statement'
-        'introduction'
-        'plate';
-      gap: var(--space-32);
-      padding-block: var(--space-64) var(--space-48);
+      gap: var(--space-32) var(--grid-gutter);
+      padding-block: var(--space-48) var(--space-64);
+    }
+
+    .statement-block,
+    .hero-words {
+      display: grid;
+      gap: var(--space-24);
+      align-content: start;
+    }
+
+    .kicker,
+    .room-kicker {
+      color: var(--ink-3);
     }
 
     .statement {
-      grid-area: statement;
-      max-inline-size: var(--measure-statement);
-      font-family: var(--font-display);
+      max-inline-size: var(--measure-hero);
       font-size: var(--step-6);
     }
 
-    .introduction {
-      display: grid;
-      grid-area: introduction;
-      gap: var(--space-16);
-      max-inline-size: var(--measure);
-    }
-
     .lead {
+      max-inline-size: var(--measure);
       font-size: var(--step-1);
       line-height: var(--leading-heading);
     }
 
-    .seeking {
+    .now {
+      display: grid;
+      gap: var(--space-8);
       color: var(--ink-2);
     }
 
-    .plate {
+    .now li {
       display: grid;
-      grid-area: plate;
-      gap: var(--space-8);
-      align-content: start;
-      inline-size: min(100%, var(--column-min));
-      padding-inline-start: var(--space-16);
-      border-inline-start: var(--rule-width) solid var(--rule);
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
     }
 
-    .plate figcaption {
+    .now .caps {
+      color: var(--accent);
+    }
+
+    @media (width >= 480px) {
+      .now li {
+        grid-template-columns: var(--column-narrow) minmax(0, 1fr);
+        align-items: baseline;
+      }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-12) var(--space-24);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-touch);
+      padding-inline: var(--space-24);
+      border: var(--rule-width) solid var(--ink);
+      border-radius: var(--radius-chip);
+      text-decoration: none;
+    }
+
+    .button.primary {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    @media (hover: hover) {
+      .button:hover {
+        border-color: var(--accent);
+        background-color: var(--accent);
+        color: var(--on-accent);
+      }
+    }
+
+    .quiet {
+      text-decoration-color: var(--rule-strong);
+    }
+
+    .seeking {
+      color: var(--ink-2);
+      font-size: var(--step-minus-1);
+    }
+
+    .hero-figure {
+      display: grid;
+      gap: var(--space-12);
+      align-content: center;
+    }
+
+    .hero-figure figcaption {
       color: var(--ink-3);
     }
 
     @media (width >= 1024px) {
       .hero {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-        grid-template-areas:
-          'statement plate'
-          'introduction plate';
-        column-gap: var(--grid-gutter);
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        align-items: start;
+      }
+
+      .statement-block {
+        grid-column: 1 / -1;
       }
     }
 
-    .proof ul {
+    .proof {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
-      gap: var(--space-16) var(--grid-gutter);
-      padding-block: var(--space-16);
-      border-block: var(--rule-width) solid var(--rule);
-      font-size: var(--step-minus-1);
-      line-height: var(--leading-interface);
+      gap: var(--space-32) var(--grid-gutter);
+      padding-block: var(--space-32);
+      border-block: var(--rule-width) solid var(--ink);
     }
 
-    .nadira {
-      padding-block: var(--space-48);
-    }
-
-    .nadira-body {
+    .ways {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-24);
+      gap: var(--space-16);
+      padding-block: var(--space-32);
     }
 
-    .stance {
-      font-family: var(--font-room-display);
-      font-size: var(--step-3);
-      font-weight: var(--weight-display);
-      line-height: var(--leading-display);
+    .ways h2 {
+      color: var(--ink-3);
     }
 
-    .intro {
-      margin-block: var(--space-16);
+    .ways ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min)), 1fr));
+      gap: var(--space-24) var(--grid-gutter);
+    }
+
+    .ways li {
+      display: grid;
+      gap: var(--space-4);
+      padding-block-start: var(--space-12);
+      border-block-start: var(--rule-width) solid var(--rule);
       color: var(--ink-2);
     }
 
-    .about {
+    .question {
+      font-weight: var(--weight-strong);
+      color: var(--ink);
+    }
+
+    .section-lede {
+      max-inline-size: var(--measure);
+      margin-block: var(--space-24);
+      color: var(--ink-2);
+    }
+
+    .work-grid,
+    .library-grid {
       display: grid;
-      gap: var(--space-16);
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--grid-gutter);
       margin-block-start: var(--space-24);
+    }
+
+    @media (width >= 768px) {
+      .library-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (width >= 1024px) {
+      .work-grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      }
+    }
+
+    .also {
+      margin-block-start: var(--space-24);
+      color: var(--ink-2);
+    }
+
+    .also .caps {
+      margin-inline-end: var(--space-8);
+      color: var(--ink-3);
+    }
+
+    .motto {
+      max-inline-size: var(--measure-statement);
+      margin-block: var(--space-24);
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      font-weight: var(--weight-display);
+      letter-spacing: var(--tracking-display);
+      line-height: var(--leading-display);
+    }
+
+    .reading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16) var(--grid-gutter);
+    }
+
+    @media (width >= 1024px) {
+      .reading {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+
+    /* The address, then its Copy button, which wraps below it on a phone. */
+    .email {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8) var(--space-16);
+      align-items: center;
+      container-type: inline-size;
+      font-family: var(--font-display);
+      font-weight: var(--weight-display);
+      letter-spacing: var(--tracking-display);
+      line-height: var(--leading-display);
+      overflow-wrap: anywhere;
+    }
+
+    .email a {
+      font-size: var(--step-address);
+      text-decoration-thickness: var(--underline-width-hover);
+    }
+
+    .where {
+      margin-block-start: var(--space-24);
+      color: var(--ink-2);
     }
   }
 </style>
